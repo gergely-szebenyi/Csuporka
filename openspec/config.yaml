@@ -1,0 +1,66 @@
+schema: spec-driven
+
+# Project context (optional)
+# Add only constraints that should guide OpenSpec artifacts and workflows.
+# Include constraints an agent cannot infer by reading the code.
+# Keep general project documentation and discoverable codebase facts out.
+# Example:
+#   context: |
+#     Designs and tasks must cover Windows, macOS, and Linux
+#     Write all artifacts in Spanish
+context: |
+  Csuporka is one repo with three builds: contract/, backend/ and mobile/
+  (Android and iOS). Before planning a change, read the matching chunk in
+  docs/breakdown/chunks/, the AGENTS.md of each build it touches, and the
+  related specs in openspec/specs/contract/.
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always state what is out of scope
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - >-
+      List every specs/contract/ requirement this change adds, implements or
+      depends on, by spec path and requirement name.
+    - >-
+      List undecided product or technical choices as open questions and ask.
+      Never fill them with a default.
+  specs:
+    - >-
+      Put every spec under the build it belongs to, as
+      specs/<build>/<capability>/spec.md, where <build> is contract, backend
+      or mobile (e.g. specs/backend/auth/spec.md). Never put a capability
+      directly under specs/.
+    - >-
+      When a change touches several builds, keep it as one change with a
+      separate spec file for each build.
+    - >-
+      State each rule in one place only. Behavior that backend and mobile must
+      agree on (endpoints, error cases, field limits, shared domain terms)
+      goes in specs/contract/. Behavior only the server enforces goes in
+      specs/backend/, and behavior only the app user sees goes in
+      specs/mobile/. Never copy a contract requirement; refer to it by spec path
+      and requirement name.
+    - >-
+      Keep visual details (colors, spacing, typography) out of specs. Link to
+      the Figma frame instead. Testable UI behavior, such as
+      dark mode, large text, touch target size or tablet layout, does belong
+      in specs/mobile/.
+
+# Per-operation guidance (optional)
+# Add advisory guidance for how apply and archive work should be conducted.
+# This is separate from artifact rules above.
+# Example:
+#   operations:
+#     apply:
+#       guidance:
+#         - Keep test summaries concise
+#     archive:
+#       guidance:
+#         - Summarize the archive outcome before finishing
