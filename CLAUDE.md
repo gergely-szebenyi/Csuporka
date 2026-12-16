@@ -6,7 +6,7 @@ Three sibling Gradle builds, joined as a composite build (not one multi-module b
 
 - `contract/` – shared contract (Kotlin Multiplatform, JVM + iOS targets) – not created yet
 - `backend/` – Spring Boot backend (Kotlin), developed in IntelliJ IDEA
-- `mobile/` – the app, developed in Android Studio – not created yet
+- `mobile/` – the app (Compose Multiplatform), developed in Android Studio
 
 Planning lives in `docs/breakdown/` (start with `OVERVIEW.md`); design material in `docs/design/`.
 

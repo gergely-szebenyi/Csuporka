@@ -1,4 +1,4 @@
-schema: spec-driven
+schema: decisions-first
 
 # Project context (optional)
 # Add only constraints that should guide OpenSpec artifacts and workflows.
@@ -29,8 +29,8 @@ rules:
       List every specs/contract/ requirement this change adds, implements or
       depends on, by spec path and requirement name.
     - >-
-      List undecided product or technical choices as open questions and ask.
-      Never fill them with a default.
+      Don't list undecided product or technical choices as open questions.
+      Settle them with the careful-planning skill first.
   specs:
     - >-
       Put every spec under the build it belongs to, as
