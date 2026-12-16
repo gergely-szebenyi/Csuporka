@@ -42,11 +42,12 @@ rules:
       separate spec file for each build.
     - >-
       State each rule in one place only. Behavior that backend and mobile must
-      agree on (endpoints, error cases, field limits, shared domain terms)
-      goes in specs/contract/. Behavior only the server enforces goes in
-      specs/backend/, and behavior only the app user sees goes in
-      specs/mobile/. Never copy a contract requirement; refer to it by spec path
-      and requirement name.
+      agree on (when each error occurs, field limits, shared domain rules)
+      goes in specs/contract/. Do not restate paths, HTTP methods, field names
+      or types there; the Kotlin code in contract/ defines those. Behavior only
+      the server enforces goes in specs/backend/, and behavior only the app user
+      sees goes in specs/mobile/. Never copy a contract requirement; refer to it
+      by spec path and requirement name.
     - >-
       Keep visual details (colors, spacing, typography) out of specs. Link to
       the Figma frame instead. Testable UI behavior, such as
