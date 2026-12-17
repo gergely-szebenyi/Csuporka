@@ -1,13 +1,13 @@
-# App weekly planner home screen
+# App weekly planner UI
 
 | | |
 |---|---|
-| ID | `app-planner` |
+| ID | `app-planner-ui` |
 | Area | Mobile app (Compose Multiplatform) |
 | Size | L |
 | Wave | 3 |
-| Depends on | `app-fake-api`, `app-design-system` |
-| Unlocks | `app-assign` |
+| Depends on | `app-design-system` |
+| Unlocks | `app-assign-ui` |
 
 ## Goal
 Home screen: 7-day view with today highlighted at the top, indefinite backwards scrolling, one-week-ahead limit, assigned recipe or empty state per day, variety chips for the displayed 7 days, pull-to-refresh.
@@ -21,20 +21,23 @@ Home screen: 7-day view with today highlighted at the top, indefinite backwards 
 - Deliberate refresh (pull-to-refresh)
 
 ## Out of scope
-- Assigning recipes (`app-assign`)
+- Assigning recipes (`app-assign-ui`)
+- Real data source (`app-planner-connect`)
 
 ## Builds on
-- Fake planner endpoints; chips and day cards from design system
+- Chips and day cards from `app-design-system`; core domain models from `app-scaffolding`
 
 ## Provides
-- Planner screen and day-selection entry point for `app-assign`
+- Planner screen and day-selection entry point for `app-assign-ui`
+- Plan repository interface `app-planner-connect` implements
 
 ## Done when
-- Back-scroll, forward limit and chip updates work against the fake on both platforms
+- Back-scroll, forward limit and chip updates work with test doubles on both platforms
 
 ## Decisions from the breakdown
 - No offline caching; data refetched on refresh
 - Chips track the currently displayed 7-day window
+- UI chunks build screens, ViewModels and the feature's repository interface on the app's domain models, tested with test doubles. There is no fake API layer (decided 2026-12-17)
 
 ## Open questions for the deep-dive session
 - Exact meaning of 'today at the top' with backwards scrolling (scroll direction)

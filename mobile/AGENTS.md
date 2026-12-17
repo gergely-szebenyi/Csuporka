@@ -85,8 +85,10 @@ Figma file: https://www.figma.com/design/ZB9EzZ2wRAPHZXDgsdxIOK/Csuporka-designs
 
 - Networking uses **Ktor**. Request and response types come from `contract/`; don't redefine them
   in the app. App-only types (UI models, domain models) stay in the app.
-- Until the `app-integration` chunk, the app runs against the **in-memory fake API** from the
-  `app-fake-api` chunk. A config switch selects fake or real.
+- There is **no fake API layer**. A feature's `app-*-ui` chunk builds its screens, ViewModels and
+  repository interface on the app's domain models (from `app-scaffolding`), tested with test
+  doubles. Its `app-*-connect` chunk adds the real data source on the contract types and is checked
+  by hand against a local backend. `app-api-client` owns the Ktor pipeline.
 - Base URLs, environments, timeouts, retries, token storage and refresh behavior, error mapping and
   user-facing error messages are decisions. Ask.
 - A change to the contract is cross-build (backend and mobile). A breaking change (removing or

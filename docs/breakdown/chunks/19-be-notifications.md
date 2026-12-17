@@ -7,7 +7,7 @@
 | Size | M |
 | Wave | 5 |
 | Depends on | `be-planner` |
-| Unlocks | `app-integration` |
+| Unlocks | `app-notifications-connect` |
 
 ## Goal
 Device token registry, notification preferences (time, default 10:00, timezone), scheduler that finds users whose current 7-day window has an empty day at their reminder time, FCM sender.
@@ -19,7 +19,7 @@ Device token registry, notification preferences (time, default 10:00, timezone),
 - FCM sender (APNs via FCM)
 
 ## Out of scope
-- Client push handling (`app-notifications`)
+- Client push handling (`app-notifications-ui`, `app-notifications-connect`)
 
 ## Builds on
 - Plan data from `be-planner`
@@ -29,7 +29,7 @@ Device token registry, notification preferences (time, default 10:00, timezone),
 
 ## Done when
 - Scheduler tests cover the incomplete-week rule and timezones
-- A reminder reaches a test device via FCM from staging
+- A reminder reaches a test device via FCM from a local backend (on staging in `app-staging-check`)
 
 ## Decisions from the breakdown
 - Server push via FCM

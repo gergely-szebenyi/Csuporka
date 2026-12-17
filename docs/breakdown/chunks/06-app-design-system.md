@@ -7,7 +7,7 @@
 | Size | M |
 | Wave | 2 |
 | Depends on | `app-scaffolding` |
-| Unlocks | `app-auth`, `app-household`, `app-notifications`, `app-planner`, `app-recipes`, `app-shopping` |
+| Unlocks | `app-auth-ui`, `app-household-ui`, `app-notifications-ui`, `app-planner-ui`, `app-recipes-ui`, `app-shopping-ui` |
 
 ## Goal
 New visual language (old design as loose inspiration only): color/typography/spacing tokens, light/dark theme, base components (buttons, inputs, chips with check/cross states, day cards, list items, dialogs), branded Csupor nav item.

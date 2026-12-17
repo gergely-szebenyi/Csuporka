@@ -7,25 +7,27 @@
 | Size | M |
 | Wave | 1 |
 | Depends on | none |
-| Unlocks | `be-auth`, `infra-vps` |
+| Unlocks | `be-common`, `infra-vps` |
 
 ## Goal
 Spring Boot app as its own Gradle build in `backend/`, opened in IntelliJ IDEA: layering, config profiles (local/staging/prod), PostgreSQL connection (local Docker Postgres, Supabase for envs), Flyway migrations, error handling, logging, health endpoint, CI build + test.
 
 ## In scope
-- `backend/` as a standalone Gradle build: `settings.gradle.kts` with `includeBuild("../contract")` and the shared version catalog; package/layer structure
+- `backend/` as a standalone Gradle build: `settings.gradle.kts` with `includeBuild("../contract")` and the shared version catalog
+- Migrate the existing skeleton (one module, Spring Data JDBC) to the modular monolith of `backend/CLAUDE.md`: `:app`, `:common`, one module per capability with its own schema and migrations, on Spring Data JPA
 - Config profiles: local, staging, prod
 - PostgreSQL: local Docker Postgres for dev, Supabase Postgres for environments
 - Flyway migration tooling
-- Global error handling mapped to the contract error model (once available)
 - Structured logging, health endpoint
 - CI: build + test for the backend (GitHub Actions or similar)
 
 ## Out of scope
-- Auth (`be-auth`)
+- Security filter chain, JWT verification, users and households tables, error handling, OpenAPI setup (`be-common`)
+- Sign-in and tokens (`be-auth`)
 - Server provisioning and deployment (`infra-vps`)
 
 ## Builds on
+- The existing `backend/` skeleton
 - Repo layout and shared version catalog from `contract` (this chunk creates `backend/` beside it; the contract dependency is wired once `contract/` exists)
 
 ## Provides
@@ -45,7 +47,7 @@ Spring Boot app as its own Gradle build in `backend/`, opened in IntelliJ IDEA: 
 - Package `com.prekogdevs.csuporka.backend`
 
 ## Open questions for the deep-dive session
-- Persistence approach (JPA vs. jOOQ vs. Exposed vs. JDBC)
-- Java/Kotlin and Spring Boot versions
+- ~~Persistence approach~~ Answered: Spring Data JPA, Flyway (`backend/CLAUDE.md`)
+- ~~Java/Kotlin and Spring Boot versions~~ Answered: Spring Boot 4, Java 25 toolchain (`backend/CLAUDE.md`)
 - Containerization format (Dockerfile vs. buildpacks)
 - Observability depth (error reporting service?)

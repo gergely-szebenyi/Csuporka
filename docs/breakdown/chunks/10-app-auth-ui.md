@@ -1,0 +1,44 @@
+# App sign-in UI & native SDKs
+
+| | |
+|---|---|
+| ID | `app-auth-ui` |
+| Area | Mobile app (Compose Multiplatform) |
+| Size | M |
+| Wave | 3 |
+| Depends on | `app-design-system` |
+| Unlocks | `app-auth-connect` |
+
+## Goal
+Login screen and auth gate, with native Google and Apple sign-in SDKs on Android and iOS that return an ID token; session state and the auth repository interface.
+
+## In scope
+- Login screen and auth gate
+- Native Google sign-in on Android and iOS
+- Sign in with Apple on iOS (and on Android via the web flow if required)
+- Session state and the auth repository interface
+- Logout action
+
+## Out of scope
+- Exchanging the ID token for JWTs, secure token storage, refresh, authenticated HTTP pipeline (`app-auth-connect`)
+- Account deletion UI (`app-household-ui`)
+
+## Builds on
+- Components from `app-design-system`; core domain models from `app-scaffolding`
+
+## Provides
+- Login screen, auth gate, provider ID tokens and the auth repository interface `app-auth-connect` implements
+
+## Done when
+- Login screen and auth gate work with test doubles on Android and iOS
+- Native sign-in returns an ID token from both providers on both platforms (Apple on Android only if required)
+
+## Decisions from the breakdown
+- Google + Apple only; no email/password
+- Tokens: 15-min access, 30-day refresh
+- UI chunks build screens, ViewModels and the feature's repository interface on the app's domain models, tested with test doubles. There is no fake API layer (decided 2026-12-17)
+
+## Open questions for the deep-dive session
+- Sign in with Apple on Android: required for v1? (If yes, its callback needs the public HTTPS staging backend, see `app-auth-connect`)
+- Libraries/SDKs for each provider on each platform
+- Console setup shared with `be-auth`

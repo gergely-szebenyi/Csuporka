@@ -6,8 +6,8 @@
 | Area | Backend (Spring Boot) |
 | Size | M |
 | Wave | 6 |
-| Depends on | `be-shopping` |
-| Unlocks | `app-integration` |
+| Depends on | `be-shopping`, `be-auth` |
+| Unlocks | `app-household-connect` |
 
 ## Goal
 Create household, QR invite tokens, join with merge of recipes, plan and shopping list into the target household, household info for profile, account deletion with cleanup.
@@ -23,7 +23,7 @@ Create household, QR invite tokens, join with merge of recipes, plan and shoppin
 - Leaving a household (excluded)
 
 ## Builds on
-- Users/households from `be-auth`; recipes, plan and shopping list tables (via `be-shopping` chain)
+- Users and households tables from `be-common`; refresh tokens from `be-auth` (revoked on account deletion); recipes, plan and shopping list tables (via the `be-shopping` chain)
 
 ## Provides
 - Complete household lifecycle and account deletion

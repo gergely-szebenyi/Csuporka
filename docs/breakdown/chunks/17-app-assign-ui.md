@@ -1,13 +1,13 @@
-# App assign recipe to days
+# App assign recipe to days UI
 
 | | |
 |---|---|
-| ID | `app-assign` |
+| ID | `app-assign-ui` |
 | Area | Mobile app (Compose Multiplatform) |
 | Size | M |
 | Wave | 4 |
-| Depends on | `app-planner`, `app-recipes` |
-| Unlocks | `app-integration` |
+| Depends on | `app-planner-ui`, `app-recipes-ui` |
+| Unlocks | `app-planner-connect` |
 
 ## Goal
 Tapping an empty day opens the recipe picker, then asks for the number of consecutive days and assigns, respecting the planning limit; planner and chips refresh.
@@ -17,22 +17,24 @@ Tapping an empty day opens the recipe picker, then asks for the number of consec
 - Ask number of consecutive days
 - Assign and respect the planning limit
 - Refresh planner and chips after assignment
-- Random plan generation (D34 in `openspec/changes/core-domain-model/decisions.md`): a button that fills the plan from the household's recipes and can be pressed again until the plan fits. The design needs the button and a short text for it
+- Random plan generation (D34 in `openspec/changes/archive/2026-12-17-core-domain-model/decisions.md`): a button that fills the plan from the household's recipes and can be pressed again until the plan fits. The design needs the button and a short text for it
 
 ## Out of scope
 - Editing/removing assigned meals (not in brief)
+- Real data source (`app-planner-connect`)
 
 ## Builds on
-- Planner screen from `app-planner`; recipe picker from `app-recipes`
+- Planner screen from `app-planner-ui`; recipe picker from `app-recipes-ui`
 
 ## Provides
 - Complete planning flow
 
 ## Done when
-- Assign flow works end to end against the fake, including limit enforcement
+- Assign flow and random plan generation work with test doubles, including limit enforcement
 
 ## Decisions from the breakdown
 - Flow defined by the brief: picker, then consecutive-days prompt
+- UI chunks build screens, ViewModels and the feature's repository interface on the app's domain models, tested with test doubles. There is no fake API layer (decided 2026-12-17)
 
 ## Open questions for the deep-dive session
 - Max selectable days when near the limit

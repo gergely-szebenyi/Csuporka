@@ -7,7 +7,7 @@
 | Size | M |
 | Wave | 4 |
 | Depends on | `be-recipes` |
-| Unlocks | `be-notifications`, `be-shopping` |
+| Unlocks | `app-planner-connect`, `be-notifications`, `be-shopping` |
 
 ## Goal
 Household meal plan: day assignments, assigning a recipe to N consecutive days, one-week-ahead limit, paginated history backwards, data for variety indicators.
@@ -16,7 +16,7 @@ Household meal plan: day assignments, assigning a recipe to N consecutive days, 
 - Household meal plan: recipe per day
 - Assign recipe to a day and N consecutive days
 - Enforce the one-week-ahead limit
-- Random plan generation from the household's recipes (D34 in `openspec/changes/core-domain-model/decisions.md`): two days per recipe, greatest variety, stays inside the planning window (a recipe whose second day would fall outside gets one day)
+- Random plan generation from the household's recipes (D34 in `openspec/changes/archive/2026-12-17-core-domain-model/decisions.md`): two days per recipe, greatest variety, stays inside the planning window (a recipe whose second day would fall outside gets one day)
 - Paged history backwards
 - Data needed for variety indicators
 
@@ -26,7 +26,7 @@ Household meal plan: day assignments, assigning a recipe to N consecutive days, 
 - Merging plans on join (`be-households`)
 
 ## Builds on
-- Recipes from `be-recipes`; principal from `be-auth`
+- Recipes from `be-recipes`; principal and test helpers from `be-common`
 
 ## Provides
 - Plan data for shopping lists, reminders and merge

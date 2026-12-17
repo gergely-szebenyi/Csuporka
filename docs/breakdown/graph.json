@@ -4,91 +4,334 @@
     "summary": "Household meal planner for Android and iOS (Compose Multiplatform) with a Kotlin Spring Boot backend: weekly planner, recipes, variety chips, stored shopping list, households via QR, push reminders."
   },
   "areas": [
-    { "id": "contract", "name": "API Contract (shared Kotlin)" },
-    { "id": "backend", "name": "Backend (Spring Boot)" },
-    { "id": "app", "name": "Mobile app (Compose Multiplatform)" },
-    { "id": "infra", "name": "Infrastructure (VPS)" }
+    {
+      "id": "contract",
+      "name": "API Contract (shared Kotlin)"
+    },
+    {
+      "id": "backend",
+      "name": "Backend (Spring Boot)"
+    },
+    {
+      "id": "app",
+      "name": "Mobile app (Compose Multiplatform)"
+    },
+    {
+      "id": "infra",
+      "name": "Infrastructure (VPS)"
+    }
   ],
   "chunks": [
-    { "id": "contract", "title": "Repo layout & shared API contract", "area": "contract", "size": "M",
+    {
+      "id": "contract",
+      "title": "Repo layout & shared API contract",
+      "area": "contract",
+      "size": "M",
       "summary": "Sets up the monorepo layout (separate contract/, backend/ and mobile/ Gradle builds joined as a composite build) and creates the shared Kotlin Multiplatform contract: DTOs, endpoint definitions, error model and auth payloads for every domain (auth, recipes, planner, shopping, households, notifications, account).",
       "doneWhen": "Contract module compiles for JVM and iOS (Android consumes the JVM variant) and covers every in-scope feature; reviewed against the brief.",
-      "dependsOn": [] },
-    { "id": "be-scaffolding", "title": "Backend scaffolding & architecture", "area": "backend", "size": "M",
+      "dependsOn": []
+    },
+    {
+      "id": "be-scaffolding",
+      "title": "Backend scaffolding & architecture",
+      "area": "backend",
+      "size": "M",
       "summary": "Spring Boot app as its own Gradle build in backend/ (IntelliJ IDEA): layering, config profiles (local/staging/prod), PostgreSQL connection (local Docker Postgres, Supabase for envs), Flyway migrations, error handling, logging, health endpoint, CI build + test.",
       "doneWhen": "Backend boots locally and in CI against Postgres with an empty migration and a health endpoint.",
-      "dependsOn": [] },
-    { "id": "app-scaffolding", "title": "App scaffolding & navigation shell", "area": "app", "size": "M",
-      "summary": "Compose Multiplatform app for Android + iOS as its own Gradle build in mobile/ (Android Studio): module layout, architecture pattern, DI, navigation with the bottom bar (Shopping / Csupor / Profile) and placeholder screens, CI build for both targets.",
-      "doneWhen": "App launches on Android and iOS with working bottom navigation between placeholder screens; CI builds both.",
-      "dependsOn": [] },
-    { "id": "be-auth", "title": "Backend authentication & user model", "area": "backend", "size": "L",
-      "summary": "Google and Apple ID-token verification, user creation on first sign-in, JWT access (15 min) and rotating refresh tokens (30 days), logout/revocation, security filter, profile read. Establishes the ownership model: every user belongs to one (implicit personal) household.",
-      "doneWhen": "Integration tests cover register/login via Google and Apple tokens, refresh rotation, logout and protected endpoints.",
-      "dependsOn": ["contract", "be-scaffolding"] },
-    { "id": "infra-vps", "title": "VPS infrastructure & manual deployment", "area": "infra", "size": "M",
-      "summary": "VPS provisioning, Docker runtime, reverse proxy with TLS, staging and production environments, Supabase databases per environment, secrets handling, backups, documented manual deploy script.",
-      "doneWhen": "The scaffolded backend is deployed to staging and production via the script and its health endpoint is reachable over HTTPS.",
-      "dependsOn": ["be-scaffolding"] },
-    { "id": "app-design-system", "title": "App design system & theme", "area": "app", "size": "M",
+      "dependsOn": []
+    },
+    {
+      "id": "app-scaffolding",
+      "title": "App scaffolding & navigation shell",
+      "area": "app",
+      "size": "M",
+      "summary": "Compose Multiplatform app for Android + iOS as its own Gradle build in mobile/ (Android Studio): module layout, architecture pattern, DI, navigation with the bottom bar (Shopping / Csupor / Profile) and placeholder screens, app-wide result/error types, the app's core domain models built from the domain specs (user, household, recipe with category and unit keys, plan, shopping list), CI build for both targets.",
+      "doneWhen": "App launches on Android and iOS with working bottom navigation between placeholder screens; domain models have unit tests; CI builds both.",
+      "dependsOn": []
+    },
+    {
+      "id": "be-common",
+      "title": "Backend common foundation",
+      "area": "backend",
+      "size": "M",
+      "summary": "Cross-cutting backend foundation so feature chunks run in parallel: security filter chain with JWT access-token verification and the current-user principal (user id + household id), the users and households tables, global error handling per the contract error model, request validation, springdoc OpenAPI schema with its coverage test, test helpers for authenticated requests, and the migration convention for parallel chunks.",
+      "doneWhen": "A sample protected endpoint rejects missing, invalid and expired tokens; errors match the contract error model; tests can call protected endpoints as a given user.",
+      "dependsOn": [
+        "contract",
+        "be-scaffolding"
+      ]
+    },
+    {
+      "id": "app-design-system",
+      "title": "App design system & theme",
+      "area": "app",
+      "size": "M",
       "summary": "New visual language (old design as loose inspiration only): color/typography/spacing tokens, light/dark theme, base components (buttons, inputs, chips with check/cross states, day cards, list items, dialogs), branded Csupor nav item.",
       "doneWhen": "Theme and components render in a showcase screen on Android and iOS.",
-      "dependsOn": ["app-scaffolding"] },
-    { "id": "app-fake-api", "title": "App API layer & fake backend", "area": "app", "size": "M",
-      "summary": "API client interfaces built on the contract plus an in-memory fake implementation modelling production behaviour: households, 7-day window and one-week-ahead limit, stored shopping lists, auth token expiry, and error cases.",
-      "doneWhen": "Fake implements every contract endpoint with tests for happy paths and error cases; app can switch implementations via config.",
-      "dependsOn": ["contract", "app-scaffolding"] },
-    { "id": "be-recipes", "title": "Backend recipes", "area": "backend", "size": "M",
+      "dependsOn": [
+        "app-scaffolding"
+      ]
+    },
+    {
+      "id": "app-api-client",
+      "title": "App HTTP client foundation",
+      "area": "app",
+      "size": "S",
+      "summary": "Ktor client on the shared contract types: serialization, mapping the contract error model onto the app's result/error types, base URL per environment (local, staging, production), timeouts.",
+      "doneWhen": "Builds for Android and iOS; MockEngine tests map success and error responses correctly.",
+      "dependsOn": [
+        "contract",
+        "app-scaffolding"
+      ]
+    },
+    {
+      "id": "infra-vps",
+      "title": "VPS infrastructure & manual deployment",
+      "area": "infra",
+      "size": "M",
+      "summary": "VPS provisioning, Docker runtime, reverse proxy with TLS, staging and production environments, Supabase databases per environment, secrets handling, backups, documented manual deploy script.",
+      "doneWhen": "The scaffolded backend is deployed to staging and production via the script and its health endpoint is reachable over HTTPS.",
+      "dependsOn": [
+        "be-scaffolding"
+      ]
+    },
+    {
+      "id": "be-auth",
+      "title": "Backend sign-in & tokens",
+      "area": "backend",
+      "size": "M",
+      "summary": "Google and Apple ID-token verification, user and personal household creation on first sign-in, issuing JWT access (15 min) and rotating refresh tokens (30 days), logout/revocation, rate limiting of the auth endpoints, profile read.",
+      "doneWhen": "Integration tests cover register/login via Google and Apple tokens, refresh rotation, logout and rate limits.",
+      "dependsOn": [
+        "be-common"
+      ]
+    },
+    {
+      "id": "be-recipes",
+      "title": "Backend recipes",
+      "area": "backend",
+      "size": "M",
       "summary": "Recipe CRUD scoped to the user's household: one kind of recipe (a link goes in the description), optional description and ingredient list, variety categories (főzelék, meat, fish, rice, potato, pasta).",
       "doneWhen": "Recipe endpoints pass integration tests including household scoping and validation.",
-      "dependsOn": ["be-auth"] },
-    { "id": "app-auth", "title": "App authentication (Google & Apple)", "area": "app", "size": "L",
-      "summary": "Native Google and Apple sign-in on Android and iOS, secure token storage, session state, transparent refresh, logout, login screen and auth gate.",
-      "doneWhen": "Sign-in, refresh on expiry and logout work end to end against the fake API on both platforms.",
-      "dependsOn": ["app-fake-api", "app-design-system"] },
-    { "id": "app-recipes", "title": "App recipe collection", "area": "app", "size": "M",
-      "summary": "Household recipe collection screen (opened from Profile), recipe detail, add/edit recipe with optional description (which may hold a link), ingredients from a fixed unit list, and categories.",
-      "doneWhen": "Users can list, add, view and edit recipes against the fake API on both platforms.",
-      "dependsOn": ["app-fake-api", "app-design-system"] },
-    { "id": "app-planner", "title": "App weekly planner home screen", "area": "app", "size": "L",
-      "summary": "Home screen: 7-day view with today highlighted at the top, indefinite backwards scrolling, one-week-ahead limit, assigned recipe or empty state per day, variety chips for the displayed 7 days, pull-to-refresh.",
-      "doneWhen": "Planner scrolls back indefinitely, respects the forward limit and chips update with the plan against the fake API.",
-      "dependsOn": ["app-fake-api", "app-design-system"] },
-    { "id": "app-shopping", "title": "App shopping list", "area": "app", "size": "M",
-      "summary": "Generate a stored shopping list from planned meals; recipe headings with ingredients, or name + description when no ingredients; manual items; check-off; regenerate.",
-      "doneWhen": "List generation, both display cases and check-off work against the fake API.",
-      "dependsOn": ["app-fake-api", "app-design-system"] },
-    { "id": "app-household", "title": "App profile, household & account", "area": "app", "size": "L",
-      "summary": "Profile screen with personal and household info, create household, generate invite QR, scan QR (camera on Android + iOS) to join with merge confirmation, entry to the recipe collection, account deletion.",
-      "doneWhen": "Create, invite by QR, join and account deletion flows work against the fake API on both platforms.",
-      "dependsOn": ["app-fake-api", "app-design-system"] },
-    { "id": "app-notifications", "title": "App push notifications & preferences", "area": "app", "size": "M",
-      "summary": "FCM integration on Android and iOS (APNs), notification permission flow, device token registration, notification preferences screen with reminder time (default 10:00).",
-      "doneWhen": "Push received on both platforms from the Firebase console; token registration and preferences work against the fake API.",
-      "dependsOn": ["app-fake-api", "app-design-system"] },
-    { "id": "be-planner", "title": "Backend weekly planner", "area": "backend", "size": "M",
+      "dependsOn": [
+        "be-common"
+      ]
+    },
+    {
+      "id": "be-planner",
+      "title": "Backend weekly planner",
+      "area": "backend",
+      "size": "M",
       "summary": "Household meal plan: day assignments, assigning a recipe to N consecutive days, one-week-ahead limit, random plan generation for variety, paginated history backwards, data for variety indicators.",
       "doneWhen": "Planner endpoints pass integration tests for multi-day assignment, the forward limit and history paging.",
-      "dependsOn": ["be-recipes"] },
-    { "id": "app-assign", "title": "App assign recipe to days", "area": "app", "size": "M",
-      "summary": "Tapping an empty day opens the recipe picker, then asks for the number of consecutive days and assigns, respecting the planning limit; planner and chips refresh. A button generates a random plan from the household's recipes.",
-      "doneWhen": "Assign flow works end to end against the fake API, including limit enforcement.",
-      "dependsOn": ["app-planner", "app-recipes"] },
-    { "id": "be-shopping", "title": "Backend shopping list", "area": "backend", "size": "M",
+      "dependsOn": [
+        "be-recipes"
+      ]
+    },
+    {
+      "id": "be-shopping",
+      "title": "Backend shopping list",
+      "area": "backend",
+      "size": "M",
       "summary": "Generate and store the household shopping list from planned meals (with/without ingredient lists), manual items, item check-off, regeneration rules.",
       "doneWhen": "Generation, storage and check-off pass integration tests for recipes with and without ingredients and for manual items.",
-      "dependsOn": ["be-planner"] },
-    { "id": "be-notifications", "title": "Backend reminders & push", "area": "backend", "size": "M",
+      "dependsOn": [
+        "be-planner"
+      ]
+    },
+    {
+      "id": "be-notifications",
+      "title": "Backend reminders & push",
+      "area": "backend",
+      "size": "M",
       "summary": "Device token registry, notification preferences (time, default 10:00, timezone), scheduler that finds users whose current 7-day window has an empty day at their reminder time, FCM sender.",
       "doneWhen": "Scheduler tests cover the incomplete-week rule and a reminder reaches a test device via FCM.",
-      "dependsOn": ["be-planner"] },
-    { "id": "be-households", "title": "Backend households, invites & account deletion", "area": "backend", "size": "M",
+      "dependsOn": [
+        "be-planner"
+      ]
+    },
+    {
+      "id": "be-households",
+      "title": "Backend households, invites & account deletion",
+      "area": "backend",
+      "size": "M",
       "summary": "Create household, QR invite tokens, join with merge of recipes, plan and shopping list into the target household, household info for profile, account deletion with cleanup.",
       "doneWhen": "Integration tests cover create, invite, join-with-merge and account deletion.",
-      "dependsOn": ["be-shopping"] },
-    { "id": "app-integration", "title": "App integration with real backend", "area": "app", "size": "L",
-      "summary": "Real HTTP client implementing the API interfaces with auth interceptor and refresh, environment config (staging/prod), replace fake, end-to-end verification of every flow including push against staging.",
-      "doneWhen": "All flows work on Android and iOS against the staging backend, including a real reminder push.",
-      "dependsOn": ["app-auth", "app-assign", "app-shopping", "app-household", "app-notifications", "be-households", "be-notifications", "infra-vps"] }
+      "dependsOn": [
+        "be-shopping",
+        "be-auth"
+      ]
+    },
+    {
+      "id": "app-auth-ui",
+      "title": "App sign-in UI & native SDKs",
+      "area": "app",
+      "size": "M",
+      "summary": "Login screen and auth gate; native Google and Apple sign-in SDKs on Android and iOS returning an ID token; session state and the auth repository interface.",
+      "doneWhen": "Login screen and gate work with test doubles; native sign-in returns an ID token on both platforms.",
+      "dependsOn": [
+        "app-design-system"
+      ]
+    },
+    {
+      "id": "app-recipes-ui",
+      "title": "App recipe collection UI",
+      "area": "app",
+      "size": "M",
+      "summary": "Household recipe collection screen (opened from Profile), recipe detail, add/edit recipe with optional description (which may hold a link), ingredients from a fixed unit list, and categories.",
+      "doneWhen": "Users can list, add, view and edit recipes with test doubles on both platforms.",
+      "dependsOn": [
+        "app-design-system"
+      ]
+    },
+    {
+      "id": "app-planner-ui",
+      "title": "App weekly planner UI",
+      "area": "app",
+      "size": "L",
+      "summary": "Home screen: 7-day view with today highlighted at the top, indefinite backwards scrolling, one-week-ahead limit, assigned recipe or empty state per day, variety chips for the displayed 7 days, pull-to-refresh.",
+      "doneWhen": "Planner scrolls back indefinitely, respects the forward limit and chips update with the plan with test doubles.",
+      "dependsOn": [
+        "app-design-system"
+      ]
+    },
+    {
+      "id": "app-assign-ui",
+      "title": "App assign recipe to days UI",
+      "area": "app",
+      "size": "M",
+      "summary": "Tapping an empty day opens the recipe picker, then asks for the number of consecutive days and assigns, respecting the planning limit; planner and chips refresh. A button generates a random plan from the household's recipes.",
+      "doneWhen": "Assign flow works end to end with test doubles, including limit enforcement.",
+      "dependsOn": [
+        "app-planner-ui",
+        "app-recipes-ui"
+      ]
+    },
+    {
+      "id": "app-shopping-ui",
+      "title": "App shopping list UI",
+      "area": "app",
+      "size": "M",
+      "summary": "Generate a stored shopping list from planned meals; recipe headings with ingredients, or name + description when no ingredients; manual items; check-off; regenerate.",
+      "doneWhen": "List generation, both display cases and check-off work with test doubles.",
+      "dependsOn": [
+        "app-design-system"
+      ]
+    },
+    {
+      "id": "app-household-ui",
+      "title": "App profile, household & account UI",
+      "area": "app",
+      "size": "L",
+      "summary": "Profile screen with personal and household info, create household, generate invite QR, scan QR (camera on Android + iOS) to join with merge confirmation, entry to the recipe collection, account deletion.",
+      "doneWhen": "Create, invite by QR, join and account deletion flows work with test doubles on both platforms.",
+      "dependsOn": [
+        "app-design-system"
+      ]
+    },
+    {
+      "id": "app-notifications-ui",
+      "title": "App push notifications & preferences UI",
+      "area": "app",
+      "size": "M",
+      "summary": "FCM integration on Android and iOS (APNs), notification permission flow, notification preferences screen with reminder time (default 10:00), and the repository interface for token registration and preferences.",
+      "doneWhen": "Push received on both platforms from the Firebase console; preferences screen works with test doubles.",
+      "dependsOn": [
+        "app-design-system"
+      ]
+    },
+    {
+      "id": "app-auth-connect",
+      "title": "App sign-in connect",
+      "area": "app",
+      "size": "M",
+      "summary": "Real auth data source on the contract types: exchange the provider ID token for JWTs, secure token storage (Keystore/Keychain), authenticated HTTP pipeline with single-flight refresh on expiry and forced logout, logout, session-gated navigation.",
+      "doneWhen": "Google and Apple sign-in, refresh on expiry and logout work on Android and iOS against the staging backend.",
+      "dependsOn": [
+        "app-auth-ui",
+        "app-api-client",
+        "be-auth",
+        "infra-vps"
+      ]
+    },
+    {
+      "id": "app-recipes-connect",
+      "title": "App recipes connect",
+      "area": "app",
+      "size": "S",
+      "summary": "Real recipe data source and mapping; the recipe collection, detail and form wired to the backend, with real failure handling.",
+      "doneWhen": "Recipe list, add, view and edit work against a local backend on both platforms.",
+      "dependsOn": [
+        "app-auth-connect",
+        "app-recipes-ui",
+        "be-recipes"
+      ]
+    },
+    {
+      "id": "app-planner-connect",
+      "title": "App planner connect",
+      "area": "app",
+      "size": "M",
+      "summary": "Real plan data source and mapping; planner history paging, variety chips, assigning a recipe to consecutive days and random plan generation wired to the backend.",
+      "doneWhen": "Planner, assign and random generation work against a local backend on both platforms, including the planning limit.",
+      "dependsOn": [
+        "app-recipes-connect",
+        "app-assign-ui",
+        "be-planner"
+      ]
+    },
+    {
+      "id": "app-shopping-connect",
+      "title": "App shopping list connect",
+      "area": "app",
+      "size": "S",
+      "summary": "Real shopping list data source and mapping; generation, regeneration, manual items and check-off wired to the backend.",
+      "doneWhen": "Shopping list flows work against a local backend on both platforms.",
+      "dependsOn": [
+        "app-auth-connect",
+        "app-shopping-ui",
+        "be-shopping"
+      ]
+    },
+    {
+      "id": "app-household-connect",
+      "title": "App household connect",
+      "area": "app",
+      "size": "M",
+      "summary": "Real household and account data sources; profile info, household creation, QR invite, join with merge and account deletion wired to the backend.",
+      "doneWhen": "Create, invite, join and account deletion work against a local backend on both platforms.",
+      "dependsOn": [
+        "app-auth-connect",
+        "app-household-ui",
+        "be-households"
+      ]
+    },
+    {
+      "id": "app-notifications-connect",
+      "title": "App notifications connect",
+      "area": "app",
+      "size": "S",
+      "summary": "Device token registration and notification preferences wired to the backend.",
+      "doneWhen": "Token registration and preferences work against a local backend; a reminder sent by the local backend reaches a device.",
+      "dependsOn": [
+        "app-auth-connect",
+        "app-notifications-ui",
+        "be-notifications"
+      ]
+    },
+    {
+      "id": "app-staging-check",
+      "title": "End-to-end check on staging",
+      "area": "app",
+      "size": "S",
+      "summary": "Deploy the finished backend to staging and run every flow on Android and iOS against it, including real sign-in and a real reminder push; fix what only shows up there.",
+      "doneWhen": "Every flow works on both platforms against staging, including a reminder push.",
+      "dependsOn": [
+        "app-planner-connect",
+        "app-shopping-connect",
+        "app-household-connect",
+        "app-notifications-connect"
+      ]
+    }
   ]
 }

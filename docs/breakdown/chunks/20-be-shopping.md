@@ -7,7 +7,7 @@
 | Size | M |
 | Wave | 5 |
 | Depends on | `be-planner` |
-| Unlocks | `be-households` |
+| Unlocks | `app-shopping-connect`, `be-households` |
 
 ## Goal
 Generate and store the household shopping list from planned meals (with/without ingredient lists), item check-off, regeneration rules.

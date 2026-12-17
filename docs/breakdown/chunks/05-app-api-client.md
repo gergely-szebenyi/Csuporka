@@ -1,0 +1,44 @@
+# App HTTP client foundation
+
+| | |
+|---|---|
+| ID | `app-api-client` |
+| Area | Mobile app (Compose Multiplatform) |
+| Size | S |
+| Wave | 2 |
+| Depends on | `contract`, `app-scaffolding` |
+| Unlocks | `app-auth-connect` |
+
+## Goal
+Ktor HTTP client on the shared contract types: serialization, mapping the contract error model onto the app's result/error types, and the base URL per environment.
+
+## In scope
+- Ktor client configuration and serialization of the contract types
+- Mapping the contract error model onto the app's result/error types
+- Base URL per environment: local backend (emulator, simulator, device), staging, production
+- Timeouts
+
+## Out of scope
+- Auth headers, token storage and refresh (`app-auth-connect`)
+- Feature data sources (the `app-*-connect` chunks)
+
+## Builds on
+- `contract`: request/response types and the error model
+- `app-scaffolding`: result/error types, DI, config mechanism
+
+## Provides
+- The HTTP pipeline every connect chunk uses
+
+## Done when
+- Builds for Android and iOS
+- MockEngine tests map success and error responses correctly
+
+## Decisions from the breakdown
+- Networking uses Ktor; request and response types come from `contract` and are not redefined in the app (`mobile/CLAUDE.md`)
+- Tested with MockEngine only; it needs no running backend (decided 2026-12-17)
+
+## Open questions for the deep-dive session
+- Timeouts and retries
+- Cleartext HTTP to the local backend on Android/iOS dev builds
+- How the environment is selected per build
+- User-facing error messages

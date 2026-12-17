@@ -7,7 +7,7 @@
 | Size | M |
 | Wave | 2 |
 | Depends on | `be-scaffolding` |
-| Unlocks | `app-integration` |
+| Unlocks | `app-auth-connect` |
 
 ## Goal
 VPS provisioning, Docker runtime, reverse proxy with TLS, staging and production environments, Supabase databases per environment, secrets handling, backups, documented manual deploy script.
@@ -31,6 +31,7 @@ VPS provisioning, Docker runtime, reverse proxy with TLS, staging and production
 ## Provides
 - Reachable HTTPS staging and production backends
 - A repeatable deploy routine used by every backend chunk
+- The staging backend `app-auth-connect` and `app-staging-check` verify against
 
 ## Done when
 - Scaffolded backend deployed to staging and production via the script; health endpoint reachable over HTTPS

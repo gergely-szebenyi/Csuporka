@@ -1,6 +1,6 @@
 # Csuporka — Project Breakdown
 
-> Initial plan created with Project Breakdown v2 on 2026-12-05. This is starting context for the chunk sessions, not a living spec. Each chunk session produces its own detailed documents.
+> Initial plan created with Project Breakdown v2 on 2026-12-05, revised 2026-12-17 (no fake API layer, per-feature UI and connect chunks, `be-common`). This is starting context for the chunk sessions, not a living spec. Each chunk session produces its own detailed documents.
 
 ## Vision
 Csuporka is a meal planning app for households on Android and iOS. Users plan one recipe per day in a rolling 7-day planner, keep a varied diet with category chips (főzelék, meat, fish, rice, potato, pasta), save their own recipes (a link can go in the description), generate a shopping list and share everything with their household, which others join by scanning a QR code. A daily push reminder nudges users when the current week has unplanned days.
@@ -24,15 +24,21 @@ Csuporka is a meal planning app for households on Android and iOS. Users plan on
 | Area | What it covers | Chunks |
 |---|---|---|
 | API Contract | Repo layout and shared Kotlin contract build | `contract` |
-| Backend | Spring Boot service: auth, recipes, planner, shopping, reminders, households | `be-scaffolding`, `be-auth`, `be-recipes`, `be-planner`, `be-shopping`, `be-notifications`, `be-households` |
-| Mobile app | Compose Multiplatform app for Android + iOS | `app-scaffolding`, `app-design-system`, `app-fake-api`, `app-auth`, `app-recipes`, `app-planner`, `app-shopping`, `app-household`, `app-notifications`, `app-assign`, `app-integration` |
+| Backend | Spring Boot service: common foundation, auth, recipes, planner, shopping, reminders, households | `be-scaffolding`, `be-common`, `be-auth`, `be-recipes`, `be-planner`, `be-notifications`, `be-shopping`, `be-households` |
+| Mobile app | Compose Multiplatform app for Android + iOS | `app-scaffolding`, `app-api-client`, `app-design-system`, `app-auth-ui`, `app-household-ui`, `app-notifications-ui`, `app-planner-ui`, `app-recipes-ui`, `app-shopping-ui`, `app-assign-ui`, `app-auth-connect`, `app-recipes-connect`, `app-notifications-connect`, `app-planner-connect`, `app-shopping-connect`, `app-household-connect`, `app-staging-check` |
 | Infrastructure | VPS, staging/prod, Supabase DBs, manual deploy | `infra-vps` |
 
 ## Existing foundations
-None — greenfield. An old UI design exists and may be used as loose inspiration only.
+- Domain specs in `openspec/specs/contract/`: `domain-user`, `domain-household`, `domain-recipe`, `domain-plan`, `domain-shopping-list` (change `core-domain-model`, archived 2026-12-17).
+- `backend/`: Spring Boot skeleton (one module, Spring Data JDBC) with `backend/CLAUDE.md`; `be-scaffolding` migrates it to the modular monolith described there.
+- `mobile/`: unmodified Compose Multiplatform template with `mobile/CLAUDE.md`; `app-scaffolding` aligns it with this plan.
+- Designs: the Figma file named in `mobile/CLAUDE.md`. An old UI design exists and may be used as loose inspiration only.
 
 ## Structural approach
-- Clients develop against a fake API layer built from the contract and connect to the real backend in a final integration chunk (`app-integration`).
+- No fake API layer. Each app feature is built in two chunks: a UI chunk (`app-*-ui`: screens, ViewModels and the feature's repository interface on the app's domain models, tested with test doubles) and a connect chunk (`app-*-connect`: the real data source on the contract types, verified against a local backend). Every connect chunk after sign-in depends on `app-auth-connect`, because protected endpoints need a real session.
+- `app-scaffolding` owns the app's core domain models, so UI chunks don't wait for `contract` and don't define shared models twice. `app-api-client` is the Ktor pipeline on the contract types.
+- `be-common` owns the users and households tables, JWT verification and the current-user principal, so `be-auth` and `be-recipes` run in parallel.
+- `infra-vps` stays early: `app-auth-connect` is verified on staging (Apple sign-in on Android needs a public HTTPS callback), and `app-staging-check` runs every flow on staging at the end.
 - Monorepo of three separate Gradle builds: `contract/` (shared KMP contract, JVM + iOS targets; Android uses the JVM variant), `backend/` (Spring Boot, opened in IntelliJ IDEA) and `mobile/` (Compose Multiplatform, opened in Android Studio). There is no single root build: `backend/` and `mobile/` each pull in `contract/` from source with `includeBuild("../contract")`, so a contract change is compile-checked on both sides. Library versions live in one shared catalog at `gradle/libs.versions.toml`, which every build imports. Code packages share the base `com.prekogdevs.csuporka` with one sub-package per build: `.contract`, `.backend`, `.mobile`. The Android applicationId and iOS bundle ID are `com.prekogdevs.csuporka` (store identity, fixed after first release). `contract` creates the repo layout and the shared catalog; `be-scaffolding` and `app-scaffolding` run in parallel and each create only their own build.
 - Ownership model: every user always belongs to exactly one household (an implicit personal household when solo). Recipes, the plan and the shopping list are owned by the household. Joining moves the user and merges data into the target household; leaving is not possible.
 - CI (build + test) lives in each scaffolding chunk; deployment is a manual script in `infra-vps`.
@@ -43,46 +49,56 @@ None — greenfield. An old UI design exists and may be used as loose inspiratio
 | Wave | Chunks (parallelizable) |
 |---|---|
 | 1 | `contract` (API Contract, M), `be-scaffolding` (Backend, M), `app-scaffolding` (Mobile app, M) |
-| 2 | `be-auth` (Backend, L), `app-design-system` (Mobile app, M), `app-fake-api` (Mobile app, M), `infra-vps` (Infrastructure, M) |
-| 3 | `be-recipes` (Backend, M), `app-auth` (Mobile app, L), `app-household` (Mobile app, L), `app-notifications` (Mobile app, M), `app-planner` (Mobile app, L), `app-recipes` (Mobile app, M), `app-shopping` (Mobile app, M) |
-| 4 | `be-planner` (Backend, M), `app-assign` (Mobile app, M) |
-| 5 | `be-notifications` (Backend, M), `be-shopping` (Backend, M) |
-| 6 | `be-households` (Backend, M) |
-| 7 | `app-integration` (Mobile app, L) |
+| 2 | `be-common` (Backend, M), `app-api-client` (Mobile app, S), `app-design-system` (Mobile app, M), `infra-vps` (Infrastructure, M) |
+| 3 | `be-auth` (Backend, M), `be-recipes` (Backend, M), `app-auth-ui` (Mobile app, M), `app-household-ui` (Mobile app, L), `app-notifications-ui` (Mobile app, M), `app-planner-ui` (Mobile app, L), `app-recipes-ui` (Mobile app, M), `app-shopping-ui` (Mobile app, M) |
+| 4 | `be-planner` (Backend, M), `app-assign-ui` (Mobile app, M), `app-auth-connect` (Mobile app, M) |
+| 5 | `be-notifications` (Backend, M), `be-shopping` (Backend, M), `app-recipes-connect` (Mobile app, S) |
+| 6 | `be-households` (Backend, M), `app-notifications-connect` (Mobile app, S), `app-planner-connect` (Mobile app, M), `app-shopping-connect` (Mobile app, S) |
+| 7 | `app-household-connect` (Mobile app, M) |
+| 8 | `app-staging-check` (Mobile app, S) |
 
-**Critical path:** `contract` → `be-auth` → `be-recipes` → `be-planner` → `be-shopping` → `be-households` → `app-integration`. The backend chain is the bottleneck; all app feature chunks finish by wave 4 against the fake. `infra-vps` can be scheduled any time before `app-integration`.
+**Critical path:** `contract` → `be-common` → `be-recipes` → `be-planner` → `be-shopping` → `be-households` → `app-household-connect` → `app-staging-check`. The backend chain is still the bottleneck; the app UI chunks can all start in wave 3 and finish long before their connect chunks are unblocked. `infra-vps` must be done before `app-auth-connect`.
 
 ## Chunk index
 | # | Chunk | Area | Size | Wave | Depends on | Unlocks |
 |---|---|---|---|---|---|---|
-| 01 | [Repo layout & shared API contract](chunks/01-contract.md) | API Contract | M | 1 | — | `app-fake-api`, `be-auth` |
-| 02 | [Backend scaffolding & architecture](chunks/02-be-scaffolding.md) | Backend | M | 1 | — | `be-auth`, `infra-vps` |
-| 03 | [App scaffolding & navigation shell](chunks/03-app-scaffolding.md) | Mobile app | M | 1 | — | `app-design-system`, `app-fake-api` |
-| 04 | [Backend authentication & user model](chunks/04-be-auth.md) | Backend | L | 2 | `contract`, `be-scaffolding` | `be-recipes` |
-| 05 | [App design system & theme](chunks/05-app-design-system.md) | Mobile app | M | 2 | `app-scaffolding` | `app-auth`, `app-household`, `app-notifications`, `app-planner`, `app-recipes`, `app-shopping` |
-| 06 | [App API layer & fake backend](chunks/06-app-fake-api.md) | Mobile app | M | 2 | `contract`, `app-scaffolding` | `app-auth`, `app-household`, `app-notifications`, `app-planner`, `app-recipes`, `app-shopping` |
-| 07 | [VPS infrastructure & manual deployment](chunks/07-infra-vps.md) | Infrastructure | M | 2 | `be-scaffolding` | `app-integration` |
-| 08 | [Backend recipes](chunks/08-be-recipes.md) | Backend | M | 3 | `be-auth` | `be-planner` |
-| 09 | [App authentication (Google & Apple)](chunks/09-app-auth.md) | Mobile app | L | 3 | `app-fake-api`, `app-design-system` | `app-integration` |
-| 10 | [App profile, household & account](chunks/10-app-household.md) | Mobile app | L | 3 | `app-fake-api`, `app-design-system` | `app-integration` |
-| 11 | [App push notifications & preferences](chunks/11-app-notifications.md) | Mobile app | M | 3 | `app-fake-api`, `app-design-system` | `app-integration` |
-| 12 | [App weekly planner home screen](chunks/12-app-planner.md) | Mobile app | L | 3 | `app-fake-api`, `app-design-system` | `app-assign` |
-| 13 | [App recipe collection](chunks/13-app-recipes.md) | Mobile app | M | 3 | `app-fake-api`, `app-design-system` | `app-assign` |
-| 14 | [App shopping list](chunks/14-app-shopping.md) | Mobile app | M | 3 | `app-fake-api`, `app-design-system` | `app-integration` |
-| 15 | [Backend weekly planner](chunks/15-be-planner.md) | Backend | M | 4 | `be-recipes` | `be-notifications`, `be-shopping` |
-| 16 | [App assign recipe to days](chunks/16-app-assign.md) | Mobile app | M | 4 | `app-planner`, `app-recipes` | `app-integration` |
-| 17 | [Backend reminders & push](chunks/17-be-notifications.md) | Backend | M | 5 | `be-planner` | `app-integration` |
-| 18 | [Backend shopping list](chunks/18-be-shopping.md) | Backend | M | 5 | `be-planner` | `be-households` |
-| 19 | [Backend households, invites & account deletion](chunks/19-be-households.md) | Backend | M | 6 | `be-shopping` | `app-integration` |
-| 20 | [App integration with real backend](chunks/20-app-integration.md) | Mobile app | L | 7 | `app-auth`, `app-assign`, `app-shopping`, `app-household`, `app-notifications`, `be-households`, `be-notifications`, `infra-vps` | — |
+| 01 | [Repo layout & shared API contract](chunks/01-contract.md) | API Contract | M | 1 | — | `be-common`, `app-api-client` |
+| 02 | [Backend scaffolding & architecture](chunks/02-be-scaffolding.md) | Backend | M | 1 | — | `be-common`, `infra-vps` |
+| 03 | [App scaffolding & navigation shell](chunks/03-app-scaffolding.md) | Mobile app | M | 1 | — | `app-api-client`, `app-design-system` |
+| 04 | [Backend common foundation](chunks/04-be-common.md) | Backend | M | 2 | `contract`, `be-scaffolding` | `be-auth`, `be-recipes` |
+| 05 | [App HTTP client foundation](chunks/05-app-api-client.md) | Mobile app | S | 2 | `contract`, `app-scaffolding` | `app-auth-connect` |
+| 06 | [App design system & theme](chunks/06-app-design-system.md) | Mobile app | M | 2 | `app-scaffolding` | `app-auth-ui`, `app-household-ui`, `app-notifications-ui`, `app-planner-ui`, `app-recipes-ui`, `app-shopping-ui` |
+| 07 | [VPS infrastructure & manual deployment](chunks/07-infra-vps.md) | Infrastructure | M | 2 | `be-scaffolding` | `app-auth-connect` |
+| 08 | [Backend sign-in & tokens](chunks/08-be-auth.md) | Backend | M | 3 | `be-common` | `app-auth-connect`, `be-households` |
+| 09 | [Backend recipes](chunks/09-be-recipes.md) | Backend | M | 3 | `be-common` | `be-planner`, `app-recipes-connect` |
+| 10 | [App sign-in UI & native SDKs](chunks/10-app-auth-ui.md) | Mobile app | M | 3 | `app-design-system` | `app-auth-connect` |
+| 11 | [App profile, household & account UI](chunks/11-app-household-ui.md) | Mobile app | L | 3 | `app-design-system` | `app-household-connect` |
+| 12 | [App push notifications & preferences UI](chunks/12-app-notifications-ui.md) | Mobile app | M | 3 | `app-design-system` | `app-notifications-connect` |
+| 13 | [App weekly planner UI](chunks/13-app-planner-ui.md) | Mobile app | L | 3 | `app-design-system` | `app-assign-ui` |
+| 14 | [App recipe collection UI](chunks/14-app-recipes-ui.md) | Mobile app | M | 3 | `app-design-system` | `app-assign-ui`, `app-recipes-connect` |
+| 15 | [App shopping list UI](chunks/15-app-shopping-ui.md) | Mobile app | M | 3 | `app-design-system` | `app-shopping-connect` |
+| 16 | [Backend weekly planner](chunks/16-be-planner.md) | Backend | M | 4 | `be-recipes` | `be-notifications`, `be-shopping`, `app-planner-connect` |
+| 17 | [App assign recipe to days UI](chunks/17-app-assign-ui.md) | Mobile app | M | 4 | `app-planner-ui`, `app-recipes-ui` | `app-planner-connect` |
+| 18 | [App sign-in connect](chunks/18-app-auth-connect.md) | Mobile app | M | 4 | `app-auth-ui`, `app-api-client`, `be-auth`, `infra-vps` | `app-recipes-connect`, `app-notifications-connect`, `app-shopping-connect`, `app-household-connect` |
+| 19 | [Backend reminders & push](chunks/19-be-notifications.md) | Backend | M | 5 | `be-planner` | `app-notifications-connect` |
+| 20 | [Backend shopping list](chunks/20-be-shopping.md) | Backend | M | 5 | `be-planner` | `be-households`, `app-shopping-connect` |
+| 21 | [App recipes connect](chunks/21-app-recipes-connect.md) | Mobile app | S | 5 | `app-auth-connect`, `app-recipes-ui`, `be-recipes` | `app-planner-connect` |
+| 22 | [Backend households, invites & account deletion](chunks/22-be-households.md) | Backend | M | 6 | `be-shopping`, `be-auth` | `app-household-connect` |
+| 23 | [App notifications connect](chunks/23-app-notifications-connect.md) | Mobile app | S | 6 | `app-auth-connect`, `app-notifications-ui`, `be-notifications` | `app-staging-check` |
+| 24 | [App planner connect](chunks/24-app-planner-connect.md) | Mobile app | M | 6 | `app-recipes-connect`, `app-assign-ui`, `be-planner` | `app-staging-check` |
+| 25 | [App shopping list connect](chunks/25-app-shopping-connect.md) | Mobile app | S | 6 | `app-auth-connect`, `app-shopping-ui`, `be-shopping` | `app-staging-check` |
+| 26 | [App household connect](chunks/26-app-household-connect.md) | Mobile app | M | 7 | `app-auth-connect`, `app-household-ui`, `be-households` | `app-staging-check` |
+| 27 | [End-to-end check on staging](chunks/27-app-staging-check.md) | Mobile app | S | 8 | `app-planner-connect`, `app-shopping-connect`, `app-household-connect`, `app-notifications-connect` | — |
 
 ## Global open questions
-- Developer console setup and ownership: Google Cloud OAuth client IDs, Apple Services ID/keys, Firebase project, APNs key (affects `be-auth`, `app-auth`, `be-notifications`, `app-notifications`).
+- Developer console setup and ownership: Google Cloud OAuth client IDs, Apple Services ID/keys, Firebase project, APNs key (affects `be-auth`, `app-auth-ui`, `app-auth-connect`, `be-notifications`, `app-notifications-ui`).
 - ~~Timezone basis for "today" and the 7-day window~~ Answered: Europe/Budapest, window today … today + 6 (`openspec/specs/contract/domain-plan`, "Today is decided in Budapest time").
-- Whether variety chips are computed on the client or the server (`contract`, `be-planner`, `app-planner`).
-- Plan merge rule when a joining user's household and the target household both have meals on the same days (`be-households`, `app-household`).
-- Date range covered by the shopping list and regeneration semantics (`be-shopping`, `app-shopping`).
+- Whether variety chips are computed on the client or the server (`contract`, `be-planner`, `app-planner-ui`).
+- Plan merge rule when a joining user's household and the target household both have meals on the same days (`be-households`, `app-household-ui`).
+- Date range covered by the shopping list and regeneration semantics (`be-shopping`, `app-shopping-ui`).
 - Localization: Hungarian, English or both (`app-scaffolding`, `app-design-system`).
+- Migration numbering and schema naming for parallel backend chunks (`be-auth`, `be-recipes` in wave 3): settled in `be-common`.
+- Error code catalogue: settled in `contract`, enforced by `be-common`.
 
 ## Viewing the graph
 Open `graph.html` in a browser. Regenerate after editing `graph.json`:

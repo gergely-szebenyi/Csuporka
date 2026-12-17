@@ -7,7 +7,7 @@
 | Size | M |
 | Wave | 1 |
 | Depends on | none |
-| Unlocks | `app-fake-api`, `be-auth` |
+| Unlocks | `app-api-client`, `be-common` |
 
 ## Goal
 Sets up the monorepo layout and creates the shared Kotlin Multiplatform contract as its own Gradle build: DTOs, endpoint definitions, error model and auth payloads for every domain (auth, recipes, planner, shopping, households, notifications, account).
@@ -23,7 +23,7 @@ Sets up the monorepo layout and creates the shared Kotlin Multiplatform contract
 
 ## Out of scope
 - Server implementation (`be-*` chunks)
-- Client HTTP code (`app-fake-api`, `app-integration`)
+- Client HTTP code (`app-api-client`, the `app-*-connect` chunks)
 
 ## Builds on
 - Nothing — greenfield root chunk

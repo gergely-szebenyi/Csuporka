@@ -1,0 +1,46 @@
+# App sign-in connect
+
+| | |
+|---|---|
+| ID | `app-auth-connect` |
+| Area | Mobile app (Compose Multiplatform) |
+| Size | M |
+| Wave | 4 |
+| Depends on | `app-auth-ui`, `app-api-client`, `be-auth`, `infra-vps` |
+| Unlocks | `app-household-connect`, `app-notifications-connect`, `app-recipes-connect`, `app-shopping-connect` |
+
+## Goal
+Real sign-in on the contract types: exchange the provider ID token for JWTs, store tokens securely, attach and refresh them on every request, log out, and gate navigation on the session.
+
+## In scope
+- Real auth repository: provider ID token → JWT pair
+- Secure token storage (Keystore/Keychain)
+- Authenticated HTTP pipeline: attach the access token, single-flight refresh on expiry, forced logout when refresh fails
+- Logout
+- Session-gated navigation
+
+## Out of scope
+- Feature data sources (the other `app-*-connect` chunks)
+
+## Builds on
+- `app-auth-ui`: screens, ID tokens and the repository interface
+- `app-api-client`: HTTP pipeline
+- `be-auth`: sign-in, refresh and logout endpoints
+- `infra-vps`: the staging backend
+
+## Provides
+- The authenticated session and HTTP pipeline every other connect chunk needs
+
+## Done when
+- Google and Apple sign-in, refresh on expiry and logout work on Android and iOS against the staging backend
+
+## Decisions from the breakdown
+- Verified on staging, not only locally: Apple sign-in on Android is a web flow that needs a public HTTPS callback (decided 2026-12-17)
+- Tokens: 15-min access, 30-day refresh
+- Connect chunks add the real data source and map contract types onto the app's domain models. They are verified against a local backend; staging is verified in `app-staging-check` (decided 2026-12-17)
+- No offline caching: every screen fetches from the backend and reloads on deliberate refresh
+
+## Open questions for the deep-dive session
+- Secure storage library
+- Refresh concurrency details
+- What the user sees when the session expires

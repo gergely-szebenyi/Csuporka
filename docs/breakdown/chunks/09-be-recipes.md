@@ -6,8 +6,8 @@
 | Area | Backend (Spring Boot) |
 | Size | M |
 | Wave | 3 |
-| Depends on | `be-auth` |
-| Unlocks | `be-planner` |
+| Depends on | `be-common` |
+| Unlocks | `app-recipes-connect`, `be-planner` |
 
 ## Goal
 Recipe CRUD scoped to the user's household: one kind of recipe (a link goes in the description), optional description and ingredient list, variety categories (főzelék, meat, fish, rice, potato, pasta).
@@ -23,7 +23,7 @@ Recipe CRUD scoped to the user's household: one kind of recipe (a link goes in t
 - Fetching or parsing recipe URLs (excluded)
 
 ## Builds on
-- Authenticated principal and household id from `be-auth`
+- Authenticated principal and household id, error handling and test helpers from `be-common`
 
 ## Provides
 - Recipes that the planner and shopping list reference
