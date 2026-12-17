@@ -1,0 +1,81 @@
+# domain-recipe Specification
+
+## Purpose
+
+Defines what a recipe is in a household's collection: its fields and limits, how links are kept, the fixed categories and units, ingredient lines, and what deleting a recipe removes.
+
+## Requirements
+
+### Requirement: Recipe fields
+Every recipe SHALL have a UUID assigned by the backend, a required name of 1–100 characters, an optional description of up to 5000 characters, 0–50 ingredient lines and 0–6 distinct categories. The backend SHALL set its created and updated times in UTC; the updated time SHALL change whenever the recipe changes.
+
+#### Scenario: Recipe with only a name
+- **WHEN** a recipe is saved with the name `Bableves` and nothing else
+- **THEN** it is stored with an empty description, no ingredient lines and no categories
+
+#### Scenario: Missing name
+- **WHEN** a recipe is saved without a name
+- **THEN** the request is rejected with a validation error for the name and nothing is stored
+
+#### Scenario: Too many ingredient lines
+- **WHEN** a recipe is saved with 51 ingredient lines
+- **THEN** the request is rejected with a validation error for the ingredients and nothing is stored
+
+#### Scenario: Description over the limit
+- **WHEN** a recipe is saved with a description of 5001 characters
+- **THEN** the request is rejected with a validation error for the description and nothing is stored
+
+### Requirement: Recipe names need not be unique
+Two recipes in the same household SHALL be allowed to have the same name. Each SHALL remain a separate recipe with its own UUID.
+
+#### Scenario: Two recipes with the same name
+- **WHEN** a household that has a recipe named `Gulyásleves` saves another recipe named `Gulyásleves`
+- **THEN** both recipes exist side by side
+
+### Requirement: Links live in the description
+There SHALL be one kind of recipe. A recipe SHALL have no separate link field; a link SHALL be kept as part of the description, stored as entered. Clients SHALL make a link in the description clickable wherever the description is shown. No data SHALL be read from the linked page.
+
+#### Scenario: Recipe with a link
+- **WHEN** a recipe is saved with the description `Innen: https://example.com/lecso`
+- **THEN** the description is stored unchanged, and where it is shown the link opens the page
+
+### Requirement: Categories are a fixed set
+A recipe's categories SHALL be chosen from exactly these six: főzelék, meat, fish, rice, potato, pasta. Each category is stored as its key, and clients show its label. A recipe SHALL NOT have the same category twice. Any other value SHALL be rejected with a validation error.
+
+#### Scenario: Unknown category
+- **WHEN** a recipe is saved with a category that is not one of the six
+- **THEN** the request is rejected with a validation error for the categories and nothing is stored
+
+#### Scenario: Several categories
+- **WHEN** a recipe is saved with the categories főzelék and meat
+- **THEN** the recipe has exactly those two categories
+
+### Requirement: Ingredient lines
+Every ingredient line SHALL have a quantity of 1–20 characters of free text, a unit and a name of 1–100 characters; all three are required. The unit SHALL be one of: g, dkg, kg, ml, dl, l, db, ek, tk, kk, csipet. The unit is stored as its key, and clients show its label. Ingredient lines SHALL keep the order in which they were entered.
+
+#### Scenario: Free-text quantity
+- **WHEN** an ingredient line is saved with quantity `1-2`, unit db and name `Vöröshagyma`
+- **THEN** the line is stored with quantity `1-2`
+
+#### Scenario: Missing unit
+- **WHEN** an ingredient line is saved with quantity `1` and name `Só` but no unit
+- **THEN** the request is rejected with a validation error for that line's unit and nothing is stored
+
+#### Scenario: Unit outside the list
+- **WHEN** an ingredient line is saved with the unit `gerezd`
+- **THEN** the request is rejected with a validation error for that line's unit and nothing is stored
+
+#### Scenario: Order is kept
+- **WHEN** a recipe is saved with the ingredient lines Lencse, Vöröshagyma, Babérlevél in that order
+- **THEN** the recipe returns them in the order Lencse, Vöröshagyma, Babérlevél
+
+### Requirement: Deleting a recipe removes its uses
+Deleting a recipe SHALL be permanent. It SHALL also delete every plan entry of that recipe, on past and future days alike, and every item of that recipe on the household's shopping list.
+
+#### Scenario: Recipe planned on past and future days
+- **WHEN** a recipe planned for last Monday and for tomorrow is deleted
+- **THEN** both plan entries are deleted and both days are empty
+
+#### Scenario: Recipe on the shopping list
+- **WHEN** a recipe whose ingredients are on the shopping list is deleted
+- **THEN** its items are removed from the shopping list at once, and the other recipes' items and the manual items stay unchanged
