@@ -17,6 +17,7 @@ Tapping an empty day opens the recipe picker, then asks for the number of consec
 - Ask number of consecutive days
 - Assign and respect the planning limit
 - Refresh planner and chips after assignment
+- Random plan generation (D34 in `openspec/changes/core-domain-model/decisions.md`): a button that fills the plan from the household's recipes and can be pressed again until the plan fits. The design needs the button and a short text for it
 
 ## Out of scope
 - Editing/removing assigned meals (not in brief)
@@ -36,3 +37,4 @@ Tapping an empty day opens the recipe picker, then asks for the number of consec
 ## Open questions for the deep-dive session
 - Max selectable days when near the limit
 - Behaviour when a later day in the range is already filled
+- Random plan generation: which days it fills, whether it replaces existing entries, saving vs. preview, how variety is measured, recipes without categories, too few recipes

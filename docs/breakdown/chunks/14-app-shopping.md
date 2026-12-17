@@ -10,12 +10,13 @@
 | Unlocks | `app-integration` |
 
 ## Goal
-Generate a stored shopping list from planned meals; recipe headings with ingredients, or name + description + URL when no ingredients; check-off; regenerate.
+Generate a stored shopping list from planned meals; recipe headings with ingredients, or name + description when no ingredients; manual items; check-off; regenerate.
 
 ## In scope
 - Generate shopping list from planned meals
 - Recipes with ingredients: heading + ingredients
-- Recipes without: name, description if any, saved URL if any
+- Recipes without: name, description if any
+- Manual items: add a one-line text item, at most 100 per household (`openspec/specs/contract/domain-shopping-list`, "Manual items"). The design needs a way to add them
 - Check off items; persisted
 - Regenerate
 
@@ -37,4 +38,3 @@ Generate a stored shopping list from planned meals; recipe headings with ingredi
 ## Open questions for the deep-dive session
 - Which days the list covers (displayed 7 days? upcoming days only?)
 - Regeneration when the plan changes
-- Manual extra items (likely out of scope)

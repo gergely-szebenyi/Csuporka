@@ -19,7 +19,7 @@ Sets up the monorepo layout and creates the shared Kotlin Multiplatform contract
 - `contract/` as a standalone Gradle build containing the shared KMP module (JVM and iOS targets; no Android target) with request/response DTOs for all domains
 - Endpoint definitions (paths, methods) and a common error model
 - Auth payloads: provider ID-token login, token pair, refresh, logout
-- Domain shapes: recipe (text/link, description, ingredients, categories), plan days, shopping list + items, household + invite, notification prefs + device token, account deletion
+- Domain shapes: recipe (name, description, ingredients, categories), plan days, shopping list + items, household + invite, notification prefs + device token, account deletion
 
 ## Out of scope
 - Server implementation (`be-*` chunks)
@@ -47,8 +47,8 @@ Sets up the monorepo layout and creates the shared Kotlin Multiplatform contract
 
 ## Open questions for the deep-dive session
 - Serialization library and versioning strategy
-- Date/time representation and timezone handling for the 7-day window
+- Date/time representation for the 7-day window (timezone answered: Europe/Budapest, `openspec/specs/contract/domain-plan`, "Today is decided in Budapest time")
 - Pagination shape for backwards planner history
 - Error code catalogue
-- How variety categories are represented (enum vs. set of tags) and whether chips are computed client- or server-side
+- Whether variety chips are computed client- or server-side (category representation answered: fixed set of six, stored as keys, `openspec/specs/contract/domain-recipe`, "Categories are a fixed set")
 - Shopping list regeneration semantics (replace vs. merge with checked items)

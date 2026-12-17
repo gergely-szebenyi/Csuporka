@@ -3,10 +3,10 @@
 > Initial plan created with Project Breakdown v2 on 2026-12-05. This is starting context for the chunk sessions, not a living spec. Each chunk session produces its own detailed documents.
 
 ## Vision
-Csuporka is a meal planning app for households on Android and iOS. Users plan one recipe per day in a rolling 7-day planner, keep a varied diet with category chips (főzelék, meat, fish, rice, potato, pasta), save their own text or link recipes, generate a shopping list and share everything with their household, which others join by scanning a QR code. A daily push reminder nudges users when the current week has unplanned days.
+Csuporka is a meal planning app for households on Android and iOS. Users plan one recipe per day in a rolling 7-day planner, keep a varied diet with category chips (főzelék, meat, fish, rice, potato, pasta), save their own recipes (a link can go in the description), generate a shopping list and share everything with their household, which others join by scanning a QR code. A daily push reminder nudges users when the current week has unplanned days.
 
 ## Scope of the first version
-**In:** Google and Apple sign-in (register, login, logout) with JWT refresh tokens; weekly planner home screen (today at top, indefinite back-scroll, one week ahead); variety chips; text and link recipes with optional description, ingredients and categories; assign a recipe to N consecutive days; stored shopping list with check-off; bottom navigation (Shopping, Csupor, Profile); profile, household creation, QR invites and joining with merge of recipes, plan and shopping list; household recipe collection; notification preferences and server-sent reminders (default 10:00); account deletion.
+**In:** Google and Apple sign-in (register, login, logout) with JWT refresh tokens; weekly planner home screen (today at top, indefinite back-scroll, one week ahead); variety chips; recipes with optional description (which may hold a link), ingredients and categories; assign a recipe to N consecutive days; random plan generation from the household's recipes; stored shopping list with check-off and manual items; bottom navigation (Shopping, Csupor, Profile); profile, household creation, QR invites and joining with merge of recipes, plan and shopping list; household recipe collection; notification preferences and server-sent reminders (default 10:00); account deletion.
 **Out:** email verification, forgot password, other sign-in methods, leaving a household, offline caching, real-time sync, extracting data from recipe links, automated CD, App Store / Play Store release and signing.
 
 ## Tech stack
@@ -37,6 +37,7 @@ None — greenfield. An old UI design exists and may be used as loose inspiratio
 - Ownership model: every user always belongs to exactly one household (an implicit personal household when solo). Recipes, the plan and the shopping list are owned by the household. Joining moves the user and merges data into the target household; leaving is not possible.
 - CI (build + test) lives in each scaffolding chunk; deployment is a manual script in `infra-vps`.
 - No offline caching or real-time sync: every screen fetches from the backend and reloads on deliberate refresh.
+- Shared domain rules (identity, ownership, field limits, planning window, deletion, concurrent changes) live in `openspec/specs/contract/domain-user`, `domain-household`, `domain-recipe`, `domain-plan` and `domain-shopping-list`. Every chunk builds on them and refers to them instead of restating them.
 
 ## Waves
 | Wave | Chunks (parallelizable) |
@@ -77,7 +78,7 @@ None — greenfield. An old UI design exists and may be used as loose inspiratio
 
 ## Global open questions
 - Developer console setup and ownership: Google Cloud OAuth client IDs, Apple Services ID/keys, Firebase project, APNs key (affects `be-auth`, `app-auth`, `be-notifications`, `app-notifications`).
-- Timezone basis for "today" and the 7-day window (contract, planner, reminders).
+- ~~Timezone basis for "today" and the 7-day window~~ Answered: Europe/Budapest, window today … today + 6 (`openspec/specs/contract/domain-plan`, "Today is decided in Budapest time").
 - Whether variety chips are computed on the client or the server (`contract`, `be-planner`, `app-planner`).
 - Plan merge rule when a joining user's household and the target household both have meals on the same days (`be-households`, `app-household`).
 - Date range covered by the shopping list and regeneration semantics (`be-shopping`, `app-shopping`).

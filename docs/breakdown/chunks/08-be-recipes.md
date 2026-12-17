@@ -10,11 +10,11 @@
 | Unlocks | `be-planner` |
 
 ## Goal
-Recipe CRUD scoped to the user's household: text and link recipes, optional description and ingredient list, variety categories (főzelék, meat, fish, rice, potato, pasta).
+Recipe CRUD scoped to the user's household: one kind of recipe (a link goes in the description), optional description and ingredient list, variety categories (főzelék, meat, fish, rice, potato, pasta).
 
 ## In scope
 - Recipe CRUD scoped to the caller's household
-- Kinds: text recipe and link recipe (URL only, no fetching)
+- One kind of recipe; a link is kept in the description (no fetching)
 - Optional description and ingredient list
 - Variety categories: főzelék, meat, fish, rice, potato, pasta
 
