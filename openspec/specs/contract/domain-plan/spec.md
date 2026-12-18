@@ -18,7 +18,11 @@ A household SHALL have at most one plan entry for any date. A request that would
 
 #### Scenario: Day already planned
 - **WHEN** a recipe is planned for a date that already has a plan entry
-- **THEN** the request is rejected and the existing entry is unchanged
+- **THEN** the request is rejected with 409 `DAY_ALREADY_PLANNED`, as defined in `specs/contract/api-errors/spec.md`, and the existing entry is unchanged
+
+#### Scenario: Same day planned at the same time
+- **WHEN** ten requests to plan a recipe for the same empty date are sent at once
+- **THEN** exactly one plan entry is created and the other nine are rejected with 409 `DAY_ALREADY_PLANNED`
 
 ### Requirement: Today is decided in Budapest time
 "Today" SHALL be the current calendar date in the Europe/Budapest time zone, for every user and every device, wherever they are.
@@ -36,11 +40,15 @@ Plan entries SHALL be created or deleted only for dates from today to today + 6 
 
 #### Scenario: Beyond the window
 - **WHEN** today is Monday and a recipe is planned for next Monday
-- **THEN** the request is rejected and nothing is created
+- **THEN** the request is rejected with 400 `VALIDATION_FAILED` and an `OUT_OF_RANGE` field error for the date, and nothing is created
+
+#### Scenario: Planning a past day
+- **WHEN** today is Monday and a recipe is planned for last Friday
+- **THEN** the request is rejected with 400 `VALIDATION_FAILED` and an `OUT_OF_RANGE` field error for the date, and nothing is created
 
 #### Scenario: Past day
 - **WHEN** today is Monday and a plan entry for last Friday is deleted
-- **THEN** the request is rejected and the entry stays
+- **THEN** the request is rejected with 409 `PAST_DAY_READ_ONLY`, as defined in `specs/contract/api-errors/spec.md`, and the entry stays
 
 ### Requirement: Removing a plan entry keeps the recipe
 Deleting a plan entry SHALL be permanent and SHALL remove only that entry. The recipe and the household's other plan entries of the same recipe SHALL stay.

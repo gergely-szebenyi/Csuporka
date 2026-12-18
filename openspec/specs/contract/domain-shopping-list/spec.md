@@ -29,11 +29,15 @@ A member SHALL be able to add an item by hand. A manual item SHALL hold one requ
 
 #### Scenario: Empty text
 - **WHEN** a manual item is added with empty text
-- **THEN** the request is rejected with a validation error for the text and nothing is stored
+- **THEN** the request is rejected with 400 `VALIDATION_FAILED` and a `REQUIRED` field error for the text, and nothing is stored
 
 #### Scenario: Limit reached
 - **WHEN** the list already holds 100 manual items and a member adds another
-- **THEN** the request is rejected and the list still holds 100 manual items
+- **THEN** the request is rejected with 409 `LIMIT_REACHED`, as defined in `specs/contract/api-errors/spec.md`, and the list still holds 100 manual items
+
+#### Scenario: Last free place taken at the same time
+- **WHEN** the list holds 99 manual items and ten add requests are sent at once
+- **THEN** exactly one is stored, the other nine are rejected with 409 `LIMIT_REACHED`, and the list holds 100 manual items
 
 ### Requirement: Checked state is shared
 Checking or unchecking an item SHALL be stored, and every member of the household SHALL see the same checked state.
