@@ -14,7 +14,8 @@ Home screen: 7-day view with today highlighted at the top, indefinite backwards 
 
 ## In scope
 - Home screen: 7 days displayed, today highlighted at the top
-- Indefinite backwards scrolling (paged history)
+- Indefinite backwards scrolling (history by date range, `openspec/specs/contract/api-conventions`, "Lists are returned whole")
+- Today and the planning window come from the plan the backend returns, never from the device clock (`openspec/specs/contract/api-conventions`, "The backend's clock decides today")
 - Forward limit: one week ahead of today
 - Per day: assigned recipe or empty state
 - Variety chips above the planner reflecting the displayed 7 days, check/cross

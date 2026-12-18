@@ -46,9 +46,10 @@ Sets up the monorepo layout and creates the shared Kotlin Multiplatform contract
 - Ownership: data is owned by a household; every user has one (implicit personal household when solo)
 
 ## Open questions for the deep-dive session
-- Serialization library and versioning strategy
-- Date/time representation for the 7-day window (timezone answered: Europe/Budapest, `openspec/specs/contract/domain-plan`, "Today is decided in Budapest time")
-- Pagination shape for backwards planner history
-- Error code catalogue
+- Serialization library (left open for the contract code change)
+- ~~Versioning strategy~~ Answered: no version until the MVP, every endpoint under `/api` (`openspec/specs/contract/api-conventions`, "Endpoints share a base path")
+- ~~Date/time representation for the 7-day window~~ Answered: UTC timestamps with milliseconds, calendar days and times of day in Budapest time (`openspec/specs/contract/api-conventions`, "Timestamps are UTC with milliseconds" and "Calendar days and times of day are in Budapest time"; timezone: `openspec/specs/contract/domain-plan`, "Today is decided in Budapest time")
+- ~~Pagination shape for backwards planner history~~ Answered: lists come whole, the plan is requested by date range; the longest range stays with `be-planner` (`openspec/specs/contract/api-conventions`, "Lists are returned whole")
+- ~~Error code catalogue~~ Answered: `openspec/specs/contract/api-errors`
 - Whether variety chips are computed client- or server-side (category representation answered: fixed set of six, stored as keys, `openspec/specs/contract/domain-recipe`, "Categories are a fixed set")
 - Shopping list regeneration semantics (replace vs. merge with checked items)

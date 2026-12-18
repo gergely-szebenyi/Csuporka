@@ -98,7 +98,7 @@ Csuporka is a meal planning app for households on Android and iOS. Users plan on
 - Date range covered by the shopping list and regeneration semantics (`be-shopping`, `app-shopping-ui`).
 - Localization: Hungarian, English or both (`app-scaffolding`, `app-design-system`).
 - Migration numbering and schema naming for parallel backend chunks (`be-auth`, `be-recipes` in wave 3): settled in `be-common`.
-- Error code catalogue: settled in `contract`, enforced by `be-common`.
+- ~~Error code catalogue~~ Answered: the general codes are in `openspec/specs/contract/api-errors`; feature chunks may add their own codes.
 
 ## Viewing the graph
 Open `graph.html` in a browser. Regenerate after editing `graph.json`:

@@ -15,7 +15,7 @@ Real sign-in on the contract types: exchange the provider ID token for JWTs, sto
 ## In scope
 - Real auth repository: provider ID token → JWT pair
 - Secure token storage (Keystore/Keychain)
-- Authenticated HTTP pipeline: attach the access token, single-flight refresh on expiry, forced logout when refresh fails
+- Authenticated HTTP pipeline: attach the access token, one refresh at a time after a 401 `UNAUTHENTICATED`, sign-in screen only after `INVALID_REFRESH_TOKEN` (`openspec/specs/contract/api-auth-tokens`)
 - Logout
 - Session-gated navigation
 
@@ -42,5 +42,8 @@ Real sign-in on the contract types: exchange the provider ID token for JWTs, sto
 
 ## Open questions for the deep-dive session
 - Secure storage library
-- Refresh concurrency details
+- ~~Refresh concurrency details~~ Answered: `openspec/specs/contract/api-auth-tokens`, "The app runs one refresh at a time"
 - What the user sees when the session expires
+
+## Notes from `api-conventions`
+- The `kmp-data-layer` skill's Ktor `Auth` bearer plugin refreshes on any 401: the pipeline must start a refresh only for `UNAUTHENTICATED` and never for sign-in or refresh requests (`openspec/specs/contract/api-auth-tokens`, "The app refreshes once after a 401")

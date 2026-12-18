@@ -10,14 +10,13 @@
 | Unlocks | `app-auth-connect`, `be-households` |
 
 ## Goal
-Google and Apple ID-token verification, user and personal household creation on first sign-in, issuing JWT access (15 min) and rotating refresh tokens (30 days), logout/revocation, rate limiting of the auth endpoints, profile read.
+Google and Apple ID-token verification, user and personal household creation on first sign-in, issuing JWT access (15 min) and rotating refresh tokens (30 days), logout/revocation, profile read.
 
 ## In scope
 - Verify Google and Apple ID tokens
 - Create the user and their personal household on first sign-in (registration); sign in existing users
 - Issue JWT access tokens (15 min) and refresh tokens (30 days) with rotation and server-side storage
 - Logout = refresh token revocation
-- Rate limiting of the auth endpoints (email-based, bucket4j, `backend/CLAUDE.md`)
 - Profile read endpoint
 
 ## Out of scope
@@ -25,6 +24,7 @@ Google and Apple ID-token verification, user and personal household creation on 
 - JWT verification, current-user principal, users and households tables (`be-common`)
 - Household create/join/invite (`be-households`)
 - Account deletion (`be-households`)
+- Rate limiting: not in v1 (`backend/AGENTS.md` §5, `api-conventions` D30)
 
 ## Builds on
 - `be-common`: users and households tables, JWT verification and principal, error handling, test helpers
@@ -35,7 +35,7 @@ Google and Apple ID-token verification, user and personal household creation on 
 - Refresh token storage that account deletion in `be-households` revokes
 
 ## Done when
-- Integration tests: register/login with Google and Apple tokens (mocked verification), refresh rotation, reuse detection/expiry, logout, rate limits
+- Integration tests: register/login with Google and Apple tokens (mocked verification), refresh rotation, reuse detection/expiry, logout
 
 ## Decisions from the breakdown
 - Custom JWT auth on the backend, not Supabase Auth
@@ -46,7 +46,14 @@ Google and Apple ID-token verification, user and personal household creation on 
 ## Open questions for the deep-dive session
 - Google/Apple developer console setup (client IDs, Apple Services ID, keys) and who owns it
 - Signing key management and rotation (HMAC, `backend/CLAUDE.md`; verification lives in `be-common`)
-- Refresh token storage (hashed) and reuse-detection policy
-- Rate limit bucket keys, limits and bucket storage
+- Refresh token storage (hashed); ~~reuse-detection policy~~ Answered: reuse of a rotated token ends its session (`openspec/specs/contract/api-auth-tokens`, "Reusing a rotated refresh token ends its session")
 - Apple: handling of hidden email / name only on first sign-in
-- Multiple devices per user
+- ~~Multiple devices per user~~ Answered: one session per device; logout ends the current one, account deletion ends all (`openspec/specs/contract/api-auth-tokens`, "Each device has its own session")
+- Provider token verification checks signature, issuer, audience (Csuporka's client IDs), expiry and a nonce that the app creates for each sign-in and sends with the sign-in request, so that an ID token taken from another sign-in cannot be replayed; at least one test signs tokens with a test key instead of mocking the verifier
+- If Sign in with Apple ships on Android, its web-flow callback belongs to this chunk's In scope, and the callback must hand the result only to the Csuporka app (a verified App Link or an intent with an explicit package, never a bare custom scheme)
+
+## Notes from `api-conventions`
+- Rotated refresh tokens are kept with their session until it ends, not deleted (overrides the `spring-security` skill), so that reuse can be recognized (`openspec/specs/contract/api-auth-tokens`)
+- Logout identifies the session from the access token, so the access token carries a session ID; the claim design stays with `be-common` (`openspec/specs/contract/api-auth-tokens`, "Access tokens name their session")
+- The check that a refresh token is current, and its rotation, are one atomic step in Postgres (a conditional update or a row lock), together with the session's state. The tests for "Two refreshes with the same token at once" and "Logout while a refresh is running" send the requests concurrently against the Testcontainers Postgres, with all started before any finishes; sending them one after the other does not count
+- Sign-in and refresh ignore the `Authorization` header (`openspec/specs/contract/api-auth-tokens`, "Only sign-in and refresh are public"): the skill's resource-server setup rejects an expired bearer token even on `permitAll` routes, so the bearer token resolver must skip these two endpoints

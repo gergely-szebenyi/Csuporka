@@ -14,7 +14,8 @@ Real plan data source and mapping; planner history, variety chips, assigning a r
 
 ## In scope
 - Real plan repository with mapping from contract types
-- Planner with paged history and variety chips wired to the backend
+- Planner with history by date range and variety chips wired to the backend (`openspec/specs/contract/api-conventions`, "Lists are returned whole")
+- Today and the planning window come from the plan the backend returns, never from the device clock (`openspec/specs/contract/api-conventions`, "The backend's clock decides today")
 - Assigning a recipe to consecutive days, including the planning limit
 - Random plan generation
 

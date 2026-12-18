@@ -9,6 +9,10 @@ A household SHALL have at most one plan entry for any date. A request that would
 - **WHEN** a recipe is planned for a date that already has a plan entry
 - **THEN** the request is rejected with 409 `DAY_ALREADY_PLANNED`, as defined in `specs/contract/api-errors/spec.md`, and the existing entry is unchanged
 
+#### Scenario: Same day planned at the same time
+- **WHEN** ten requests to plan a recipe for the same empty date are sent at once
+- **THEN** exactly one plan entry is created and the other nine are rejected with 409 `DAY_ALREADY_PLANNED`
+
 ### Requirement: Plan entries change only within the planning window
 Plan entries SHALL be created or deleted only for dates from today to today + 6 days. Dates before today SHALL be read-only. A request for a date outside this window SHALL be rejected, and nothing SHALL change. Plan entries on past dates SHALL be kept and remain readable, unless their recipe is deleted, as defined in `specs/contract/domain-recipe/spec.md`, requirement "Deleting a recipe removes its uses".
 

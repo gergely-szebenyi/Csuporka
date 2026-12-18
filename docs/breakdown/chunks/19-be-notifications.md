@@ -10,11 +10,11 @@
 | Unlocks | `app-notifications-connect` |
 
 ## Goal
-Device token registry, notification preferences (time, default 10:00, timezone), scheduler that finds users whose current 7-day window has an empty day at their reminder time, FCM sender.
+Device token registry, notification preferences (time, default 10:00, in Budapest time), scheduler that finds users whose current 7-day window has an empty day at their reminder time, FCM sender.
 
 ## In scope
 - Device token registry (per user, multiple devices)
-- Notification preferences: enabled, time (default 10:00), timezone
+- Notification preferences: enabled, time (default 10:00); no timezone preference, times are in Budapest time (`openspec/specs/contract/api-conventions`, "Calendar days and times of day are in Budapest time")
 - Scheduler: at each user's reminder time, check whether the current 7-day window has an empty day
 - FCM sender (APNs via FCM)
 
@@ -28,7 +28,7 @@ Device token registry, notification preferences (time, default 10:00, timezone),
 - Working reminder pipeline
 
 ## Done when
-- Scheduler tests cover the incomplete-week rule and timezones
+- Scheduler tests cover the incomplete-week rule and Budapest daylight-saving changes
 - A reminder reaches a test device via FCM from a local backend (on staging in `app-staging-check`)
 
 ## Decisions from the breakdown

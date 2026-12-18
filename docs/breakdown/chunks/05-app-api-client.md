@@ -38,7 +38,10 @@ Ktor HTTP client on the shared contract types: serialization, mapping the contra
 - Tested with MockEngine only; it needs no running backend (decided 2026-12-17)
 
 ## Open questions for the deep-dive session
-- Timeouts and retries
+- Timeouts (retries answered: no automatic resend of creates, sign-in or refresh at any layer, and one repeat after a refresh; `openspec/specs/contract/api-conventions`, "Creates are not resent automatically", and `openspec/specs/contract/api-auth-tokens`, "The app refreshes once after a 401")
+
+## Notes from `api-conventions`
+- Overrides of the `kmp-data-layer` skill: the OkHttp engine is created with `retryOnConnectionFailure(false)` and no `HttpRequestRetry` plugin is installed (`openspec/specs/contract/api-conventions`, "Creates are not resent automatically"); the Ktor `Logging` plugin never uses `LogLevel.ALL` or `BODY` on auth requests and sanitizes the `Authorization` header (`openspec/specs/contract/api-auth-tokens`, "Logs hold no tokens or personal data")
 - Cleartext HTTP to the local backend on Android/iOS dev builds
 - How the environment is selected per build
 - User-facing error messages

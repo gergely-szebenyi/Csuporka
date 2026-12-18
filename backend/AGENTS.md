@@ -31,7 +31,6 @@ These rules come before everything else in this file and in every skill.
 - PostgreSQL hosted on **Supabase, used as a database only**. No Supabase Auth, and no other
   Supabase product unless I decide otherwise.
 - Spring Security with our own JWT access tokens and rotating refresh tokens (see §5)
-- bucket4j for rate limiting
 - springdoc-openapi for the OpenAPI schema (see §4)
 - Testcontainers (PostgreSQL) for integration and E2E tests
 
@@ -69,16 +68,15 @@ The clients are mobile apps, so the API must be type-safe end to end.
 - A breaking change to the contract (removing or renaming a field, or making it required) is a
   decision. Propose it and ask first.
 
-## 5. Authentication and rate limiting
+## 5. Authentication
 
 - Our own auth with **Spring Security**, following **spring-security**: HMAC-signed JWT access tokens
   issued by the app, and opaque, hashed, rotating refresh tokens. **No Supabase Auth.**
 - In v1, sign-in is Google and Apple only (see the `be-auth` chunk). The skill's password,
   email-verification and forgot-password parts are out of scope unless I bring them in.
-- **Rate limiting (overrides the skill):** the public-facing auth endpoints are rate limited with
-  **email-based limits only**, implemented with **bucket4j buckets**. **No IP-based rate limits.**
-  The bucket key for each endpoint, the limits and the bucket storage are decided in the `be-auth`
-  session. Ask, don't assume.
+- **No rate limiting in v1 (overrides the skill):** don't build the skill's per-IP or per-email
+  limits on the auth endpoints, and don't add bucket4j. Rate limiting may come later, IP-based
+  limits included, as its own change (`api-conventions` D30).
 
 ## 6. Supabase MCP (dev database)
 
@@ -153,7 +151,7 @@ Sections 1–10 override a skill wherever they disagree.
 | `spring-api-layer` | Adding or changing an endpoint, controller, DTO mapping, validation, error code or exception handler |
 | `spring-service-layer` | Writing business logic, domain models, domain exceptions, transactions, events, listeners, scheduled jobs |
 | `spring-persistence-jpa` | Entities, repositories, queries, Flyway migrations, schemas, indexes, N+1 or lazy-loading problems |
-| `spring-security` | Login/sign-in, tokens, the filter chain, route protection, the current user, rate limiting of auth endpoints, 401/403 |
+| `spring-security` | Login/sign-in, tokens, the filter chain, route protection, the current user, 401/403 |
 | `spring-rest-client` | Calling a third-party HTTP API (e.g. Google/Apple token verification, FCM), base URLs, timeouts, error translation |
 | `spring-unit-testing` | Unit tests for services, domain models, validators and mappers, with fakes and no Spring context |
 | `spring-integration-testing` | Tests that touch the DB, migrations, transactions, security, JSON or external APIs, and full-app E2E tests with Testcontainers |

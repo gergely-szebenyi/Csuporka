@@ -42,6 +42,13 @@ Cross-cutting backend foundation so the feature chunks can run in parallel: JWT 
 - Errors match the contract error model
 - The OpenAPI schema test passes
 - Tests can call protected endpoints as a given user
+- The backend's JSON settings produce the `api-conventions` formats; integration tests check a whole-second timestamp ending `.000Z`, a lowercase UUID, `MALFORMED_REQUEST` for a missing field, acceptance of an unknown field, a category and a unit key exactly as `domain-recipe` names them, a plan date as `2026-12-18`, a time of day as `10:00`, and a boolean property whose name starts with `is`
+
+## Notes from `api-conventions`
+- The 401 entry point writes the `api-errors` problem body with `UNAUTHENTICATED`, and field errors carry `code`/`min`/`max`, not the `spring-api-layer` skill's `errors`/`message` (`openspec/specs/contract/api-errors`)
+- The access-token decoder validates expiry with zero clock skew (`JwtTimestampValidator(Duration.ZERO)`), not the `spring-security` skill's `JwtValidators.createDefault()`, which allows 60 seconds (`openspec/specs/contract/api-auth-tokens`, "Access tokens last 15 minutes")
+- The filter chain protects `/api/**` (except sign-in and refresh) and permits paths outside `/api`, and the bearer token resolver ignores them, so that an undefined path gets 404 `ROUTE_NOT_FOUND` with or without a token (`openspec/specs/contract/api-errors`, "Unknown routes"). This replaces the skill's `anyRequest authenticated`, so every endpoint outside `/api` (health check, OpenAPI schema, provider callback, any actuator endpoint) needs its own explicit rule, added by the chunk that adds it (`openspec/specs/contract/api-conventions`, "Endpoints outside the API")
+- Access-token verification rejects a token whose user no longer exists, and the principal's current household is read from the database on every request, never from a token claim (`openspec/specs/contract/api-auth-tokens`, "Requests act on the user's current household")
 
 ## Decisions from the breakdown
 - Owns the users table and JWT verification, so auth and features are built in parallel (decided 2026-12-17)
@@ -52,4 +59,4 @@ Cross-cutting backend foundation so the feature chunks can run in parallel: JWT 
 - Which module owns the users and households tables (`:common` or an identity module)
 - Migration numbering and schema naming for parallel chunks
 - Signing key configuration shared with `be-auth`
-- Error code catalogue boundaries between `contract` and this chunk
+- ~~Error code catalogue boundaries between `contract` and this chunk~~ Answered: the general codes live in `openspec/specs/contract/api-errors`; feature chunks add their own

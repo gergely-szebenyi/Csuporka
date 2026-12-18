@@ -10,14 +10,15 @@
 | Unlocks | `app-planner-connect`, `be-notifications`, `be-shopping` |
 
 ## Goal
-Household meal plan: day assignments, assigning a recipe to N consecutive days, one-week-ahead limit, paginated history backwards, data for variety indicators.
+Household meal plan: day assignments, assigning a recipe to N consecutive days, one-week-ahead limit, history backwards by date range, data for variety indicators.
 
 ## In scope
 - Household meal plan: recipe per day
 - Assign recipe to a day and N consecutive days
 - Enforce the one-week-ahead limit
 - Random plan generation from the household's recipes (D34 in `openspec/changes/archive/2026-12-17-core-domain-model/decisions.md`): two days per recipe, greatest variety, stays inside the planning window (a recipe whose second day would fall outside gets one day)
-- Paged history backwards
+- History backwards by date range (`openspec/specs/contract/api-conventions`, "Lists are returned whole")
+- The plan response carries today as the backend decides it (`openspec/specs/contract/api-conventions`, "The backend's clock decides today")
 - Data needed for variety indicators
 
 ## Out of scope
@@ -32,7 +33,7 @@ Household meal plan: day assignments, assigning a recipe to N consecutive days, 
 - Plan data for shopping lists, reminders and merge
 
 ## Done when
-- Integration tests: multi-day assignment, limit enforcement, history paging, household scoping
+- Integration tests: multi-day assignment, limit enforcement, history by date range, today in the plan response, household scoping
 
 ## Decisions from the breakdown
 - One plan per household, shared by all members

@@ -100,8 +100,8 @@
       "title": "Backend sign-in & tokens",
       "area": "backend",
       "size": "M",
-      "summary": "Google and Apple ID-token verification, user and personal household creation on first sign-in, issuing JWT access (15 min) and rotating refresh tokens (30 days), logout/revocation, rate limiting of the auth endpoints, profile read.",
-      "doneWhen": "Integration tests cover register/login via Google and Apple tokens, refresh rotation, logout and rate limits.",
+      "summary": "Google and Apple ID-token verification, user and personal household creation on first sign-in, issuing JWT access (15 min) and rotating refresh tokens (30 days), logout/revocation, profile read.",
+      "doneWhen": "Integration tests cover register/login via Google and Apple tokens, refresh rotation, logout.",
       "dependsOn": [
         "be-common"
       ]
@@ -122,8 +122,8 @@
       "title": "Backend weekly planner",
       "area": "backend",
       "size": "M",
-      "summary": "Household meal plan: day assignments, assigning a recipe to N consecutive days, one-week-ahead limit, random plan generation for variety, paginated history backwards, data for variety indicators.",
-      "doneWhen": "Planner endpoints pass integration tests for multi-day assignment, the forward limit and history paging.",
+      "summary": "Household meal plan: day assignments, assigning a recipe to N consecutive days, one-week-ahead limit, random plan generation for variety, history backwards by date range, data for variety indicators.",
+      "doneWhen": "Planner endpoints pass integration tests for multi-day assignment, the forward limit and history by date range.",
       "dependsOn": [
         "be-recipes"
       ]
@@ -144,7 +144,7 @@
       "title": "Backend reminders & push",
       "area": "backend",
       "size": "M",
-      "summary": "Device token registry, notification preferences (time, default 10:00, timezone), scheduler that finds users whose current 7-day window has an empty day at their reminder time, FCM sender.",
+      "summary": "Device token registry, notification preferences (time, default 10:00, in Budapest time), scheduler that finds users whose current 7-day window has an empty day at their reminder time, FCM sender.",
       "doneWhen": "Scheduler tests cover the incomplete-week rule and a reminder reaches a test device via FCM.",
       "dependsOn": [
         "be-planner"
@@ -272,7 +272,7 @@
       "title": "App planner connect",
       "area": "app",
       "size": "M",
-      "summary": "Real plan data source and mapping; planner history paging, variety chips, assigning a recipe to consecutive days and random plan generation wired to the backend.",
+      "summary": "Real plan data source and mapping; planner history by date range, variety chips, assigning a recipe to consecutive days and random plan generation wired to the backend.",
       "doneWhen": "Planner, assign and random generation work against a local backend on both platforms, including the planning limit.",
       "dependsOn": [
         "app-recipes-connect",

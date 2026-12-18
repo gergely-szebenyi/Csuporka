@@ -20,6 +20,8 @@ VPS provisioning, Docker runtime, reverse proxy with TLS, staging and production
 - Secrets handling
 - Database backup approach
 - Documented manual deploy script (build, ship, migrate, restart, rollback)
+- The reverse proxy limits the size of request bodies, because the backend sets no limit (`api-conventions` D15)
+- The backend's port is reachable only through the proxy: bound to localhost or an internal Docker network, never published on the host's public interface
 
 ## Out of scope
 - Automated CD (excluded)
@@ -48,3 +50,4 @@ VPS provisioning, Docker runtime, reverse proxy with TLS, staging and production
 - Reverse proxy choice (Caddy, nginx, Traefik)
 - Supabase plan, connection pooling, backups (Supabase-managed vs. own dumps)
 - Monitoring/alerting for the VPS
+- Size of the reverse proxy's request body limit

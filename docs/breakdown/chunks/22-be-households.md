@@ -40,3 +40,7 @@ Create household, QR invite tokens, join with merge of recipes, plan and shoppin
 - Plan merge rule when both households have meals on the same day
 - What happens to household data when the last member deletes their account
 - Invite token lifetime and reuse
+
+## Notes from `api-conventions`
+- Account deletion ends every session of the user (`openspec/specs/contract/api-auth-tokens`, "Account deletion ends every session")
+- A join must not depend on reissuing tokens: every request acts on the household the user belongs to when the backend handles it (`openspec/specs/contract/api-auth-tokens`, "Requests act on the user's current household")

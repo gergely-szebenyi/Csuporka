@@ -5,17 +5,18 @@ Confirmed by the user on 2026-12-18.
 
 ## Summary
 
-This change defines how the Csuporka API behaves for every endpoint, before any endpoint exists: base path and versioning, wire formats, request and response semantics, the error model with its error codes, and the auth token rules. It writes specs only, under `specs/contract/`, and adds error codes to four rejections the domain specs already define. The Kotlin contract types, the serialization library and every feature's own behavior belong to later changes.
+This change defines how the Csuporka API behaves for every endpoint, before any endpoint exists: base path, wire formats, request and response semantics, the error model with its error codes, and the auth token rules. It writes specs only, under `specs/contract/`, and adds error codes to four rejections the domain specs already define. The Kotlin contract types, the serialization library and every feature's own behavior belong to later changes.
 
 ## Decisions
 
 ### D1: Scope
 
 - **Question**: What should this change cover?
-- **Decision**: Cross-cutting API conventions, the error model and error codes, and the auth token rules (lifetimes, transport, rotation, reuse, sessions per device, logout, client refresh behavior). For rate limiting, only the response the client gets. Full sign-in flows and feature behavior stay in their chunks.
+- **Decision**: Cross-cutting API conventions, the error model and error codes, and the auth token rules (lifetimes, transport, rotation, reuse, sessions per device, logout, client refresh behavior). Full sign-in flows and feature behavior stay in their chunks.
 - **Alternatives**: Conventions and errors only, with token rules left to `be-auth`.
 - **Why**: not given. The user chose to include token rules, as the bootcamp's branch `07-api-contract-behavior` did.
 - **Depends on**: none
+- **Changed** 2026-12-18, during the artifact review: the rate limit response is no longer in scope, because v1 has no rate limiting (D30).
 
 ### D2: Spec layout
 
@@ -24,6 +25,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: One single `api-conventions` spec.
 - **Why**: not given
 - **Depends on**: D1
+- **Changed** 2026-12-18, during the second artifact review: the change also modifies `specs/contract/domain-recipe` and `specs/contract/domain-household` (D41, D33) (finding D7).
 
 ### D3: Base path and versioning
 
@@ -32,6 +34,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: `/api` without a version.
 - **Why**: not given
 - **Depends on**: none
+- **Changed** 2026-12-18, during the artifact review: the API has no version until the MVP. Every endpoint lives under `/api`, a change may alter or remove an endpoint or field, and the backend and the app change together. The user installs every build; versioning comes back after the MVP, before a store release. The requirement "A version changes only by addition" and its schema snapshot test were removed. Wherever this file says `/api/v1`, read `/api`.
 
 ### D4: Field names
 
@@ -48,6 +51,8 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: Timestamps as epoch milliseconds, days and times of day as ISO strings.
 - **Why**: not given
 - **Depends on**: none
+- **Changed** 2026-12-18, during the artifact review: the backend's clock decides which day is today, and the app reloads the plan after an `OUT_OF_RANGE` or `PAST_DAY_READ_ONLY` rejection (A14). A feature that acts at a time of day defines what happens when that time is skipped or repeated by a daylight saving change (A15). There is no per-user time zone (D5/A13).
+- **Changed** 2026-12-18, during the second artifact review: a more precise timestamp is cut to milliseconds, not rounded, and a later read returns the same value as the response that created it (T10). The app takes today from the backend (D48).
 
 ### D6: Null and empty values
 
@@ -64,6 +69,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: The backend rejects unknown request fields.
 - **Why**: not given
 - **Depends on**: D3
+- **Changed** 2026-12-18, during the artifact review: kept without versioning (D3): the rule is cheap and makes the backend and the app easier to change one at a time during development.
 
 ### D8: Unknown keys in fixed lists
 
@@ -72,6 +78,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: Adding a key is a breaking change that needs `/api/v2`.
 - **Why**: not given
 - **Depends on**: D3
+- **Changed** 2026-12-18, during the artifact review: withdrawn. Without versioning (D3) no older app meets a new key, so the requirement "The app tolerates unknown fixed-list keys" was removed. Revisit with versioning after the MVP.
 
 ### D9: UUIDs
 
@@ -88,6 +95,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: PATCH with partial updates.
 - **Why**: not given
 - **Depends on**: none
+- **Changed** 2026-12-18, during the artifact review: an update sends only the fields the client may set. The item is identified by the path; its UUID, household, and created and updated times are never taken from the body (S5).
 
 ### D11: Success responses
 
@@ -96,6 +104,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: Always 200 with the item, delete included.
 - **Why**: not given
 - **Depends on**: D10
+- **Changed** 2026-12-18, during the artifact review: an operation that creates or changes several items in one request defines its success status, its body and how a rejection names the affected item in its feature spec (D4).
 
 ### D12: Changing or deleting an item that no longer exists
 
@@ -120,14 +129,17 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: An `Idempotency-Key` header that lets the backend detect repeats.
 - **Why**: not given
 - **Depends on**: none
+- **Changed** 2026-12-18, during the artifact review: the rule holds at every layer of the app, the HTTP engine's own retries included, also after a 5xx response, and equally for sign-in and refresh (A2, T24).
+- **Changed** 2026-12-18, during the second artifact review: the app's HTTP engines have their own retries turned off (T3).
 
 ### D15: Request body size
 
 - **Question**: How large can a request body be?
-- **Decision**: At most 256 KB. A larger body is rejected with 413 `PAYLOAD_TOO_LARGE` without being read.
-- **Alternatives**: 1 MB.
-- **Why**: not given
+- **Decision**: The backend sets no request body size limit. The reverse proxy in front of it limits the body size; the limit is decided in `infra-vps`.
+- **Alternatives**: At most 256 KB in the backend, rejected with 413 `PAYLOAD_TOO_LARGE`; 1 MB.
+- **Why**: The app never sends large bodies (the largest valid request is about 70 KB). A limit in the proxy is one configuration line and still protects the public sign-in endpoint.
 - **Depends on**: D18
+- **Changed** 2026-12-18, during the artifact review: was "at most 256 KB in the backend, 413 `PAYLOAD_TOO_LARGE` above it" (S4/T12).
 
 ### D16: Error shape
 
@@ -136,6 +148,8 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: Field errors with `field` and `code` only.
 - **Why**: not given. RFC 9457 with a stable code is already required by `backend/AGENTS.md`.
 - **Depends on**: none
+- **Changed** 2026-12-18, during the artifact review: every field error carries `min` and `max`; a limit that does not apply is `null` (T20).
+- **Changed** 2026-12-18, during the second artifact review: the backend sends every error as `application/problem+json`, whatever the request's `Accept` header says, and the app reads an error body as a problem when it parses as JSON with a `code`, whatever its content type (A6). Each field gets at most one field error (D51).
 
 ### D17: Error text
 
@@ -148,11 +162,14 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 ### D18: Error code catalog
 
 - **Question**: Which top-level error codes exist, and are they all decided now?
-- **Decision**: The general codes are decided now: 400 `VALIDATION_FAILED`, 400 `MALFORMED_REQUEST`, 401 `UNAUTHENTICATED`, 401 `INVALID_PROVIDER_TOKEN`, 401 `INVALID_REFRESH_TOKEN`, 404 `NOT_FOUND`, 404 `ROUTE_NOT_FOUND`, 409 `CONFLICT`, 413 `PAYLOAD_TOO_LARGE`, 415 `UNSUPPORTED_MEDIA_TYPE`, 429 `RATE_LIMITED`, 500 `INTERNAL_ERROR`, plus the codes in D20 and D35. Feature chunks may add codes; adding one is additive. The app handles an unknown code by its HTTP status.
+- **Decision**: The general codes are decided now: 400 `VALIDATION_FAILED`, 400 `MALFORMED_REQUEST`, 401 `UNAUTHENTICATED`, 401 `INVALID_PROVIDER_TOKEN`, 401 `INVALID_REFRESH_TOKEN`, 404 `NOT_FOUND`, 404 `ROUTE_NOT_FOUND`, 409 `CONFLICT`, 415 `UNSUPPORTED_MEDIA_TYPE`, 500 `INTERNAL_ERROR`, plus the codes in D20 and D35. Feature chunks may add codes; adding one is additive. The app handles an unknown code by its HTTP status.
 - **Alternatives**: Decide every code now, including those of features not yet planned.
 - **Why**: not given
 - **Depends on**: D16
 - **Changed** 2026-12-18: added the code of D35.
+- **Changed** 2026-12-18, during the artifact review: removed 429 `RATE_LIMITED`, because v1 has no rate limiting (D30).
+- **Changed** 2026-12-18, during the artifact review: removed 413 `PAYLOAD_TOO_LARGE`, because the backend sets no body limit (D15). The app also handles an error response that is not a readable problem, such as an HTML 502 from the reverse proxy, by its HTTP status (A9).
+- **Changed** 2026-12-18, during the artifact review: without versioning (D3), adding a code is no longer an "additive change", and the app needs no rule for codes it does not know. The rule for error responses that are not problems stays (A9).
 
 ### D19: Field error codes
 
@@ -185,6 +202,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: none offered
 - **Why**: Not asked separately; derived and confirmed with the summary.
 - **Depends on**: D23
+- **Changed** 2026-12-18, during the artifact review: the rule covers the endpoints under `/api/v1`. An endpoint outside it, such as the health check, the OpenAPI schema or a sign-in provider's callback, is defined by the chunk that adds it (C3). Sign-in and refresh ignore the `Authorization` header (T2).
 
 ### D23: Token transport
 
@@ -209,6 +227,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: Logout ends every session; one device at a time.
 - **Why**: not given
 - **Depends on**: none
+- **Changed** 2026-12-18, during the artifact review: every access token names its session, a refresh keeps the session, and logout identifies the session from the access token alone (A4).
 
 ### D26: Refresh token reuse
 
@@ -217,6 +236,8 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: End every session of the user; only reject the request.
 - **Why**: not given
 - **Depends on**: D24, D25
+- **Changed** 2026-12-18, during the artifact review: a refresh token is accepted at most once, even when several requests carry it at the same time (S1), and a rotated token is recognized as reused for as long as its session lasts (S2).
+- **Changed** 2026-12-18, during the second artifact review: the check that a refresh token is current and its rotation are one atomic step, so that parallel refreshes and a refresh racing a logout cannot leave a working token behind (S2/T2).
 
 ### D27: Concurrent refreshes
 
@@ -233,6 +254,8 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: Refresh ahead of expiry and send the user to sign-in on 401.
 - **Why**: not given
 - **Depends on**: D18, D27
+- **Changed** 2026-12-18, during the artifact review: a 401 with any other code starts no refresh (T6). A 401 for an access token older than the stored one is repeated with the stored token, without a new refresh (A3). When the refresh fails other than with `INVALID_REFRESH_TOKEN` (no response, a timeout, a 5xx), the app keeps both tokens and reports the request as failed (A1/T7).
+- **Changed** 2026-12-18, during the second artifact review: a 401 whose body is not a readable problem starts no refresh either (T13).
 
 ### D29: Access tokens after logout or account deletion
 
@@ -242,13 +265,14 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Why**: not given
 - **Depends on**: D25
 
-### D30: Rate limit response
+### D30: Rate limiting
 
 - **Question**: How much of rate limiting is decided here?
-- **Decision**: Only the response: 429 `RATE_LIMITED` with a `Retry-After` header in seconds. The app does not retry on its own and tells the user to wait. Which endpoints are limited, with which keys and numbers, is decided in `be-auth`.
-- **Alternatives**: Decide the endpoints, keys and limits here as well.
-- **Why**: not given. Keeps `backend/AGENTS.md` §5 as it is.
+- **Decision**: v1 has no rate limiting, so no request gets 429 and the app needs no handling for it. Rate limiting may come later, IP-based limits included, as its own change.
+- **Alternatives**: Only the response here (429 `RATE_LIMITED` with `Retry-After`), with email-based limits on the auth endpoints decided in `be-auth`; decide the endpoints, keys and limits here as well.
+- **Why**: Email-based limits protect little, and IP-based limits were not planned. The user does not see a need for now.
 - **Depends on**: D18
+- **Changed** 2026-12-18, during the artifact review: was "only the 429 response here, limits in `be-auth`". `backend/AGENTS.md` §5 and the `be-auth` chunk were updated to match.
 
 ### D31: Testing
 
@@ -257,6 +281,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Alternatives**: A shared contract test suite that the backend and the app both run.
 - **Why**: not given
 - **Depends on**: D1
+- **Changed** 2026-12-18, during the artifact review: `be-common` no longer tests a size limit (D15). It also tests that the backend's own JSON settings produce the wire formats, since the backend serializes with Jackson, not with the contract's library (D7 finding).
 
 ### D32: Missing fields, null and wrong types
 
@@ -275,6 +300,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Why**: not given
 - **Depends on**: D19
 - Added on 2026-12-18 while writing the specs.
+- **Changed** 2026-12-18, during the artifact review: a text of only whitespace also counts as empty and gets `REQUIRED` (A8).
 
 ### D34: References in the request body
 
@@ -294,14 +320,17 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Depends on**: D18, D20
 - Added on 2026-12-18 while writing the specs.
 
-### D36: Precedence of 429, 413 and 415
+### D36: Precedence of 415
 
-- **Question**: Where do 429, 413 and 415 fit into the error precedence of D21?
-- **Decision**: The full order is: 1. 429 `RATE_LIMITED`, 2. 401, 3. 404 `ROUTE_NOT_FOUND`, 4. 413 `PAYLOAD_TOO_LARGE`, 5. 415 `UNSUPPORTED_MEDIA_TYPE`, 6. 400 `MALFORMED_REQUEST`, 7. 400 `VALIDATION_FAILED`, 8. 404 `NOT_FOUND`, 9. 409.
-- **Alternatives**: 429 after 401.
-- **Why**: not given. Rate limiting comes before everything; size and media type are known before the body is read.
+- **Question**: Where does 415 fit into the error precedence of D21?
+- **Decision**: The full order is: 1. 401, 2. 404 `ROUTE_NOT_FOUND`, 3. 415 `UNSUPPORTED_MEDIA_TYPE`, 4. 400 `MALFORMED_REQUEST`, 5. 400 `VALIDATION_FAILED`, 6. 404 `NOT_FOUND`, 7. 409.
+- **Alternatives**: none offered
+- **Why**: not given. The media type is known before the body is read.
 - **Depends on**: D21
 - Added on 2026-12-18 while writing the specs.
+- **Changed** 2026-12-18, during the artifact review: removed 429 `RATE_LIMITED` from the top of the order, because v1 has no rate limiting (D30).
+- **Changed** 2026-12-18, during the artifact review: removed 413 `PAYLOAD_TOO_LARGE`, because the backend sets no body limit (D15).
+- **Changed** 2026-12-18, during the second artifact review: on sign-in and refresh, `INVALID_PROVIDER_TOKEN` and `INVALID_REFRESH_TOKEN` come after 5. `VALIDATION_FAILED` (T15).
 
 ### D37: Repeated logout
 
@@ -311,6 +340,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Why**: not given
 - **Depends on**: D25, D29
 - Added on 2026-12-18 while writing the specs.
+- **Changed** 2026-12-18, during the artifact review: when the user of the access token no longer exists, logout gets 401 `UNAUTHENTICATED`, as for any other request after account deletion (A16).
 
 ### D38: Internal errors
 
@@ -329,6 +359,7 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Why**: not given
 - **Depends on**: D15
 - Added on 2026-12-18 while writing the specs.
+- **Changed** 2026-12-18, during the artifact review: withdrawn. The backend sets no body limit (D15).
 
 ### D40: Limits in field errors
 
@@ -338,12 +369,149 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - **Why**: not given. Keeps the type of the limits simple.
 - **Depends on**: D16, D20
 - Added on 2026-12-18 while writing the specs.
+- **Changed** 2026-12-18, during the second artifact review: the app knows today from the backend, which sends it with the plan (D48).
+
+### D41: Keys outside a fixed list
+
+- **Question**: What does the backend return for a category or unit key that is not in its fixed list, or is empty?
+- **Decision**: 400 `MALFORMED_REQUEST`, the same as a value of the wrong type. `INVALID_VALUE` stays for readable values that a field rule does not allow. The `domain-recipe` scenarios "Unknown category", "Missing unit" and "Unit outside the list" change to match.
+- **Alternatives**: 400 `VALIDATION_FAILED` with an `INVALID_VALUE` field error (or `REQUIRED` for an empty key).
+- **Why**: The user writes every client, and the apps only offer valid keys, so such a request can only come from a bug. Matches D32 and strict enum types.
+- **Depends on**: D19, D32
+- Added on 2026-12-18 during the artifact review (finding D1/T1).
+
+### D42: Exact access token lifetime
+
+- **Question**: Does the backend allow any clock tolerance when it checks an access token's expiry?
+- **Decision**: No. An access token is accepted until 15 minutes after it was issued and gets 401 `UNAUTHENTICATED` from then on.
+- **Alternatives**: A named tolerance, such as 30 seconds; the JWT library's default of 60 seconds.
+- **Why**: The user: the token is valid for 15 minutes. The backend issues and checks its own tokens, so there are no clocks to reconcile.
+- **Depends on**: none
+- Added on 2026-12-18 during the artifact review (finding T3).
+
+### D43: Text length
+
+- **Question**: How is the length of a text counted for the character limits?
+- **Decision**: As UTF-16 code units (Kotlin `String.length`), as sent, without normalization. Every character limit and every `min` and `max` of a field error uses this count.
+- **Alternatives**: Unicode code points; user-perceived characters (graphemes).
+- **Why**: not given; the reviewers' proposal was accepted. Both sides are Kotlin, so the count is the same on both.
+- **Depends on**: D40
+- Added on 2026-12-18 during the artifact review (finding A7).
+
+### D44: What logs may hold
+
+- **Question**: What may the backend and the app write to their logs?
+- **Decision**: Only what is needed for debugging. No access, refresh or provider token, and no personal data such as an email address or a name, in any build or environment. A user may be identified in a log by their UUID.
+- **Alternatives**: Tokens masked but present; personal data allowed in debug builds.
+- **Why**: The user: sensitive data must not reach the logs.
+- **Depends on**: D23
+- Added on 2026-12-18 during the artifact review (findings S8, S6).
+- **Changed** 2026-12-18, during the second artifact review: the rule also covers crash reports, analytics events and other telemetry, and what libraries write (HTTP client, request and SQL parameter logging). Personal data means a user's email address, a user's name or a household's name (S5, T5).
+
+### D45: Household of a created item
+
+- **Question**: Which household does a created item belong to?
+- **Decision**: Always the household of the user whose access token sent the request. Its UUID, household and created and updated times are set by the backend and never taken from the request body.
+- **Alternatives**: none offered
+- **Why**: not given; the reviewers' proposal was accepted. Without it, a create could name another household in its body.
+- **Depends on**: D10
+- Added on 2026-12-18 during the second artifact review (finding S1).
+
+### D46: Fixed-list keys on the wire
+
+- **Question**: How is a fixed-list value, such as a category or a unit, written on the wire?
+- **Decision**: As exactly the key its domain spec names, such as `főzelék` or `dkg`, compared case-sensitively. The backend's JSON settings write and read the same field names and keys as the contract's serializer, whatever annotations the contract types carry.
+- **Alternatives**: ASCII keys, such as `fozelek`, named in `domain-recipe`.
+- **Why**: not given; the reviewers' recommendation was accepted. The backend serializes with Jackson, which ignores the contract serializer's annotations.
+- **Depends on**: D4, D41
+- Added on 2026-12-18 during the second artifact review (finding A2).
+
+### D47: The household a request acts on
+
+- **Question**: Which household does a request act on when the user has just joined another one?
+- **Decision**: The household the user belongs to when the backend handles the request, never a household named in the access token. A request sent with a token issued before a join acts on the new household. What the token carries is still decided in `be-common`.
+- **Alternatives**: The join response returns new tokens, and older access tokens of that user get 401 `UNAUTHENTICATED`.
+- **Why**: not given; the reviewers' recommendation was accepted. Otherwise a recipe saved within 15 minutes of a join lands in the old household.
+- **Depends on**: D25, D29
+- Added on 2026-12-18 during the second artifact review (finding A1).
+
+### D48: Where the app gets today
+
+- **Question**: How does the app know which day is today?
+- **Decision**: From the backend, which sends it with the plan it returns. The app does not work it out from the device clock.
+- **Alternatives**: The app computes today from the device clock in Budapest time, and a phone with a wrong clock keeps getting rejections.
+- **Why**: not given; the reviewers' recommendation was accepted.
+- **Depends on**: D5
+- Added on 2026-12-18 during the second artifact review (finding A3).
+
+### D49: Whitespace and trimming
+
+- **Question**: What counts as whitespace, and is text trimmed?
+- **Decision**: Whitespace is a character for which Kotlin `Char.isWhitespace()` is true, and both sides decide that a text is empty with Kotlin `String.isBlank()`. Text is stored and returned as sent, without trimming.
+- **Alternatives**: Both sides trim leading and trailing whitespace before checking and storing.
+- **Why**: not given; the reviewers' recommendation was accepted. Jakarta `@NotBlank` and Kotlin `isBlank()` disagree on a no-break space.
+- **Depends on**: D33, D43
+- Added on 2026-12-18 during the second artifact review (findings A4/T7).
+
+### D50: The app on logout
+
+- **Question**: What does the app do when the user logs out and the logout request gets no response?
+- **Decision**: It discards both tokens and shows the sign-in screen, whether or not the logout request gets a response. A refresh that finishes after that does not store its tokens.
+- **Alternatives**: Keep the user signed in and report the failure.
+- **Why**: not given; the reviewers' recommendation was accepted.
+- **Depends on**: D25, D29
+- Added on 2026-12-18 during the second artifact review (findings A8/T14).
+
+### D51: One field error per field
+
+- **Question**: Can one field get several field errors?
+- **Decision**: No. Each field gets at most one field error, and `REQUIRED` wins over every other code. The list holds one field error for every field that breaks a rule.
+- **Alternatives**: List every rule a field breaks.
+- **Why**: not given; the reviewers' recommendation was accepted.
+- **Depends on**: D16, D19, D33
+- Added on 2026-12-18 during the second artifact review (finding T6).
+
+### D52: Paths outside `/api` that no chunk defines
+
+- **Question**: What does a path outside `/api` get when no chunk defines it?
+- **Decision**: 404 `ROUTE_NOT_FOUND`, with or without an access token. A path outside `/api` that a chunk defines keeps the rules that chunk sets (D22).
+- **Alternatives**: Leave it undefined.
+- **Why**: not given; the reviewers' recommendation was accepted.
+- **Depends on**: D21, D22
+- Added on 2026-12-18 during the second artifact review (finding T8).
+
+### D53: Query parameters
+
+- **Question**: What does a bad query parameter get?
+- **Decision**: A missing parameter, or one that cannot be read as its type, gets 400 `MALFORMED_REQUEST`. A readable parameter that breaks a rule, such as a date range longer than allowed, gets 400 `VALIDATION_FAILED` with a field error whose path is the parameter's name.
+- **Alternatives**: none offered
+- **Why**: not given; the reviewers' proposal was accepted. The plan is requested by date range.
+- **Depends on**: D13, D32
+- Added on 2026-12-18 during the second artifact review (finding A5).
+
+### D54: An item deleted during a request
+
+- **Question**: What happens when the item a request refers to is deleted while the request is being handled?
+- **Decision**: The request either takes effect before the deletion, so that the deletion also removes what it created, or gets 404 `NOT_FOUND`. It never gets 500 `INTERNAL_ERROR`, and no stored item refers to a deleted item.
+- **Alternatives**: none offered
+- **Why**: not given; the reviewers' proposal was accepted.
+- **Depends on**: D12, D34
+- Added on 2026-12-18 during the second artifact review (finding A7).
+
+### D55: Where the app sends its tokens
+
+- **Question**: To which hosts may the app send its tokens?
+- **Decision**: Only to the Csuporka backend's base URL for its build, never to another host, including when it follows a redirect.
+- **Alternatives**: none offered
+- **Why**: not given; the reviewers' proposal was accepted. A leaked access token is enough to delete the account.
+- **Depends on**: D23
+- Added on 2026-12-18 during the second artifact review (finding S6).
 
 ## Facts
 
 - Access tokens last 15 minutes and refresh tokens 30 days; refresh tokens rotate. — source: `docs/breakdown/OVERVIEW.md` (tech stack)
 - Access tokens are HMAC-signed JWTs; refresh tokens are opaque, stored hashed, and rotating. — source: `backend/AGENTS.md` §5
-- Auth endpoints are rate limited by email only, with bucket4j, no IP-based limits; keys, limits and storage are decided in `be-auth`. — source: `backend/AGENTS.md` §5
+- There is no rate limiting in v1. — source: `backend/AGENTS.md` §5 (changed 2026-12-18 with D30)
 - Errors are RFC 9457 `ProblemDetail` with a stable error code; the OpenAPI schema is strict about nullability, enums and formats (`uuid`, `date`, `date-time`). — source: `backend/AGENTS.md` §4
 - Request and response types live in `contract/`; paths, field names and types are defined by its Kotlin code, and specs under `specs/contract/` state behavior only. — source: `backend/AGENTS.md` §4, `openspec/config.yaml`
 - Base URLs, timeouts, retries, token storage, error mapping and user-facing error messages are decisions for the app chunks. — source: `mobile/AGENTS.md` §5
@@ -361,11 +529,12 @@ This change defines how the Csuporka API behaves for every endpoint, before any 
 - Serialization library, Kotlin contract types, endpoint paths and DTOs: the `contract` code change that follows.
 - Whether variety chips are computed by the client or the server: `be-planner`, `app-planner-ui`.
 - Shopping list regeneration: `be-shopping`.
-- Google and Apple token verification, signing key management, rate limit endpoints, keys and numbers, Apple's hidden email: `be-auth`.
-- What the access token carries (e.g. the household ID) and the current-user principal: `be-common`.
+- Google and Apple token verification, signing key management, Apple's hidden email: `be-auth`.
+- Rate limiting, email- or IP-based: not in v1; it may come later as its own change (D30).
+- What the access token carries (e.g. the household ID) and the current-user principal: `be-common`. Requests act on the user's current household whatever the token carries (D47).
 - Longest date range of a plan request: `be-planner`.
 - Timeouts, base URLs, cleartext HTTP in development builds, user-facing error messages: `app-api-client`.
-- How the app shows an unknown fixed-list key: the app chunks that show categories and units.
+- API versioning: not until the MVP (D3).
 - HTTPS and TLS: `infra-vps`.
 - Language of user-facing text: `app-scaffolding`.
 - Empty, loading and failed-request states: the feature chunks.
