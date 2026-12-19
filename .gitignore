@@ -1,1 +1,15 @@
+# OS
 .DS_Store
+
+# Gradle and Kotlin
+.gradle/
+build/
+.kotlin/
+local.properties
+
+# IDE
+.idea/
+*.iml
+
+# Xcode
+xcuserdata/

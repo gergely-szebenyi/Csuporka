@@ -1,0 +1,28 @@
+name: contract
+
+on:
+  push:
+    paths:
+      - "contract/**"
+      - "gradle/libs.versions.toml"
+      - ".github/workflows/contract.yml"
+
+jobs:
+  jvm:
+    name: Build the JVM side
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contract
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build and test the JVM target
+        run: ./gradlew jvmJar jvmTest

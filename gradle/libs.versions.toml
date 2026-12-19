@@ -1,0 +1,8 @@
+# Shared version catalog for contract/, backend/ and mobile/.
+# Each build imports it as `libs` from ../gradle/libs.versions.toml.
+
+[versions]
+kotlin = "2.5.0"
+
+[plugins]
+kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
