@@ -40,3 +40,6 @@ Device token registry, notification preferences (time, default 10:00, in Budapes
 - Firebase service account handling
 - Stale token cleanup
 - Exact definition of 'current 7-day period' (today + 6?)
+
+## Notes from `contract-auth-recipe-api`
+- This chunk adds its own request and response types, paths, limits and validators to `contract/` in its own change, following `contract/AGENTS.md` §4 (`<Area>Paths`, `<Area>Limits`, `validate<Request>()`), and settles their open questions in the same interview (`openspec/changes/archive/2026-12-19-contract-auth-recipe-api/decisions.md` D2)

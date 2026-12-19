@@ -37,5 +37,8 @@ Generate and store the household shopping list from planned meals (with/without 
 ## Open questions for the deep-dive session
 - Date range of the list
 - Ingredient aggregation across recipes (likely none, grouped per recipe)
-- Regenerate vs. keep checked items
+- Regenerate vs. keep checked items (also moved here from `contract`)
 - What regeneration does to manual items
+
+## Notes from `contract-auth-recipe-api`
+- This chunk adds its own request and response types, paths, limits and validators to `contract/` in its own change, following `contract/AGENTS.md` §4 (`<Area>Paths`, `<Area>Limits`, `validate<Request>()`), and settles their open questions in the same interview (`openspec/changes/archive/2026-12-19-contract-auth-recipe-api/decisions.md` D2)

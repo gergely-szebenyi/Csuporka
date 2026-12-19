@@ -44,3 +44,6 @@ Create household, QR invite tokens, join with merge of recipes, plan and shoppin
 ## Notes from `api-conventions`
 - Account deletion ends every session of the user (`openspec/specs/contract/api-auth-tokens`, "Account deletion ends every session")
 - A join must not depend on reissuing tokens: every request acts on the household the user belongs to when the backend handles it (`openspec/specs/contract/api-auth-tokens`, "Requests act on the user's current household")
+
+## Notes from `contract-auth-recipe-api`
+- This chunk adds its own request and response types, paths, limits and validators to `contract/` in its own change, following `contract/AGENTS.md` §4 (`<Area>Paths`, `<Area>Limits`, `validate<Request>()`), and settles their open questions in the same interview (`openspec/changes/archive/2026-12-19-contract-auth-recipe-api/decisions.md` D2)

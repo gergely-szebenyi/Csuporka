@@ -42,4 +42,8 @@ Household meal plan: day assignments, assigning a recipe to N consecutive days, 
 - Conflicts when consecutive days are already assigned
 - One or several meals per day (brief implies one)
 - Random plan generation: which days it fills, whether it replaces existing entries, saving vs. preview, how variety is measured, recipes without categories, too few recipes
+- Whether variety chips are computed client- or server-side (moved from `contract`)
 - ~~Timezone basis for 'today'~~ Answered: Europe/Budapest (`openspec/specs/contract/domain-plan`)
+
+## Notes from `contract-auth-recipe-api`
+- This chunk adds its own request and response types, paths, limits and validators to `contract/` in its own change, following `contract/AGENTS.md` §4 (`<Area>Paths`, `<Area>Limits`, `validate<Request>()`), and settles their open questions in the same interview (`openspec/changes/archive/2026-12-19-contract-auth-recipe-api/decisions.md` D2)

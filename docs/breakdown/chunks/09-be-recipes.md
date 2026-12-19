@@ -39,3 +39,7 @@ Recipe CRUD scoped to the user's household: one kind of recipe (a link goes in t
 - Delete semantics when a recipe is used in the plan
 - Category assignment UX: manual multi-select?
 - Recipe images (likely out of scope)
+
+## Notes from `contract-auth-recipe-api`
+- The recipe types, paths, limits and validator come from `contract/` (`.recipe`): `RecipeRequestDto` for create and update, `RecipeDto`, `RecipeListDto` of `RecipeSummaryDto`, `RecipePaths`, `RecipeLimits`. The controllers call `validateRecipe` and answer its field errors unchanged with 400 `VALIDATION_FAILED`, never checking the same rules a second way (`openspec/specs/contract/contract-validation`)
+- The collection order (Hungarian alphabetical by name, then created time, then UUID) is defined in `openspec/specs/contract/domain-recipe`, "The recipe collection is ordered by name"; this chunk chooses where to sort and tests its scenarios
