@@ -22,9 +22,11 @@ context: `../docs/breakdown/OVERVIEW.md` and `../docs/breakdown/chunks/01-contra
   `includeBuild("../contract")`, with no published version in between.
 - Single-project build: the root project is the library. No Android Gradle plugin, so the folder
   opens in IntelliJ IDEA.
-- Current state: build setup only, with no source code yet. The types come in the next `contract`
-  change. Neither `backend/` nor `mobile/` includes this build yet; their scaffolding chunks
-  (`be-scaffolding`, `app-scaffolding`) wire it in.
+- Current state: the serialization foundation only: the shared JSON configuration, the
+  serializers for timestamps, calendar days, times of day and UUIDs, the error model, and the
+  fixed lists of categories and units. Endpoint types come in a later `contract` change. Neither
+  `backend/` nor `mobile/` includes this build yet; their scaffolding chunks (`be-scaffolding`,
+  `app-scaffolding`) wire it in.
 
 ## 3. Build settings
 
@@ -36,26 +38,45 @@ context: `../docs/breakdown/OVERVIEW.md` and `../docs/breakdown/chunks/01-contra
 - Explicit API mode: every public declaration states its visibility.
 - Warnings are errors: fix a warning, don't suppress it or lower the setting.
 
-## 4. Changing the contract
+## 4. Code rules
+
+- Serialization: kotlinx.serialization. The app reads and writes every body with `ContractJson`
+  (`.json`), unchanged. The backend uses its own Jackson, set up to write the same JSON.
+- One sub-package per area under `com.prekogdevs.csuporka.contract`: `.json` (configuration and
+  serializers), `.error` (error model), `.recipe` (categories, units). New areas follow the
+  pattern, such as `.auth`, `.plan` and `.shopping`.
+- Request and response types end in `Dto` (`ProblemDto`, later `RecipeDto`). Enums have no suffix.
+- No property has a default value: a missing field must fail when read, and code must fill every
+  property. A nullable property is written as `null`, never left out.
+- A fixed list is an enum whose constant name is its key on the wire, such as `VEGETABLE_STEW`. No
+  `@SerialName`. English names only.
+- Every `Instant`, `LocalDate`, `LocalTime` and `Uuid` property names its serializer from `.json`
+  with `@Serializable(with = ...)`. The library's built-in serializers write other forms.
+- Every type sent as JSON has a test in `src/commonTest` with its exact expected JSON text, checked
+  in both directions. A field that forgets its serializer, or is renamed, fails that test.
+- An error code added to `../openspec/specs/contract/api-errors/spec.md` (or another spec) is
+  added to `ErrorCode` and to `ErrorCodeTest` in the same change.
+
+## 5. Changing the contract
 
 - A change here is cross-build: it compiles into both `backend/` and `mobile/`.
 - A breaking change (removing or renaming a field, or making it required) breaks both sides at
   once. It is a decision: propose it and ask first.
 
-## 5. Commands
+## 6. Commands
 
 Run from `contract/`:
 
 - `./gradlew build` – compile every target and run the tests (needs a Mac with Xcode for iOS)
 - `./gradlew jvmJar jvmTest` – the JVM side only, as CI runs it
 
-## 6. CI
+## 7. CI
 
 `../.github/workflows/contract.yml` builds the JVM side on Linux on every push that changes
 `contract/`, `gradle/libs.versions.toml` or the workflow itself. The iOS targets are not built in
 CI: run `./gradlew build` on the Mac before pushing a contract change.
 
-## 7. Git workflow
+## 8. Git workflow
 
 - Solo project: commit directly on `main`, no feature branches.
 - Ask before pushing to origin.
