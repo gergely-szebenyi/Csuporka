@@ -46,8 +46,14 @@ Spring Boot app as its own Gradle build in `backend/`, opened in IntelliJ IDEA: 
 - Gradle project name `Csuporka-backend` (folder stays `backend/`)
 - Package `com.prekogdevs.csuporka.backend`
 
+## Changes
+Split into three OpenSpec changes (decided 2026-12-21, `be-scaffolding-build` D1):
+1. `be-scaffolding-build`: `:app` + `:common` only (business modules come with their chunks), `csuporka.backend.*` convention plugins, shared catalog, Kotlin 2.5.0, Spring Data JPA, the contract as an `api` dependency of `:common`, daemon JDK 25, warnings as errors, no tests, CI on pushes touching `backend/**`, `contract/**`, the catalog or the workflow
+2. Runtime: profiles, database connection, Flyway configuration, health endpoint, logging, Testcontainers test and the build's test setup. Open: there is no container runtime on the development machine yet
+3. Dockerfile
+
 ## Open questions for the deep-dive session
 - ~~Persistence approach~~ Answered: Spring Data JPA, Flyway (`backend/CLAUDE.md`)
 - ~~Java/Kotlin and Spring Boot versions~~ Answered: Spring Boot 4, Java 25 toolchain (`backend/CLAUDE.md`)
-- Containerization format (Dockerfile vs. buildpacks)
+- ~~Containerization format (Dockerfile vs. buildpacks)~~ Answered: a Dockerfile, as the third change (`be-scaffolding-build` D1); its details are settled there
 - Observability depth (error reporting service?)

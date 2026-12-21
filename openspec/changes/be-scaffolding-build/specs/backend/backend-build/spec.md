@@ -54,14 +54,14 @@ The backend SHALL compile the contract from the sibling `contract/` folder, and 
 
 ### Requirement: Library versions come from the shared catalog
 
-The backend SHALL take every library and plugin version from the shared version catalog at `gradle/libs.versions.toml` in the repository root. No build file in `backend/` SHALL state a version.
+The backend SHALL take every library and plugin version from the shared version catalog at `gradle/libs.versions.toml` in the repository root. No build file in `backend/` SHALL state a library or plugin version; the backend's own project version is not one.
 
 #### Scenario: Kotlin version changes in one place
 - **WHEN** the Kotlin version in `gradle/libs.versions.toml` is changed
 - **THEN** the backend builds with the new Kotlin version, with no edit inside `backend/`
 
-#### Scenario: No version in a build file
-- **WHEN** the build files in `backend/` are searched for version strings
+#### Scenario: No library or plugin version in a build file
+- **WHEN** the build files in `backend/` are searched for library and plugin version strings
 - **THEN** none is found
 
 ### Requirement: Backend code compiles without warnings

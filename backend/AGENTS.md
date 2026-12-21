@@ -40,9 +40,16 @@ These rules come before everything else in this file and in every skill.
   the shared kernel, and there is one Gradle module per business capability. Each module has
   `api` / `service` / `domain` / `infra` packages, its own Postgres schema, and its own Flyway
   migrations.
-- **Current state:** the skeleton is still a single Gradle module on Spring Data JDBC. The first
-  build session migrates it to the target layout and to JPA. Until then, don't add features on the
-  old layout.
+- **Current state:** two modules, `:app` and `:common`, on Spring Data JPA (change
+  `be-scaffolding-build`). No business module exists yet: each `be-*` chunk adds its own module when
+  it needs one. `:common` depends on the contract as an `api` dependency.
+- **Build logic:** convention plugins live in the included build `build-logic/` and are applied by id,
+  not through the catalog: `csuporka.backend.kotlin.jvm` (toolchain, warnings as errors),
+  `csuporka.backend.spring.module` (Spring Boot BOM as a `platform()`, adds `:common` to every other
+  module), `csuporka.backend.spring.jpa` (JPA, Flyway, PostgreSQL driver) and
+  `csuporka.backend.spring.application` (Spring Boot plugin, `:app` only). A module build file lists
+  only its own extra dependencies; build files refer to modules as `projects.<name>`.
+- Kotlin compiler warnings fail the build in every module.
 - The backend is one of three sibling builds (`contract/`, `backend/`, `mobile/`). It includes
   `../contract` as a composite build. The library versions live in the shared catalog
   `../gradle/libs.versions.toml`.
@@ -113,11 +120,14 @@ Run from `backend/`:
 
 - `./gradlew build` – compile and run all tests
 - `./gradlew test` – tests only
-- `./gradlew bootRun` – start the server locally
+- `./gradlew :app:bootRun` – start the server locally. It cannot start yet: no database is
+  configured until the second `be-scaffolding` change (runtime).
 
 ## 9. Configuration and secrets
 
-- `src/main/resources/application.yaml` imports `backend/.env` (as properties) when present.
+- `app/src/main/resources/application.yaml` imports `.env` (as properties) when present. The path is
+  relative to the working directory; where it points after the move to `:app` is settled in the
+  second `be-scaffolding` change (runtime).
 - `.env` holds local secrets and is git-ignored. **Never read, print or commit it.**
 - New configuration values follow **spring-di-configuration**. Their names and defaults are
   decisions: ask.

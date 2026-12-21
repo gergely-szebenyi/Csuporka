@@ -30,7 +30,7 @@ Csuporka is a meal planning app for households on Android and iOS. Users plan on
 
 ## Existing foundations
 - Domain specs in `openspec/specs/contract/`: `domain-user`, `domain-household`, `domain-recipe`, `domain-plan`, `domain-shopping-list` (change `core-domain-model`, archived 2026-12-17).
-- `backend/`: Spring Boot skeleton (one module, Spring Data JDBC) with `backend/CLAUDE.md`; `be-scaffolding` migrates it to the modular monolith described there.
+- `backend/`: Spring Boot build with `:app` and `:common` on Spring Data JPA, convention plugins in `build-logic/`, the shared catalog and the contract wired in, and CI (change `be-scaffolding-build`, the first of three `be-scaffolding` changes); `backend/CLAUDE.md` describes it.
 - `mobile/`: unmodified Compose Multiplatform template with `mobile/CLAUDE.md`; `app-scaffolding` aligns it with this plan.
 - Designs: the Figma file named in `mobile/CLAUDE.md`. An old UI design exists and may be used as loose inspiration only.
 
