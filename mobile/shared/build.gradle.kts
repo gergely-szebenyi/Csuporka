@@ -8,6 +8,9 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -15,10 +18,11 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "Shared"
             isStatic = true
+            binaryOption("bundleId", "com.prekogdevs.csuporka.mobile.Shared")
         }
     }
     android {
-        namespace = "com.prekogdevs.csuporka.shared"
+        namespace = "com.prekogdevs.csuporka.mobile"
         compileSdk {
             version = release(libs.versions.android.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
@@ -54,6 +58,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            implementation("com.prekogdevs.csuporka:contract")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

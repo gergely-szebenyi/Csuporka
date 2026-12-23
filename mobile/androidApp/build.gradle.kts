@@ -8,10 +8,11 @@ plugins {
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_11
+        allWarningsAsErrors = true
     }
 }
 dependencies {
-    implementation(project(":shared"))
+    implementation(projects.shared)
 
     implementation(libs.androidx.activity.compose)
 
@@ -20,7 +21,7 @@ dependencies {
 }
 
 android {
-    namespace = "com.prekogdevs.csuporka"
+    namespace = "com.prekogdevs.csuporka.mobile.android"
     compileSdk {
         version = release(libs.versions.android.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()

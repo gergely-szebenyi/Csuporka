@@ -1,9 +1,9 @@
-package com.prekogdevs.csuporka
+package com.prekogdevs.csuporka.mobile
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class SharedLogicAndroidHostTest {
+class SharedLogicIOSTest {
 
     @Test
     fun example() {

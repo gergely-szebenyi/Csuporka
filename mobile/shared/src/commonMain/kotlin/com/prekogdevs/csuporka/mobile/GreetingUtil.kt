@@ -1,4 +1,4 @@
-package com.prekogdevs.csuporka
+package com.prekogdevs.csuporka.mobile
 
 fun sayHello(to: String): String =
     "Hello, $to!"

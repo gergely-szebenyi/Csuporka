@@ -1,4 +1,6 @@
-rootProject.name = "Csuporka"
+rootProject.name = "Csuporka-mobile"
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     repositories {
@@ -25,7 +27,14 @@ dependencyResolutionManagement {
         }
         mavenCentral()
     }
+    versionCatalogs {
+        create("libs") {
+            from(files("../gradle/libs.versions.toml"))
+        }
+    }
 }
+
+includeBuild("../contract")
 
 include(":androidApp")
 include(":shared")

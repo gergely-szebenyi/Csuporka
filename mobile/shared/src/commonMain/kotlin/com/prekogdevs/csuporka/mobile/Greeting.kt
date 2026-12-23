@@ -1,4 +1,4 @@
-package com.prekogdevs.csuporka
+package com.prekogdevs.csuporka.mobile
 
 class Greeting {
     private val platform = getPlatform()

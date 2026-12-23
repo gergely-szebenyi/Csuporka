@@ -1,4 +1,4 @@
-package com.prekogdevs.csuporka
+package com.prekogdevs.csuporka.mobile
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
@@ -16,8 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import org.jetbrains.compose.resources.painterResource
 
-import csuporka.shared.generated.resources.Res
-import csuporka.shared.generated.resources.compose_multiplatform
+import csuporka_mobile.shared.generated.resources.Res
+import csuporka_mobile.shared.generated.resources.compose_multiplatform
 
 @Composable
 @Preview
