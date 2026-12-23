@@ -193,6 +193,59 @@ This change is the second of three that make up the `app-scaffolding` chunk (`ap
 - **Why**: not given.
 - **Depends on**: D2, D3, D6, D7, D9, D18
 
+### D21: Tab state across configuration changes
+
+- **Question**: Does the selected tab, and each tab's place, survive a rotation, a recreation by the system, or a window crossing 600dp (bar ↔ rail)?
+- **Decision**: Yes. After any of these, the same tab stays selected and each tab stays where it was.
+- **Alternatives**: No requirement; the behavior follows the library's default.
+- **Why**: not given; Navigation Compose behaves this way by default, and the UI test can check it.
+- **Depends on**: D13, D14
+- Decided 2026-12-23, while writing the specs.
+
+### D22: Test libraries and keeping UI tests off the host JVM
+
+- **Question**: The UI test of D18 needs test libraries that D19 does not list. `commonTest` also runs in the Android host test run on the JVM, where Compose UI tests do not work. How is this handled?
+- **Decision**: As the `kmp-ui-testing` skill shows:
+  - `commonTest` gets `org.jetbrains.compose.ui:ui-test`.
+  - `androidDeviceTest` gets `androidx.compose.ui:ui-test-junit4-android` and `androidx.compose.ui:ui-test-manifest`.
+  - UI test classes are named `*UiTest`, and the host test tasks exclude that pattern.
+  - Assertions use `kotlin.test` and the Compose test API. No AssertK.
+- **Alternatives**:
+  - The same with AssertK.
+  - Turning off the Android host tests and dropping them from CI.
+- **Why**: not given.
+- **Depends on**: D18, D19
+- Decided 2026-12-23, while writing the specs.
+
+### D23: Unit test of the environment
+
+- **Question**: Is the environment covered by a test too? D18 names only the UI test.
+- **Decision**: Yes. A unit test in `commonTest` starts Koin with the app's modules and checks that the environment resolves to `LOCAL`, the default of a test build. The build failure on an unknown value is checked by hand during implementation. Its message names the allowed values.
+- **Alternatives**: No unit test; only the UI test, the app's launch and a check by hand.
+- **Why**: not given.
+- **Depends on**: D5, D6, D18
+- Decided 2026-12-23, while writing the specs.
+
+### D24: Package of the generated resource class
+
+- **Question**: Which package does the generated string resource class `Res` get?
+- **Decision**: `com.prekogdevs.csuporka.mobile.resources`, set explicitly in the Compose resources configuration.
+- **Alternatives**: The generated default, `csuporka_mobile.shared.generated.resources`, which comes from the project name.
+- **Why**: not given; the class stays under the code package, and its package does not change if the project is renamed. The `app-scaffolding-build` design left this choice to this change.
+- **Depends on**: D16, D17
+- Decided 2026-12-23, while writing the design.
+
+### D25: Testing behavior that needs a sub-screen or the back action
+
+- **Question**: The placeholder screens have no sub-screen and no scrolling. Some navigation rules can't be exercised on them: re-tapping from a sub-screen, keeping a tab's place, and back to Tervező. How are these tested?
+- **Decision**: The shell is built so that the UI test can add a sub-screen, which exists only in the test, to a tab. The UI test then checks re-tapping from a sub-screen, keeping a tab's place, and back to Tervező through the navigation's own back action, on both platforms. A state-restoration test checks the configuration change (D21). The Android system back button is checked by hand on the emulator.
+- **Alternatives**:
+  - Test only what the placeholders allow, and leave the sub-screen cases to the first feature chunk that has one.
+  - The first option plus an Android device test that presses the system back button with Espresso, which needs `espresso-core`.
+- **Why**: not given.
+- **Depends on**: D12, D13, D18, D21
+- Decided 2026-12-23, while writing the design.
+
 ## Facts
 
 - The breakdown names the bottom bar tabs Shopping, Csupor (centre, home) and Profile — source: `docs/breakdown/OVERVIEW.md`, `docs/breakdown/chunks/03-app-scaffolding.md`.
