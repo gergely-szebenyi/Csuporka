@@ -25,6 +25,7 @@ Spring Boot app as its own Gradle build in `backend/`, opened in IntelliJ IDEA: 
 - Security filter chain, JWT verification, users and households tables, error handling, OpenAPI setup (`be-common`)
 - Sign-in and tokens (`be-auth`)
 - Server provisioning and deployment (`infra-vps`)
+- An error tracking service such as Sentry: none before the first production release; the user sets one up after the app goes live (decided 2026-12-23)
 
 ## Builds on
 - The existing `backend/` skeleton
@@ -47,14 +48,13 @@ Spring Boot app as its own Gradle build in `backend/`, opened in IntelliJ IDEA: 
 - Package `com.prekogdevs.csuporka.backend`
 
 ## Changes
-Split into four OpenSpec changes (decided 2026-12-21, `be-scaffolding-build` D1; the fourth added 2026-12-23, `be-scaffolding-database` D2, D15):
+Split into three OpenSpec changes (decided 2026-12-21, `be-scaffolding-build` D1; a fourth, Sentry, was added on 2026-12-23 in `be-scaffolding-database` D2, D15 and dropped the same day):
 1. `be-scaffolding-build`: `:app` + `:common` only (business modules come with their chunks), `csuporka.backend.*` convention plugins, shared catalog, Kotlin 2.5.0, Spring Data JPA, the contract as an `api` dependency of `:common`, daemon JDK 25, warnings as errors, no tests, CI on pushes touching `backend/**`, `contract/**`, the catalog or the workflow
 2. `be-scaffolding-database`: OrbStack as the container runtime; a local PostgreSQL 17 (Debian image) in `backend/compose.yaml`, started with `docker compose up -d`; profiles `local`, `staging`, `prod` with no default; `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` with no defaults, overridden by the `local` profile; no `.env` import; Flyway at startup with no migration file; a public liveness check at `/actuator/health` answering `{"status":"UP"}` and no other actuator endpoint; Logstash JSON logs on `staging` and `prod`; JUnit 5, AssertK and a shared Testcontainers Postgres in `:common`'s test fixtures, with one end-to-end health test; the Supabase MCP rule in `backend/AGENTS.md` corrected
 3. `be-scaffolding-container`: `backend/Dockerfile` built from the repository root (`docker build -f backend/Dockerfile .`): a build stage on `azul-zulu:25-jdk` runs `:app:bootJar` with a BuildKit cache for Gradle and no tests, the runtime stage runs the jar with `java -jar` on `azul-zulu:25-jre-headless` as a non-root user; no profile in the image; `backend/Dockerfile.dockerignore` keeps `.env` files and unrelated folders out; image name `csuporka-backend`; a CI `image` job after the build starts the image with the `local` profile against a throwaway PostgreSQL 17 and checks the health endpoint; registry, tags, platform, JVM memory and deployment are left to `infra-vps`
-4. Sentry error tracking (`io.sentry:sentry-spring-boot-4`), with its own interview
 
 ## Open questions for the deep-dive session
 - ~~Persistence approach~~ Answered: Spring Data JPA, Flyway (`backend/CLAUDE.md`)
 - ~~Java/Kotlin and Spring Boot versions~~ Answered: Spring Boot 4, Java 25 toolchain (`backend/CLAUDE.md`)
 - ~~Containerization format (Dockerfile vs. buildpacks)~~ Answered: a Dockerfile, as the third change (`be-scaffolding-build` D1); its details are settled in `be-scaffolding-container`
-- ~~Observability depth (error reporting service?)~~ Answered: Sentry, as the fourth change, after the Dockerfile (`be-scaffolding-database` D15); structured JSON logs come with the second change
+- ~~Observability depth (error reporting service?)~~ Answered: no error tracking service before the first production release; the user sets one up after the app goes live (`be-scaffolding-database` D15, changed 2026-12-23); structured JSON logs come with the second change

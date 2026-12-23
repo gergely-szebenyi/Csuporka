@@ -24,6 +24,7 @@ This is the second of four `be-scaffolding` changes. It makes the backend boot a
 - **Alternatives**: Sentry before the Dockerfile.
 - **Why**: `infra-vps` needs the Dockerfile; Sentry blocks nothing.
 - **Depends on**: D15
+- **Changed**: 2026-12-23, after this change was archived: Sentry is dropped (D15), so the chunk has three changes and ends with the Dockerfile.
 
 ### D3: Container runtime on the development machine
 
@@ -128,6 +129,7 @@ This is the second of four `be-scaffolding` changes. It makes the backend boot a
 - **Alternatives**: none in v1; decide in `infra-vps`; Sentry in this change; Sentry with the Dockerfile.
 - **Why**: Keeps this change small.
 - **Depends on**: none
+- **Changed**: 2026-12-23, after this change was archived: no error tracking service before the first production release; the user sets one up after the app goes live. The Sentry change is dropped from the plan.
 
 ### D16: Log format
 
