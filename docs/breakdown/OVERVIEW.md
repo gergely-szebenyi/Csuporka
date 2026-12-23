@@ -31,7 +31,7 @@ Csuporka is a meal planning app for households on Android and iOS. Users plan on
 ## Existing foundations
 - Domain specs in `openspec/specs/contract/`: `domain-user`, `domain-household`, `domain-recipe`, `domain-plan`, `domain-shopping-list` (change `core-domain-model`, archived 2026-12-17).
 - `backend/`: Spring Boot build with `:app` and `:common` on Spring Data JPA, convention plugins in `build-logic/`, the shared catalog and the contract wired in, and CI (change `be-scaffolding-build`); profiles `local`/`staging`/`prod`, a local PostgreSQL 17 in `backend/compose.yaml`, Flyway at startup with no migration yet, a public `/actuator/health` liveness check, JSON logs on the servers, and a Testcontainers test setup in `:common`'s test fixtures (change `be-scaffolding-database`); a container image `csuporka-backend` from `backend/Dockerfile`, checked in CI by starting it against a throwaway PostgreSQL (change `be-scaffolding-container`). These three changes complete `be-scaffolding`; `backend/CLAUDE.md` describes the build and `backend/README.md` how to run it.
-- `mobile/`: unmodified Compose Multiplatform template with `mobile/CLAUDE.md`; `app-scaffolding` aligns it with this plan.
+- `mobile/`: the Compose Multiplatform template aligned with this plan by `app-scaffolding-build`: Gradle project `Csuporka-mobile` with `:shared` and `:androidApp`, the shared catalog, the contract from source, minimum Android 9 and iOS 17.0, CI for both platforms; rules in `mobile/CLAUDE.md`. The template's demo screen still runs; the shell and domain changes of `app-scaffolding` follow.
 - Designs: the Figma file named in `mobile/CLAUDE.md`. An old UI design exists and may be used as loose inspiration only.
 
 ## Structural approach
@@ -96,7 +96,7 @@ Csuporka is a meal planning app for households on Android and iOS. Users plan on
 - Whether variety chips are computed on the client or the server (`contract`, `be-planner`, `app-planner-ui`).
 - Plan merge rule when a joining user's household and the target household both have meals on the same days (`be-households`, `app-household-ui`).
 - Date range covered by the shopping list and regeneration semantics (`be-shopping`, `app-shopping-ui`).
-- Localization: Hungarian, English or both (`app-scaffolding`, `app-design-system`).
+- ~~Localization: Hungarian, English or both~~ Answered: Hungarian only, from Compose string resources so a translation can be added later (`app-scaffolding-build` D4).
 - Migration numbering and schema naming for parallel backend chunks (`be-auth`, `be-recipes` in wave 3): settled in `be-common`.
 - ~~Error code catalogue~~ Answered: the general codes are in `openspec/specs/contract/api-errors`; feature chunks may add their own codes.
 

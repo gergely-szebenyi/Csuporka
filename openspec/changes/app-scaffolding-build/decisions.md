@@ -153,6 +153,33 @@ This change is the first of three that make up the `app-scaffolding` chunk. It a
 - **Why**: not given; there is no device test yet, and an emulator makes every CI run several minutes longer.
 - **Depends on**: D9
 
+### D19: Which AGP and Gradle count as "works with Kotlin 2.5.0"
+
+- **Question**: The latest stable AGP (9.5.3) is outside the range Kotlin 2.5.0 officially supports (AGP 8.8.2–9.4.1, Gradle 8.14–9.8.1), and all three builds already run Gradle 9.9.3. Which AGP and Gradle does D17 pick?
+- **Decision**: AGP 9.4.1, the newest one in Kotlin 2.5.0's official range. The Gradle wrapper of `mobile/` stays at 9.9.3, the same as `contract/` and `backend/`, which already build with Kotlin 2.5.0 on it.
+- **Alternatives**: AGP 9.5.3 (newest stable, outside the official range) or keeping 9.2.1; Gradle 9.9.4 for `mobile/` only, or 9.8.1 (the official maximum).
+- **Why**: AGP stays in the officially supported range; Gradle stays equal across the three builds, and the repository already shows 9.9.3 works with Kotlin 2.5.0.
+- **Depends on**: D17
+- Decided 2026-12-23, during implementation (task 1.2).
+
+### D20: Bundle ID of the iOS framework
+
+- **Question**: Linking the `Shared` framework warns "Cannot infer a bundle ID from packages of source files and exported dependencies, use the bundle name instead: Shared" (already in the template). `allWarningsAsErrors` does not cover the link step, so the build still passes. Is the warning fixed?
+- **Decision**: Yes. The framework gets the explicit bundle ID `com.prekogdevs.csuporka.mobile.Shared` (`binaryOption("bundleId", …)`). The app's bundle ID `com.prekogdevs.csuporka` does not change.
+- **Alternatives**: Leave the warning, reading "no compiler warning" as covering compilation only.
+- **Why**: The build output stays free of warnings.
+- **Depends on**: D11, D13
+- Decided 2026-12-23, during implementation.
+
+### D21: Checking the app on iOS 17
+
+- **Question**: `xcodebuild` warns that an ICU data object inside Compose (`libicu.icudtl_dat.o`) was built for iOS simulator 18.5 while the app links for 17.0. The machine has no iOS 17 simulator runtime (only 18.1 and 26.x). How is iOS 17 verified?
+- **Decision**: This change accepts the launch on iOS 18.1. Before the first production release the app is tried on an iOS 17 device or simulator.
+- **Alternatives**: Download the iOS 17 simulator runtime now and try it.
+- **Why**: The object holds embedded data, not code, so it most likely runs on 17; a multi-GB download is not worth it for the template screen.
+- **Depends on**: D5
+- Decided 2026-12-23, during implementation.
+
 ## Facts
 
 - The template uses Kotlin 2.5.0, Compose Multiplatform 1.13.0, AGP 9.2.1, compileSdk 37.1, targetSdk 37, minSdk 28, and Gradle 9.9.3; the Gradle daemon runs on Azul JDK 21 — source: `mobile/gradle/libs.versions.toml`, `mobile/gradle/wrapper/gradle-wrapper.properties`, `mobile/gradle/gradle-daemon-jvm.properties`.
@@ -175,3 +202,4 @@ This change is the first of three that make up the `app-scaffolding` chunk. It a
 ## Deferred
 
 - Android device tests in CI: when the first Compose UI tests arrive (D18).
+- Trying the app on iOS 17: before the first production release (D21).

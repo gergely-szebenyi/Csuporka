@@ -39,7 +39,7 @@ This change adds no `specs/contract/` requirement and changes none.
 
 ## Impact
 
-- **Build**: `mobile/settings.gradle.kts`, `mobile/build.gradle.kts`, `mobile/shared/build.gradle.kts` and `mobile/androidApp/build.gradle.kts` change; `mobile/gradle/libs.versions.toml` is deleted; the Gradle wrapper may move to a newer version.
+- **Build**: `mobile/settings.gradle.kts`, `mobile/build.gradle.kts`, `mobile/shared/build.gradle.kts` and `mobile/androidApp/build.gradle.kts` change; `mobile/gradle/libs.versions.toml` is deleted; the Gradle wrapper stays at 9.9.3 (D19).
 - **Code**: every Kotlin file in `mobile/shared/` and `mobile/androidApp/` moves to the new package. `AndroidManifest.xml` and the iOS Swift files change only if the move requires it.
 - **iOS project**: `iosApp.xcodeproj/project.pbxproj` gets deployment target 17.0.
 - **Shared catalog**: `gradle/libs.versions.toml` gains the mobile versions, libraries and plugins. If an update changes a shared entry, `contract/` and `backend/` build with it too.

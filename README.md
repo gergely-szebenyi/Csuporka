@@ -19,10 +19,8 @@ its own.
   it from source with `includeBuild("../contract")` in their `settings.gradle.kts`. A change to
   the contract is compiled into both sides at once, with no published version in between. When
   `backend/` or `mobile/` is open, the contract appears in the IDE and can be edited there.
-  `backend/` is wired in; `mobile/` gets its `includeBuild` in the app scaffolding work.
 - Library versions live in one shared version catalog, `gradle/libs.versions.toml`, which each
-  build imports as `libs`. `contract/` and `backend/` do; `mobile/` moves its versions into it in
-  its scaffolding work.
+  build imports as `libs`.
 
 ## Building
 
@@ -33,7 +31,8 @@ cd contract
 ./gradlew build
 ```
 
-The iOS targets need a Mac with Xcode.
+The iOS targets need a Mac with Xcode. How to build and run the app:
+[mobile/README.md](mobile/README.md).
 
 The backend's tests and local database run in containers, so it also needs a container runtime.
 How to set it up and run the backend locally: [backend/README.md](backend/README.md).

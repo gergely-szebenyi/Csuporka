@@ -34,7 +34,7 @@ The root `build.gradle.kts` keeps its `apply false` plugin block unchanged.
 
 The template's `[versions]`, `[libraries]` and `[plugins]` entries move into a `# Mobile` part of each section of `gradle/libs.versions.toml`, keeping their keys (`agp`, `android-compileSdk`, `composeMultiplatform`, `compose-material3`, `androidApplication`, …). `kotlin`, `kotlin-test` and `kotlinMultiplatform` already exist there with the same keys and values, so they are not added twice.
 
-At the start of implementation each mobile version moves to its latest stable release that works with Kotlin 2.5.0: AGP, Compose Multiplatform, material3, androidx lifecycle, androidx activity, androidx test runner, and the Gradle wrapper of `mobile/`. Each new version is checked against its release notes (Kotlin and Gradle compatibility). `compileSdk` 37.1 and `targetSdk` 37 are not library versions and stay. If a newer stable API level is out by then, it is brought to the user as a question, not raised silently. `contract/` and `backend/` keep their own Gradle wrappers.
+At the start of implementation each mobile version moves to its latest stable release that works with Kotlin 2.5.0: AGP, Compose Multiplatform, material3, androidx lifecycle, androidx activity, and androidx test runner. Each new version is checked against its release notes (Kotlin and Gradle compatibility). `compileSdk` 37.1 and `targetSdk` 37 are not library versions and stay. If a newer stable API level is out by then, it is brought to the user as a question, not raised silently. AGP stays inside the range Kotlin 2.5.0 officially supports, and the Gradle wrapper of `mobile/` stays at 9.9.3, equal to `contract/` and `backend/` (D19).
 
 ### Contract dependency (D8)
 
@@ -50,7 +50,7 @@ At the start of implementation each mobile version moves to its latest stable re
 - The source folders move to match (`…/kotlin/com/prekogdevs/csuporka/mobile/…`). `applicationId` stays `com.prekogdevs.csuporka`.
 - The manifest's `.MainActivity` resolves against the new namespace, so it needs no edit.
 - Swift sees Kotlin top-level functions by file name (`MainViewControllerKt`), not by package, so `ContentView.swift` needs no edit either.
-- The framework's `baseName` stays `Shared`.
+- The framework's `baseName` stays `Shared`; it gets the explicit bundle ID `com.prekogdevs.csuporka.mobile.Shared`, so the link step has no warning (D20).
 - The generated `Res` class's package is derived from the root project name. Renaming the project to `Csuporka-mobile` therefore changes it, and the import in `App.kt` follows the new generated package.
 
 ### Compiler settings (D11, D12)

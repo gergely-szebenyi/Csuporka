@@ -49,16 +49,26 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - `mobile/` is one of three sibling builds (`contract/`, `backend/`, `mobile/`). It includes
     `../contract` as a composite build, and library versions belong in the shared catalog
     `../gradle/libs.versions.toml`.
-- **Current state:** the build is still the unmodified template (`:shared`, `:androidApp`,
-  `iosApp/`, package `com.prekogdevs.csuporka`, its own `gradle/libs.versions.toml`, no Koin or
-  Ktor yet). The `app-scaffolding` chunk aligns it with the breakdown. Don't rename packages,
-  modules or the project, or move the catalog, outside that chunk.
+- **Decided in `app-scaffolding`** (decisions of the `app-scaffolding-build` OpenSpec change):
+  - Minimum Android 9 (API 28) and iOS 17.0.
+  - All user-facing text is Hungarian only, and comes from Compose string resources, never from
+    code, so a translation can be added later. The shell change sets up the mechanism.
+  - No crash reporting before the first production release.
+  - No `build-logic` convention plugins: the build has one shared module and two thin shells.
+  - Kotlin compiler warnings fail the build (`allWarningsAsErrors`) in both modules.
+- **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
+  and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
+  `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds
+  `:shared` as the framework `Shared`. Versions come from `../gradle/libs.versions.toml`; there is
+  no catalog inside `mobile/`. `:shared` depends on `com.prekogdevs.csuporka:contract` in
+  `commonMain`, built from `../contract`. Modules refer to each other through typesafe accessors
+  (`projects.shared`). The app still shows the template's demo screen; Koin, Ktor and navigation
+  are not added yet.
 - **Known conflicts with the skills:** `kmp-module-structure` prescribes `:composeApp`, `core:*`
   and `feature:*` modules; `kmp-data-layer` and `kmp-integration-testing` use Room and
   offline-first. The breakdown says one shared module and no local database. Don't follow the skill
   here; if you think the skill's approach is better, propose it.
-- **Still open (ask, don't pick):** navigation library, state-management / presentation pattern,
-  minimum Android and iOS versions, localization (Hungarian, English or both), crash reporting.
+- **Still open (ask, don't pick):** navigation library, state-management / presentation pattern.
 
 ## 4. UI: Figma is the single source of truth
 
@@ -73,7 +83,7 @@ Figma file: https://www.figma.com/design/ZB9EzZ2wRAPHZXDgsdxIOK/Csuporka-designs
   fonts, radii, shadows or icons.
 - Screens exist for a large phone (393 × 852), a small phone (360 × 780) and a tablet
   (820 × 1180), each in light and dark. Match the size and mode you're working on.
-- Use the copy from Figma exactly. How strings are localized is still open (§3).
+- Use the copy from Figma exactly, as Hungarian string resources (§3).
 - **If Figma doesn't cover something** (a state, a size, an interaction, an animation, a message),
   ask. Don't design it yourself.
 - **If Figma disagrees with anything else** (chunk docs, `../docs/design/`, existing code, a skill),
@@ -113,9 +123,14 @@ Run from `mobile/`:
 - `./gradlew :androidApp:assembleDebug` – build the Android app
 - `./gradlew :shared:testAndroidHostTest` – Android host tests
 - `./gradlew :shared:iosSimulatorArm64Test` – iOS simulator tests
-- iOS app: open `iosApp/` in Xcode and run it from there
+- `xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -configuration Debug -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO build`
+  – build the iOS app for the simulator from the command line
+- iOS app: open `iosApp/iosApp.xcodeproj` in Xcode and run it from there
 
-(Module names change once `app-scaffolding` restructures the build; update this section then.)
+CI: `.github/workflows/mobile.yml` runs on every push that changes `mobile/`, `contract/`, the
+shared catalog or the workflow itself. Its `android` job builds the debug app and runs the host
+tests; its `ios` job runs the iOS simulator tests and builds the iOS app with `xcodebuild`. Android
+device tests (`androidDeviceTest`) don't run in CI yet.
 
 ## 8. Configuration and secrets
 

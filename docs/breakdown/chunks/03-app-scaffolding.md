@@ -48,8 +48,14 @@ Compose Multiplatform app for Android + iOS as its own Gradle build in `mobile/`
 - Code package `com.prekogdevs.csuporka.mobile`; Android applicationId and iOS bundle ID `com.prekogdevs.csuporka` (store identity, cannot change after first release)
 - The app's core domain models live here, so parallel UI chunks don't define them twice; UI chunks don't depend on `contract` (decided 2026-12-17)
 
+## Changes
+Split into three OpenSpec changes (decided 2026-12-23, `app-scaffolding-build` D1):
+1. `app-scaffolding-build`: the template's `:shared` and `:androidApp` modules stay, with no `build-logic`; Gradle project `Csuporka-mobile`; packages and namespaces `com.prekogdevs.csuporka.mobile` and `com.prekogdevs.csuporka.mobile.android`; the versions move into the shared catalog under their keys, updated to the newest releases that work with Kotlin 2.5.0 (AGP 9.4.1, Gradle 9.9.3 as in the other builds); `includeBuild("../contract")` and the contract as a `commonMain` dependency of `:shared`; minimum Android 9 (API 28) and iOS 17.0; warnings as errors; the template's demo screen and tests stay; CI with an Android job on Linux and an iOS job on macOS that also builds the Xcode project, without Android device tests
+2. Shell (interview pending): Koin, the presentation pattern, navigation with the bottom bar and placeholder screens, the environment config, string resources
+3. Domain (interview pending): the app-wide result and error types, the core domain models with unit tests
+
 ## Open questions for the deep-dive session
-- Navigation library, state-management pattern (DI answered: Koin, `mobile/CLAUDE.md`)
-- Minimum Android/iOS versions
-- Localization approach (Hungarian/English?)
-- Crash reporting
+- Navigation library, state-management pattern (DI answered: Koin, `mobile/CLAUDE.md`): settled in the shell change
+- ~~Minimum Android/iOS versions~~ Answered: Android 9 (API 28) and iOS 17.0 (`app-scaffolding-build` D5)
+- ~~Localization approach (Hungarian/English?)~~ Answered: Hungarian only, every user-facing string from Compose string resources so a translation can be added later; the shell change sets up the mechanism (`app-scaffolding-build` D4)
+- ~~Crash reporting~~ Answered: none before the first production release; the user sets it up after the app goes live (`app-scaffolding-build` D3)

@@ -1,31 +1,60 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+# Csuporka mobile
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
-  you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
+The Csuporka app for Android and iOS, built with Kotlin Multiplatform and Compose Multiplatform.
+The UI and the logic are shared; the platform shells only start the app.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
-  It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+## Layout
 
-### Running the apps
+| Path | What it is |
+|---|---|
+| `shared/` | The shared module `:shared`: UI and logic for both platforms, code package `com.prekogdevs.csuporka.mobile`. `src/commonMain` holds the shared code; `androidMain` and `iosMain` hold the few platform parts. |
+| `androidApp/` | The Android shell `:androidApp` (applicationId `com.prekogdevs.csuporka`). |
+| `iosApp/` | The iOS shell, an Xcode project (bundle ID `com.prekogdevs.csuporka`). It builds `:shared` as the framework `Shared` through Gradle. |
 
-Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
+The build is not self-contained. It needs two things from the repository around it:
 
-- Android app: `./gradlew :androidApp:assembleDebug`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+- `../contract`, the shared request and response types, built from source through
+  `includeBuild("../contract")`;
+- `../gradle/libs.versions.toml`, the version catalog shared by all three builds.
 
-### Running tests
+## Requirements
 
-Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
+- JDK: Gradle downloads the daemon JDK (Azul 21) itself, following `gradle/gradle-daemon-jvm.properties`.
+- Android SDK, with `sdk.dir` in the git-ignored `local.properties` (Android Studio writes it).
+- For iOS: a Mac with Xcode. The minimum versions are Android 9 (API 28) and iOS 17.0.
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+## Build and test
 
----
+Run from `mobile/`:
 
-Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+```sh
+./gradlew build                          # compile all targets and run all tests (iOS targets need a Mac)
+./gradlew :androidApp:assembleDebug      # build the Android app
+./gradlew :shared:testAndroidHostTest    # tests on the JVM (Android host)
+./gradlew :shared:iosSimulatorArm64Test  # tests on the iOS simulator
+```
+
+Build the iOS app for the simulator without opening Xcode:
+
+```sh
+xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -configuration Debug \
+  -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO build
+```
+
+Kotlin compiler warnings fail the build.
+
+## Run
+
+- Android: open `mobile/` in Android Studio and run the `androidApp` configuration on an emulator
+  or a device.
+- iOS: open `iosApp/iosApp.xcodeproj` in Xcode and run the `iosApp` target on a simulator.
+
+## CI
+
+`.github/workflows/mobile.yml` checks every push that changes `mobile/`, `contract/`, the shared
+catalog or the workflow: it builds the Android app and runs the host tests on Linux, and runs the
+iOS simulator tests and builds the iOS app on macOS.
+
+## Rules for coding agents
+
+See [AGENTS.md](AGENTS.md).
