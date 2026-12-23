@@ -16,7 +16,7 @@ Spring Boot app as its own Gradle build in `backend/`, opened in IntelliJ IDEA: 
 - `backend/` as a standalone Gradle build: `settings.gradle.kts` with `includeBuild("../contract")` and the shared version catalog
 - Migrate the existing skeleton (one module, Spring Data JDBC) to the modular monolith of `backend/CLAUDE.md`: `:app`, `:common`, one module per capability with its own schema and migrations, on Spring Data JPA
 - Config profiles: local, staging, prod
-- PostgreSQL: local Docker Postgres for dev, Supabase Postgres for environments
+- PostgreSQL: a local Docker Postgres for dev (`backend/compose.yaml`, PostgreSQL 17), Supabase Postgres for environments
 - Flyway migration tooling
 - Structured logging, health endpoint
 - CI: build + test for the backend (GitHub Actions or similar)
@@ -36,7 +36,7 @@ Spring Boot app as its own Gradle build in `backend/`, opened in IntelliJ IDEA: 
 
 ## Done when
 - Boots locally and in CI against Postgres
-- Empty migration applied, health endpoint returns OK
+- Flyway runs at startup with no migration file yet (the first migration, its numbering and schemas come with `be-common`); health endpoint returns OK
 - Integration test setup (e.g. Testcontainers) in place
 
 ## Decisions from the breakdown
@@ -47,13 +47,14 @@ Spring Boot app as its own Gradle build in `backend/`, opened in IntelliJ IDEA: 
 - Package `com.prekogdevs.csuporka.backend`
 
 ## Changes
-Split into three OpenSpec changes (decided 2026-12-21, `be-scaffolding-build` D1):
+Split into four OpenSpec changes (decided 2026-12-21, `be-scaffolding-build` D1; the fourth added 2026-12-23, `be-scaffolding-database` D2, D15):
 1. `be-scaffolding-build`: `:app` + `:common` only (business modules come with their chunks), `csuporka.backend.*` convention plugins, shared catalog, Kotlin 2.5.0, Spring Data JPA, the contract as an `api` dependency of `:common`, daemon JDK 25, warnings as errors, no tests, CI on pushes touching `backend/**`, `contract/**`, the catalog or the workflow
-2. Runtime: profiles, database connection, Flyway configuration, health endpoint, logging, Testcontainers test and the build's test setup. Open: there is no container runtime on the development machine yet
+2. `be-scaffolding-database`: OrbStack as the container runtime; a local PostgreSQL 17 (Debian image) in `backend/compose.yaml`, started with `docker compose up -d`; profiles `local`, `staging`, `prod` with no default; `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` with no defaults, overridden by the `local` profile; no `.env` import; Flyway at startup with no migration file; a public liveness check at `/actuator/health` answering `{"status":"UP"}` and no other actuator endpoint; Logstash JSON logs on `staging` and `prod`; JUnit 5, AssertK and a shared Testcontainers Postgres in `:common`'s test fixtures, with one end-to-end health test; the Supabase MCP rule in `backend/AGENTS.md` corrected
 3. Dockerfile
+4. Sentry error tracking (`io.sentry:sentry-spring-boot-4`), with its own interview
 
 ## Open questions for the deep-dive session
 - ~~Persistence approach~~ Answered: Spring Data JPA, Flyway (`backend/CLAUDE.md`)
 - ~~Java/Kotlin and Spring Boot versions~~ Answered: Spring Boot 4, Java 25 toolchain (`backend/CLAUDE.md`)
 - ~~Containerization format (Dockerfile vs. buildpacks)~~ Answered: a Dockerfile, as the third change (`be-scaffolding-build` D1); its details are settled there
-- Observability depth (error reporting service?)
+- ~~Observability depth (error reporting service?)~~ Answered: Sentry, as the fourth change, after the Dockerfile (`be-scaffolding-database` D15); structured JSON logs come with the second change

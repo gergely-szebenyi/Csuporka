@@ -43,10 +43,16 @@ These rules come before everything else in this file and in every skill.
 - **Current state:** two modules, `:app` and `:common`, on Spring Data JPA (change
   `be-scaffolding-build`). No business module exists yet: each `be-*` chunk adds its own module when
   it needs one. `:common` depends on the contract as an `api` dependency.
+- **Runtime (change `be-scaffolding-database`):** profiles `local`, `staging` and `prod` (see §9);
+  Flyway runs at startup but no migration exists yet (the first comes with `be-common`); the only
+  exposed management endpoint is `GET /actuator/health`, a public liveness check answering exactly
+  `{"status":"UP"}`. `:common` has test fixtures (`common/src/testFixtures/`) with the shared
+  test setup, which every other module gets on its test classpath.
 - **Build logic:** convention plugins live in the included build `build-logic/` and are applied by id,
   not through the catalog: `csuporka.backend.kotlin.jvm` (toolchain, warnings as errors),
   `csuporka.backend.spring.module` (Spring Boot BOM as a `platform()`, adds `:common` to every other
-  module), `csuporka.backend.spring.jpa` (JPA, Flyway, PostgreSQL driver) and
+  module, and the test setup: JUnit Platform, the Spring Boot test starter, AssertK and `:common`'s
+  test fixtures), `csuporka.backend.spring.jpa` (JPA, Flyway, PostgreSQL driver) and
   `csuporka.backend.spring.application` (Spring Boot plugin, `:app` only). A module build file lists
   only its own extra dependencies; build files refer to modules as `projects.<name>`.
 - Kotlin compiler warnings fail the build in every module.
@@ -85,23 +91,31 @@ The clients are mobile apps, so the API must be type-safe end to end.
   limits on the auth endpoints, and don't add bucket4j. Rate limiting may come later, IP-based
   limits included, as its own change (`api-conventions` D30).
 
-## 6. Supabase MCP (dev database)
+## 6. Supabase MCP
 
-The Supabase MCP server is configured in the repo-root `.mcp.json` and points at the **dev**
-project. You may use it freely, without asking, for:
+The Supabase MCP server is configured in the repo-root `.mcp.json`. It points at the Supabase
+project's `main` branch, the only one on the free plan, which becomes the **production** database.
+Local runs use the compose database instead (see §8); there is no Supabase database for
+development.
+
+**Until the first production launch** the app has no real users, so you may use the MCP freely,
+without asking, for:
 
 - querying data to check or debug behavior
 - seeding sample data and changing data for testing
-- changing dev project configuration
+- changing project configuration
 - reading logs, advisors and issues
 - looking up the Supabase docs
 
-Rules:
+**From the first production launch on**, the MCP is read only: querying, logs, advisors and docs.
+Every change to data or configuration needs my permission, each time.
+
+Rules, before and after the launch:
 - **Schema changes (DDL) only go through Flyway migrations in the repo.** Don't create or alter
-  tables with `apply_migration` or `execute_sql`. Otherwise the dev DB drifts from the Flyway
+  tables with `apply_migration` or `execute_sql`. Otherwise the database drifts from the Flyway
   history.
 - Ask before creating, merging, resetting or deleting Supabase branches.
-- The MCP is a dev tool. Automated tests never touch Supabase (see §7).
+- The MCP is a tool for me and you, not for the app. Automated tests never touch Supabase (see §7).
 
 ## 7. Testing
 
@@ -111,24 +125,44 @@ Every kind of test is expected:
 - **Integration tests:** real Postgres through Testcontainers, following **spring-integration-testing**.
 - **End-to-end tests:** the full app over HTTP against a Testcontainers Postgres.
 - Any test that needs a database uses a **Testcontainers** Postgres. **Never** the Supabase instance,
-  and never `.env` credentials.
+  never the local compose database, and never `.env` credentials.
+- The shared test Postgres is `PostgresTestConfig` in `:common`'s test fixtures
+  (`com.prekogdevs.csuporka.backend.common.test`): a `postgres:17` container wired in with
+  `@ServiceConnection`, so `DB_*` settings never reach a test. Import it with
+  `@Import(PostgresTestConfig::class)` and keep test configurations identical, so tests share one
+  cached context and one container. The example is `HealthEndToEndTest` in `:app`.
+- Assertions use AssertK. Tests run on the JUnit Platform without a profile, on the base
+  configuration.
+- `./gradlew build` needs a running container runtime (OrbStack on the developer machine; GitHub's
+  runners have Docker).
 - A chunk of work is done only when `./gradlew build` passes.
 
 ## 8. Commands
 
 Run from `backend/`:
 
-- `./gradlew build` – compile and run all tests
+- `docker compose up -d` – start the local PostgreSQL 17 (`compose.yaml`); `docker compose down`
+  stops it and keeps the data, `docker compose down -v` deletes the data too
+- `./gradlew build` – compile and run all tests (needs a running container runtime, see §7)
 - `./gradlew test` – tests only
-- `./gradlew :app:bootRun` – start the server locally. It cannot start yet: no database is
-  configured until the second `be-scaffolding` change (runtime).
+- `./gradlew :app:bootRun --args='--spring.profiles.active=local'` – start the server locally
+  against the compose database
+
+Step-by-step setup for a developer machine (OrbStack, IntelliJ run configuration) is in
+`README.md`.
 
 ## 9. Configuration and secrets
 
-- `app/src/main/resources/application.yaml` imports `.env` (as properties) when present. The path is
-  relative to the working directory; where it points after the move to `:app` is settled in the
-  second `be-scaffolding` change (runtime).
-- `.env` holds local secrets and is git-ignored. **Never read, print or commit it.**
+- Profiles: `local` (developer machine), `staging` and `prod` (servers). No profile is active by
+  default; without one the app runs on the base configuration.
+- `app/src/main/resources/application.yaml` reads the database connection from `DB_URL`,
+  `DB_USERNAME` and `DB_PASSWORD`, with no defaults; the servers set them. `application-local.yaml`
+  overrides them with the compose database's values (`csuporka` / `csuporka` / `csuporka` on
+  `localhost:5432`), which are not secrets.
+- `application-staging.yaml` and `application-prod.yaml` switch the console log to Logstash JSON.
+  No profile turns on SQL statement, SQL parameter or request logging.
+- The app does not read a `.env` file. A leftover `.env` stays git-ignored: **never read, print or
+  commit it.**
 - New configuration values follow **spring-di-configuration**. Their names and defaults are
   decisions: ask.
 

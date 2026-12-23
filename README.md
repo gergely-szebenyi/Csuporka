@@ -35,6 +35,9 @@ cd contract
 
 The iOS targets need a Mac with Xcode.
 
+The backend's tests and local database run in containers, so it also needs a container runtime.
+How to set it up and run the backend locally: [backend/README.md](backend/README.md).
+
 ## Planning and rules
 
 - `docs/breakdown/OVERVIEW.md`: the plan, split into chunks in `docs/breakdown/chunks/`.
