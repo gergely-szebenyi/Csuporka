@@ -175,6 +175,7 @@ This is the second of four `be-scaffolding` changes. It makes the backend boot a
 - **Decision**: The MCP points at the Supabase project's `main` branch, which becomes production. The app is not live yet, so until the first production launch data may be changed freely through the MCP; from that launch on, it is read only and every change needs the user's permission. Schema changes (DDL) go only through Flyway migrations, as before.
 - **Alternatives**: read only from now on; keep the current wording with only "dev" replaced; remove the MCP from `.mcp.json`.
 - **Why**: The app is not live, so production is the development database for now.
+- **Changed**: 2026-12-23, after implementation: project configuration may also be changed freely until then, and "launch" means the first production release (the app in the stores, with real users). Confirmed by the user.
 - **Depends on**: D4
 
 ### D22: Documentation

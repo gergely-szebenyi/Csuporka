@@ -52,7 +52,8 @@ These rules come before everything else in this file and in every skill.
   not through the catalog: `csuporka.backend.kotlin.jvm` (toolchain, warnings as errors),
   `csuporka.backend.spring.module` (Spring Boot BOM as a `platform()`, adds `:common` to every other
   module, and the test setup: JUnit Platform, the Spring Boot test starter, AssertK and `:common`'s
-  test fixtures), `csuporka.backend.spring.jpa` (JPA, Flyway, PostgreSQL driver) and
+  test fixtures; a module with `java-test-fixtures` also gets the BOM and the test starter for its
+  fixtures), `csuporka.backend.spring.jpa` (JPA, Flyway, PostgreSQL driver) and
   `csuporka.backend.spring.application` (Spring Boot plugin, `:app` only). A module build file lists
   only its own extra dependencies; build files refer to modules as `projects.<name>`.
 - Kotlin compiler warnings fail the build in every module.
@@ -98,8 +99,8 @@ project's `main` branch, the only one on the free plan, which becomes the **prod
 Local runs use the compose database instead (see §8); there is no Supabase database for
 development.
 
-**Until the first production launch** the app has no real users, so you may use the MCP freely,
-without asking, for:
+**Until the first production release** (when the app reaches the stores and real users) the
+database holds no real user data, so you may use the MCP freely, without asking, for:
 
 - querying data to check or debug behavior
 - seeding sample data and changing data for testing
@@ -107,10 +108,10 @@ without asking, for:
 - reading logs, advisors and issues
 - looking up the Supabase docs
 
-**From the first production launch on**, the MCP is read only: querying, logs, advisors and docs.
+**From the first production release on**, the MCP is read only: querying, logs, advisors and docs.
 Every change to data or configuration needs my permission, each time.
 
-Rules, before and after the launch:
+Rules, before and after the release:
 - **Schema changes (DDL) only go through Flyway migrations in the repo.** Don't create or alter
   tables with `apply_migration` or `execute_sql`. Otherwise the database drifts from the Flyway
   history.
