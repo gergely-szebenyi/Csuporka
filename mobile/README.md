@@ -20,6 +20,7 @@ The build is not self-contained. It needs two things from the repository around 
 ## Requirements
 
 - JDK: Gradle downloads the daemon JDK (Azul 21) itself, following `gradle/gradle-daemon-jvm.properties`.
+- Android Studio 2026.1.4 (Quail 4) or later: older versions cannot sync AGP 9.4.
 - Android SDK, with `sdk.dir` in the git-ignored `local.properties` (Android Studio writes it).
 - For iOS: a Mac with Xcode. The minimum versions are Android 9 (API 28) and iOS 17.0.
 

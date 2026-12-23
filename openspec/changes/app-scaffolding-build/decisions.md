@@ -161,6 +161,7 @@ This change is the first of three that make up the `app-scaffolding` chunk. It a
 - **Why**: AGP stays in the officially supported range; Gradle stays equal across the three builds, and the repository already shows 9.9.3 works with Kotlin 2.5.0.
 - **Depends on**: D17
 - Decided 2026-12-23, during implementation (task 1.2).
+- Consequence (2026-12-23): Android Studio 2026.1 (Quail 1) syncs AGP 9.2.1 at most; the user updates Android Studio instead of lowering AGP. Quail 4 (2026.1.4) and later support AGP 9.4.
 
 ### D20: Bundle ID of the iOS framework
 
