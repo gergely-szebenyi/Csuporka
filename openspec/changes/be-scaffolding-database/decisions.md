@@ -185,6 +185,22 @@ This is the second of four `be-scaffolding` changes. It makes the backend boot a
 - **Why**: not given
 - **Depends on**: D2, D5, D12, D15, D17, D21
 
+### D23: Names of the local database and the test classes
+
+- **Question**: What are the compose project, service and volume called, and the shared test configuration and the health test? (Asked while writing the design, 2026-12-23.)
+- **Decision**: Compose project `csuporka`, service `postgres`, volume `postgres-data` (container `csuporka-postgres-1`). In code: `PostgresTestConfig` for the shared test Postgres and `HealthEndToEndTest` for the health test.
+- **Alternatives**: no project name (container `backend-postgres-1`); service `csuporka-db` with volume `csuporka-db-data`.
+- **Why**: not given
+- **Depends on**: D5, D19, D20
+
+### D24: Hibernate schema generation
+
+- **Question**: What does Hibernate do with the schema (`ddl-auto`) while there is no entity? (Asked while writing the design, 2026-12-23.)
+- **Decision**: Nothing is set; Spring Boot's default for a real database (`none`) applies. `be-common` decides it with the first entity. Flyway owns the schema either way.
+- **Alternatives**: `validate` now.
+- **Why**: With no entity, no setting has an effect.
+- **Depends on**: D17
+
 ## Facts
 
 - No container runtime is installed on the development machine (no `docker`, `orbstack`, `colima` or `podman` on the path, no Docker or OrbStack app); Homebrew is — source: `command -v`, `/Applications`.
@@ -195,7 +211,7 @@ This is the second of four `be-scaffolding` changes. It makes the backend boot a
 - Sentry supports Spring Boot 4 through `io.sentry:sentry-spring-boot-4` — source: Sentry's Spring Boot guide, Maven Central.
 - Endpoints outside `/api`, such as the health check, are defined by the chunk that adds them — source: `openspec/specs/contract/api-conventions`, "Endpoints outside the API".
 - Logs must not hold tokens or personal data, including SQL parameter logging — source: `openspec/specs/contract/api-auth-tokens`, "Logs hold no tokens or personal data".
-- Recipe lists are sorted by Hungarian collation — source: `openspec/changes/archive/2026-12-19-contract-auth-recipe-api`.
+- Recipe lists are sorted by Hungarian collation (CLDR locale `hu`) — source: `openspec/specs/contract/domain-recipe`, "The recipe collection is ordered by name".
 - Test setup belongs to this change — source: `be-scaffolding-build` D14.
 - The backend CI runs `./gradlew build` on GitHub's Ubuntu runners, which include Docker — source: `.github/workflows/backend.yml`.
 
