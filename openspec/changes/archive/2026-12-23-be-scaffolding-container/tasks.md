@@ -14,14 +14,14 @@
 
 - [x] 3.1 Verify the runtime: `docker run --rm --entrypoint java csuporka-backend -version` reports Zulu 25, and `docker run --rm --entrypoint sh csuporka-backend -c 'command -v javac'` finds nothing
 - [x] 3.2 Verify that `docker run --rm csuporka-backend` with no profile and no `DB_*` variable stops at startup and exits with a non-zero code
-- [ ] 3.3 With the compose database running, start `docker run -d --name backend --network host -e SPRING_PROFILES_ACTIVE=local csuporka-backend`; verify the log shows Flyway running and the backend started; verify `docker exec backend grep Uid /proc/1/status` shows a non-zero user id; the user opens `http://localhost:8080/actuator/health` in a browser and sees exactly `{"status":"UP"}`; then stop and remove the container
+- [x] 3.3 With the compose database running, start `docker run -d --name backend --network host -e SPRING_PROFILES_ACTIVE=local csuporka-backend`; verify the log shows Flyway running and the backend started; verify `docker exec backend grep Uid /proc/1/status` shows a non-zero user id; the user opens `http://localhost:8080/actuator/health` in a browser and sees exactly `{"status":"UP"}`; then stop and remove the container — 2026-12-23: started, Flyway ran, uid 999; the exact health answer was confirmed by the CI `image` job (run 51355821535: `Health answered {"status":"UP"}`), since the browser screenshot did not come through
 - [x] 3.4 Add the "Container image" section to `backend/README.md` and the `docker build` and `docker run` commands to `backend/AGENTS.md` §8, per design ("Documentation"); verify the README commands run as written
 
 ## 4. CI image check
 
 - [x] 4.1 Add the `image` job to `.github/workflows/backend.yml` per design ("CI `image` job"); verify the file parses as YAML, the job has `needs: build`, a `postgres:17` service with the `csuporka` database, user and password, no registry login or push step, and no `DB_*` or Supabase variable
 - [x] 4.2 Update `backend/AGENTS.md` §3 (the Dockerfile and the CI `image` job), the third change in `docs/breakdown/chunks/02-be-scaffolding.md`, and the backend line of `docs/breakdown/OVERVIEW.md` if it lists what exists; verify every file path they name exists
-- [ ] 4.3 After the user approves the commits and the push, verify on GitHub that the backend workflow's `build` and `image` jobs both pass on that push (`gh run view`), and that the `image` job's log shows the health answer `{"status":"UP"}`
+- [x] 4.3 After the user approves the commits and the push, verify on GitHub that the backend workflow's `build` and `image` jobs both pass on that push (`gh run view`), and that the `image` job's log shows the health answer `{"status":"UP"}` — 2026-12-23: run 51355821535 on 48276ec, both jobs passed
 
 ## 5. Final checks
 
