@@ -27,3 +27,46 @@ jobs:
 
       - name: Build and test
         run: ./gradlew build
+
+  image:
+    name: Build and check the container image
+    needs: build
+    runs-on: ubuntu-latest
+    services:
+      # Throwaway database with the local profile's values; never Supabase.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: csuporka
+          POSTGRES_USER: csuporka
+          POSTGRES_PASSWORD: csuporka
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U csuporka -d csuporka"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build -f backend/Dockerfile -t csuporka-backend .
+
+      - name: Start the image with the local profile
+        run: docker run -d --name backend --network host -e SPRING_PROFILES_ACTIVE=local csuporka-backend
+
+      - name: Check the health endpoint
+        run: |
+          expected='{"status":"UP"}'
+          for attempt in $(seq 1 60); do
+            body=$(curl -fsS http://localhost:8080/actuator/health || true)
+            if [ "$body" = "$expected" ]; then
+              echo "Health answered $body"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Health did not answer $expected within 120 seconds; last answer: $body"
+          docker logs backend
+          exit 1
