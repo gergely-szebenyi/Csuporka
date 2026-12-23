@@ -60,18 +60,18 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 **/.gradle
 **/.kotlin
 **/build
-.idea
+**/.idea
 **/*.iml
 **/.DS_Store
 mobile
 docs
 openspec
 project-breakdown
-.claude
-.agents
+**/.claude
+**/.agents
 ```
 
-`openspec`, `project-breakdown`, `.claude` and `.agents` are not in D7's list, but they are planning and agent files no build needs, in the same class as `docs/`.
+`openspec`, `project-breakdown`, `.claude` and `.agents` are not in D7's list, but they are planning and agent files no build needs, in the same class as `docs/`. `.idea`, `.claude` and `.agents` match at any depth, because `backend/` and `contract/` have their own (found during implementation, 2026-12-23).
 
 ### Running the image (D9, D11)
 
