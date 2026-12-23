@@ -1,0 +1,23 @@
+# Ignore list for `docker build -f backend/Dockerfile .`, run from the repository root.
+# BuildKit reads this file in place of a root .dockerignore.
+
+# Local secrets: never sent to the build.
+**/.env
+**/.env.*
+
+# Git, build output, caches and IDE files
+.git
+**/.gradle
+**/.kotlin
+**/build
+**/.idea
+**/*.iml
+**/.DS_Store
+
+# Folders no backend build needs
+mobile
+docs
+openspec
+project-breakdown
+**/.claude
+**/.agents

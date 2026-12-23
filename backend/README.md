@@ -65,3 +65,30 @@ The backend does not read a `.env` file.
 At startup Flyway logs `WARN ... No migrations found. Are your locations set up correctly?`.
 That is expected until the first migration is added (chunk `be-common`); the backend still
 starts.
+
+## Container image
+
+`Dockerfile` packages the backend as the image `csuporka-backend`, the artifact the servers run.
+Unlike the other commands, the build runs **from the repository root**, because the backend build
+also needs `contract/` and the shared version catalog:
+
+```sh
+# in the repository root
+docker build -f backend/Dockerfile -t csuporka-backend .
+```
+
+The build compiles the backend inside Docker (no local JDK needed) and runs no tests. The first
+build downloads Gradle and every dependency and takes a few minutes; later builds reuse them.
+Which files the build may see is set in `Dockerfile.dockerignore` (`.env` files never).
+
+The image sets no profile: give one every time it starts. To try it against the local database,
+start the database first (`docker compose up -d` in `backend/`), then:
+
+```sh
+docker run --rm --network host -e SPRING_PROFILES_ACTIVE=local csuporka-backend
+```
+
+`--network host` makes `localhost` inside the container the Mac itself, so the `local` profile
+finds the database on `localhost:5432` and the backend answers on `http://localhost:8080`
+(`GET /actuator/health` gives `{"status":"UP"}`). OrbStack supports this; Docker Desktop may not.
+Stop it with Ctrl+C. Without a profile, the container stops at startup.

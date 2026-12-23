@@ -48,6 +48,12 @@ These rules come before everything else in this file and in every skill.
   exposed management endpoint is `GET /actuator/health`, a public liveness check answering exactly
   `{"status":"UP"}`. `:common` has test fixtures (`common/src/testFixtures/`) with the shared
   test setup, which every other module gets on its test classpath.
+- **Container image (change `be-scaffolding-container`):** `Dockerfile` builds the image
+  `csuporka-backend` from the repository root: the jar is built inside Docker on Azul Zulu 25 (no
+  tests run there) and runs on a headless Zulu 25 JRE as the non-root user `csuporka`. The image
+  sets no profile. `Dockerfile.dockerignore` decides what the build sees and always excludes `.env`
+  files. The backend CI workflow's `image` job starts the image with the `local` profile against a
+  throwaway PostgreSQL and checks the health endpoint; nothing is pushed to a registry.
 - **Build logic:** convention plugins live in the included build `build-logic/` and are applied by id,
   not through the catalog: `csuporka.backend.kotlin.jvm` (toolchain, warnings as errors),
   `csuporka.backend.spring.module` (Spring Boot BOM as a `platform()`, adds `:common` to every other
@@ -148,6 +154,13 @@ Run from `backend/`:
 - `./gradlew test` – tests only
 - `./gradlew :app:bootRun --args='--spring.profiles.active=local'` – start the server locally
   against the compose database
+
+From the repository root (the image build needs `contract/` and the shared catalog too):
+
+- `docker build -f backend/Dockerfile -t csuporka-backend .` – build the container image (no
+  tests run in it)
+- `docker run --rm --network host -e SPRING_PROFILES_ACTIVE=local csuporka-backend` – run the
+  image against the compose database; the image has no profile of its own
 
 Step-by-step setup for a developer machine (OrbStack, IntelliJ run configuration) is in
 `README.md`.
