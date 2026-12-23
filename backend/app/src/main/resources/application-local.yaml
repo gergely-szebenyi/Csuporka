@@ -1,0 +1,6 @@
+# Local development: the database from backend/compose.yaml. Not secrets.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/csuporka
+    username: csuporka
+    password: csuporka

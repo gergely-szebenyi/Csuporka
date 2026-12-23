@@ -1,5 +1,31 @@
 spring:
   application:
     name: Csuporka
-  config:
-    import: optional:file:.env[.properties]
+  # Servers set these environment variables; the local profile overrides them.
+  # No defaults: a missing value stops the app at startup.
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+# Only a liveness health check over HTTP: GET /actuator/health answers exactly {"status":"UP"}.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+      discovery:
+        enabled: false
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+      # Probes would add a "groups" field to the answer.
+      probes:
+        enabled: false
+  health:
+    # No database or disk check: a database outage after startup does not change the answer.
+    defaults:
+      enabled: false
+    ping:
+      enabled: true

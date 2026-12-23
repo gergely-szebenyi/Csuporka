@@ -1,0 +1,5 @@
+# Server log: one Logstash JSON object per line.
+logging:
+  structured:
+    format:
+      console: logstash

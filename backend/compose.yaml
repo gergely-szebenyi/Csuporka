@@ -1,0 +1,19 @@
+# Local development database. Start it with `docker compose up -d` in backend/.
+# The values below are not secrets: they only work against this local container.
+name: csuporka
+
+services:
+  postgres:
+    # Debian-based (glibc + ICU), so Hungarian collation behaves as on Supabase.
+    image: postgres:17
+    environment:
+      POSTGRES_DB: csuporka
+      POSTGRES_USER: csuporka
+      POSTGRES_PASSWORD: csuporka
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  postgres-data:
