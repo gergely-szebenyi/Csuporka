@@ -1,0 +1,60 @@
+name: mobile
+
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - "contract/**"
+      - "gradle/libs.versions.toml"
+      - ".github/workflows/mobile.yml"
+
+jobs:
+  android:
+    name: Build and test the Android app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build the debug app and run the host tests
+        run: ./gradlew :androidApp:assembleDebug :shared:testAndroidHostTest
+
+  ios:
+    name: Build and test the iOS app
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Run the shared tests on the iOS simulator
+        run: ./gradlew :shared:iosSimulatorArm64Test
+
+      # No shared Xcode scheme exists, so the build names the target.
+      - name: Build the iOS app for the simulator
+        run: >-
+          xcodebuild
+          -project iosApp/iosApp.xcodeproj
+          -target iosApp
+          -configuration Debug
+          -sdk iphonesimulator
+          -arch arm64
+          CODE_SIGNING_ALLOWED=NO
+          build
