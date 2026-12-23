@@ -28,10 +28,11 @@ This is the third of four `be-scaffolding` changes. It adds `backend/Dockerfile`
 ### D3: Base images
 
 - **Question**: Which Java runtime is the image based on, and how exactly is its version pinned?
-- **Decision**: The Docker Official Image `azul-zulu`, on major version 25: the JDK variant for the build stage and `25-jre` for the runtime stage. The tag names only the major version, so each build picks up the latest Java 25 patch. The exact tag names are checked against Docker Hub while writing the design.
-- **Alternatives**: Eclipse Temurin 25 JRE, as the bootcamp uses; BellSoft Liberica 25, as the Spring Boot 4.2 docs use; Azul's own repository `azul/zulu-openjdk`; an exact patch version such as `25.0.5-jre`.
-- **Why**: The Gradle daemon and CI already run Azul Zulu 25 (`be-scaffolding-build` D17), so build, tests and production use the same Java. The official image is vetted and rebuilt with security fixes by Docker. The major-version tag brings security fixes without manual bumps.
+- **Decision**: The Docker Official Image `azul-zulu`, on major version 25: `25-jdk` for the build stage and `25-jre-headless` for the runtime stage, both on Debian 13. The tag names only the major version, so each build picks up the latest Java 25 patch.
+- **Alternatives**: Eclipse Temurin 25 JRE, as the bootcamp uses; BellSoft Liberica 25, as the Spring Boot 4.2 docs use; Azul's own repository `azul/zulu-openjdk`; an exact patch version such as `25.0.5-jre`; the full `25-jre` with the graphics libraries.
+- **Why**: The Gradle daemon and CI already run Azul Zulu 25 (`be-scaffolding-build` D17), so build, tests and production use the same Java. The official image is vetted and rebuilt with security fixes by Docker. The major-version tag brings security fixes without manual bumps. A server backend needs no graphics libraries, and the headless image is smaller with fewer packages to patch.
 - **Depends on**: D2
+- **Changed**: 2026-12-23, while writing the design: the runtime tag is `25-jre-headless` instead of `25-jre`, after the tag list showed the headless variant. Confirmed by the user.
 
 ### D4: Jar layout in the image
 
@@ -123,7 +124,7 @@ This is the third of four `be-scaffolding` changes. It adds `backend/Dockerfile`
 - The `local` profile connects to `jdbc:postgresql://localhost:5432/csuporka` as `csuporka`/`csuporka` — source: `backend/app/src/main/resources/application-local.yaml`.
 - The health endpoint answers `{"status":"UP"}` and is the only exposed actuator endpoint — source: `openspec/specs/backend/backend-runtime/spec.md`.
 - The bootcamp's Dockerfile builds `:app:bootJar` on `eclipse-temurin:25-jdk`, runs on `eclipse-temurin:25-jre` as a non-root system user with `SPRING_PROFILES_ACTIVE=prod` built in, exposes 8080 and starts with `java -jar`; its `.dockerignore` excludes `.env`, `.git`, `**/.gradle`, `.idea`, `**/.kotlin` and `**/build` — source: `philipplackner/cardigan-backend`, branch `dev`, `Dockerfile` and `.dockerignore`.
-- Azul Zulu is a Docker Official Image (`azul-zulu`) with Java 25 JDK and JRE variants; Azul's own repository `azul/zulu-openjdk` also exists — source: Docker Hub and Azul's tag documentation (web search, 2026-12-23).
+- Azul Zulu is a Docker Official Image (`azul-zulu`); Azul's own repository `azul/zulu-openjdk` also exists — source: Docker Hub and Azul's tag documentation (web search, 2026-12-23). Its Java 25 tags `25-jdk`, `25-jre` and `25-jre-headless` are Debian 13 images for amd64 and arm64 (Zulu 25.0.5 on 2026-12-23); Alpine and AlmaLinux variants exist too — source: `library/azul-zulu` in `docker-library/official-images`.
 - On Java 25 the Spring Boot docs recommend an AOT cache, built by a training run of the app, over CDS; layered extraction uses `-Djarmode=tools extract --layers` — source: docs.spring.io, Spring Boot 4.2 "Dockerfiles" and "AOT Cache".
 - BuildKit reads `<name>.dockerignore` next to a Dockerfile given with `-f` in place of the context's `.dockerignore` — source: Docker build documentation.
 
