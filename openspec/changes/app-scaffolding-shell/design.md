@@ -105,7 +105,7 @@ Each `XPlaceholderScreen` is a `Box(Modifier.fillMaxSize(), contentAlignment = C
 - `app/Koin.kt`: `val appModules = listOf(configModule)` and `fun initKoin(config: KoinAppDeclaration? = null)`, which calls `startKoin { config?.invoke(this); modules(appModules) }`.
 - **Android**: `CsuporkaApplication : Application` calls `initKoin { androidContext(this@CsuporkaApplication) }` in `onCreate()`, and the manifest registers it (`android:name=".CsuporkaApplication"`). `:androidApp` adds the Koin BOM and `koin-android`.
 - **iOS**: `iOSApp` gets an `init()` that calls `KoinKt.doInitKoin(config: nil)`. Kotlin/Native renames a top-level function `initKoin` to `doInitKoin` for Swift, because `init` is reserved. The exact Swift signature is confirmed from the generated header during implementation.
-- `App()` does not need Koin yet. `koin-compose` is added now for the feature chunks' `koinViewModel()` (D19).
+- `App()` does not need Koin yet. `koin-compose` is added now for the feature chunks (D19). `koinViewModel()` lives in `koin-compose-viewmodel`, which the first feature chunk with a ViewModel adds.
 
 ### Demo code removal (D15)
 
@@ -113,7 +113,7 @@ The following are deleted: `Greeting.kt`, `GreetingUtil.kt`, `Platform.kt`, `Pla
 
 ### Tests (D18, D22, D23, D25)
 
-- **`app/AppNavigationUiTest`** (commonTest, `runComposeUiTest`) runs on the iOS simulator and as an Android device test. Cases:
+- **`app/AppNavigationUiTest`** (commonTest, `androidx.compose.ui.test.v2.runComposeUiTest`; the v1 function is deprecated in 1.13.0) runs on the iOS simulator and as an Android device test. Cases:
   - start on Tervező;
   - switching to each tab shows its placeholder;
   - the bar order below 600dp and the rail order from 600dp, with the window size set by the test;
@@ -121,12 +121,12 @@ The following are deleted: `Greeting.kt`, `GreetingUtil.kt`, `Platform.kt`, `Pla
   - with the test-only sub-route opened in Tervező:
     - re-tapping Tervező returns to its root;
     - switching to Profil and back shows the sub-route again;
-    - back from Profil's root (`navController.popBackStack()`, the action the system back button triggers) selects Tervező;
-  - state restoration (`StateRestorationTester`) keeps the selected tab and the open sub-route.
+    - back from Profil's root (`navController.popBackStack()`, the action the system back button triggers) selects Tervező.
+- **`app/AppNavigationRestorationUiTest`** (androidDeviceTest only, D25): state restoration (`StateRestorationTester`) keeps the selected tab and the open sub-route. Compose Multiplatform 1.13.0 does not implement `StateRestorationTester` on iOS. The shell, the window-size override and the test sub-route are shared with `AppNavigationUiTest` through `app/AppNavigationTestSupport.kt` in commonTest.
 - The tests find the selected tab with the `isSelected()` matcher, and the placeholder text with a matcher that excludes the tab items, because both show the same label. Test names contain no spaces (`kmp-ui-testing`).
 - **`app/KoinModulesTest`** (commonTest, runs everywhere, including the Android host): `startKoin { modules(appModules) }` resolves `Environment` to `LOCAL`; `stopKoin()` in `@AfterTest`.
 - **Host exclusion**: `tasks.withType<Test>().configureEach { filter { excludeTestsMatching("*UiTest"); isFailOnNoMatchingTests = false } }` in `shared/build.gradle.kts`. Only JVM host test tasks are `Test` tasks.
-- **By hand**: the Android system back button on the emulator; a build with `-Pcsuporka.environment=prod` fails with the allowed values; the app launches on Android and iOS.
+- **By hand**: the Android system back button on the emulator; rotation on the iOS simulator keeps the selected tab; a build with `-Pcsuporka.environment=prod` fails with the allowed values; the app launches on Android and iOS.
 
 ### CI (D18)
 

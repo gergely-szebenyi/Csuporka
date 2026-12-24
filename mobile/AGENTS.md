@@ -56,19 +56,37 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - No crash reporting before the first production release.
   - No `build-logic` convention plugins: the build has one shared module and two thin shells.
   - Kotlin compiler warnings fail the build (`allWarningsAsErrors`) in both modules.
+- **Decided in `app-scaffolding-shell`** (decisions of that OpenSpec change):
+  - Navigation: JetBrains Navigation Compose with `@Serializable` routes. One `NavHost` with a
+    nested graph per tab; each feature adds its screens inside its own `xGraph()` function.
+  - Presentation: MVI with State, Action and Event, and the Root/Screen split
+    (`kmp-presentation-mvi`). The first feature chunk applies it; the placeholders have no
+    ViewModel.
+  - Tabs Bevásárlás, Tervező and Profil, labels only, Tervező first. A bottom bar below 600dp, a
+    navigation rail from 600dp (material3-adaptive `NavigationSuiteScaffold`). Both look like
+    placeholders until `app-design-system`.
+  - Koin starts on the platform side: `CsuporkaApplication` on Android, `iOSApp.init()` on iOS,
+    both through the shared `initKoin()`. `appModules` in `.app` lists every module.
+  - The build's environment (`local`, `staging`, `production`) comes from the Gradle property
+    `csuporka.environment`, default `local`, and reaches the code as the `Environment` constant
+    in `.config`. The app does not show it.
+  - Packages by feature: `.app`, `.config`, `.planner`, `.shopping`, `.profile`; the generated
+    `Res` class is in `.resources`. Hungarian strings are in `composeResources/values/`; a
+    translation would go into `values-<language>/`.
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
   and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
   `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds
   `:shared` as the framework `Shared`. Versions come from `../gradle/libs.versions.toml`; there is
   no catalog inside `mobile/`. `:shared` depends on `com.prekogdevs.csuporka:contract` in
   `commonMain`, built from `../contract`. Modules refer to each other through typesafe accessors
-  (`projects.shared`). The app still shows the template's demo screen; Koin, Ktor and navigation
-  are not added yet.
+  (`projects.shared`). The app shows the navigation shell with a placeholder screen per tab. Koin
+  provides only the `Environment`. Ktor is not added yet (`app-api-client`).
 - **Known conflicts with the skills:** `kmp-module-structure` prescribes `:composeApp`, `core:*`
   and `feature:*` modules; `kmp-data-layer` and `kmp-integration-testing` use Room and
-  offline-first. The breakdown says one shared module and no local database. Don't follow the skill
-  here; if you think the skill's approach is better, propose it.
-- **Still open (ask, don't pick):** navigation library, state-management / presentation pattern.
+  offline-first. The breakdown says one shared module and no local database. `kmp-navigation` and
+  `kmp-di-koin` wire the graphs and Koin modules in `:composeApp`; here that is the `.app` package
+  of `:shared`. Don't follow the skill here; if you think the skill's approach is better, propose
+  it.
 
 ## 4. UI: Figma is the single source of truth
 
@@ -122,15 +140,20 @@ Run from `mobile/`:
 - `./gradlew build` – compile both targets and run all tests
 - `./gradlew :androidApp:assembleDebug` – build the Android app
 - `./gradlew :shared:testAndroidHostTest` – Android host tests
-- `./gradlew :shared:iosSimulatorArm64Test` – iOS simulator tests
+- `./gradlew :shared:iosSimulatorArm64Test` – iOS simulator tests, including the UI tests
+- `./gradlew :shared:connectedAndroidDeviceTest` – tests on a running Android emulator or device,
+  including the UI tests (`*UiTest`, which the host tests skip)
+- `-Pcsuporka.environment=staging` on any of these – build for another environment (`local`,
+  `staging` or `production`; default `local`). Xcode builds read `CSUPORKA_ENVIRONMENT` from
+  `iosApp/Configuration/Config.xcconfig`; `xcodebuild … CSUPORKA_ENVIRONMENT=staging` overrides it.
 - `xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -configuration Debug -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO build`
   – build the iOS app for the simulator from the command line
 - iOS app: open `iosApp/iosApp.xcodeproj` in Xcode and run it from there
 
 CI: `.github/workflows/mobile.yml` runs on every push that changes `mobile/`, `contract/`, the
-shared catalog or the workflow itself. Its `android` job builds the debug app and runs the host
-tests; its `ios` job runs the iOS simulator tests and builds the iOS app with `xcodebuild`. Android
-device tests (`androidDeviceTest`) don't run in CI yet.
+shared catalog or the workflow itself. Its `android` job builds the debug app, runs the host
+tests, and runs the device tests on an API 35 emulator; its `ios` job runs the iOS simulator tests
+and builds the iOS app with `xcodebuild`.
 
 ## 8. Configuration and secrets
 
@@ -165,8 +188,8 @@ Sections 1–9 override a skill wherever they disagree.
 | `kmp-di-koin` | Setting up Koin, defining a module, providing a ViewModel or repository, starting Koin on Android / iOS |
 | `kmp-data-layer` | Data sources, repositories, mappers, the Ktor `HttpClient`, token handling (no Room, no offline-first: §3) |
 | `kmp-error-handling` | Result wrapper, error types, mapping and handling failures |
-| `kmp-presentation-mvi` | ViewModels, screen state / actions / events, Root/Screen composables, UiText (only once the presentation pattern is decided: §3) |
-| `kmp-navigation` | Routes, nav graphs, bottom navigation, navigating between screens (only once the navigation library is decided: §3) |
+| `kmp-presentation-mvi` | ViewModels, screen state / actions / events, Root/Screen composables, UiText |
+| `kmp-navigation` | Routes, nav graphs, bottom navigation, navigating between screens (graphs are wired in `.app`: §3) |
 | `kmp-compose-architecture` | Screen structure, state ownership, side effects, lazy layouts, recomposition |
 | `kmp-compose-components` | Any non-screen composable: design-system components, previews, theme usage, string resources |
 | `kmp-unit-testing` | Unit tests for ViewModels, validators, mappers, use cases |

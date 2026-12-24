@@ -238,13 +238,14 @@ This change is the second of three that make up the `app-scaffolding` chunk (`ap
 ### D25: Testing behavior that needs a sub-screen or the back action
 
 - **Question**: The placeholder screens have no sub-screen and no scrolling. Some navigation rules can't be exercised on them: re-tapping from a sub-screen, keeping a tab's place, and back to Tervező. How are these tested?
-- **Decision**: The shell is built so that the UI test can add a sub-screen, which exists only in the test, to a tab. The UI test then checks re-tapping from a sub-screen, keeping a tab's place, and back to Tervező through the navigation's own back action, on both platforms. A state-restoration test checks the configuration change (D21). The Android system back button is checked by hand on the emulator.
+- **Decision**: The shell is built so that the UI test can add a sub-screen, which exists only in the test, to a tab. The UI test then checks re-tapping from a sub-screen, keeping a tab's place, and back to Tervező through the navigation's own back action, on both platforms. A state-restoration test checks the configuration change (D21) as an Android device test only; on iOS the configuration change is checked by hand. The Android system back button is checked by hand on the emulator.
 - **Alternatives**:
   - Test only what the placeholders allow, and leave the sub-screen cases to the first feature chunk that has one.
   - The first option plus an Android device test that presses the system back button with Espresso, which needs `espresso-core`.
 - **Why**: not given.
 - **Depends on**: D12, D13, D18, D21
 - Decided 2026-12-23, while writing the design.
+- Changed 2026-12-24, during implementation: the state-restoration test runs only as an Android device test. Compose Multiplatform 1.13.0 does not implement `StateRestorationTester` on iOS (it throws `NotImplementedError`), and an iOS rotation does not recreate the screen. Chosen by the user.
 
 ## Facts
 

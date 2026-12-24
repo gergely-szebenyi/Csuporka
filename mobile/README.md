@@ -31,8 +31,9 @@ Run from `mobile/`:
 ```sh
 ./gradlew build                          # compile all targets and run all tests (iOS targets need a Mac)
 ./gradlew :androidApp:assembleDebug      # build the Android app
-./gradlew :shared:testAndroidHostTest    # tests on the JVM (Android host)
-./gradlew :shared:iosSimulatorArm64Test  # tests on the iOS simulator
+./gradlew :shared:testAndroidHostTest    # tests on the JVM (Android host), without the UI tests
+./gradlew :shared:iosSimulatorArm64Test  # tests on the iOS simulator, with the UI tests
+./gradlew :shared:connectedAndroidDeviceTest  # tests on a running Android emulator or device, with the UI tests
 ```
 
 Build the iOS app for the simulator without opening Xcode:
@@ -44,6 +45,17 @@ xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -configuration Debug 
 
 Kotlin compiler warnings fail the build.
 
+## Environment
+
+Every build belongs to one environment: `local` (the default), `staging` or `production`. Any other
+value fails the build.
+
+- Gradle: pass `-Pcsuporka.environment=staging` for one build. Avoid setting it in
+  `~/.gradle/gradle.properties`: the tests expect a `local` build.
+- Xcode: the build phase passes `CSUPORKA_ENVIRONMENT` from `iosApp/Configuration/Config.xcconfig`
+  (`local`). Override it for one build on the command line:
+  `xcodebuild … CSUPORKA_ENVIRONMENT=staging build`.
+
 ## Run
 
 - Android: open `mobile/` in Android Studio and run the `androidApp` configuration on an emulator
@@ -53,8 +65,9 @@ Kotlin compiler warnings fail the build.
 ## CI
 
 `.github/workflows/mobile.yml` checks every push that changes `mobile/`, `contract/`, the shared
-catalog or the workflow: it builds the Android app and runs the host tests on Linux, and runs the
-iOS simulator tests and builds the iOS app on macOS.
+catalog or the workflow: on Linux it builds the Android app, runs the host tests and runs the
+device tests on an API 35 emulator; on macOS it runs the iOS simulator tests and builds the iOS
+app.
 
 ## Rules for coding agents
 
