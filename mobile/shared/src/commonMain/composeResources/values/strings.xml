@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hungarian, the app's default language. A translation goes into values-<language>/. -->
+<resources>
+    <string name="tab_shopping">Bevásárlás</string>
+    <string name="tab_planner">Tervező</string>
+    <string name="tab_profile">Profil</string>
+</resources>

@@ -5,3 +5,7 @@ PRODUCT_BUNDLE_IDENTIFIER=com.prekogdevs.csuporka
 
 CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0
+
+// Environment of the shared code: local, staging or production.
+// Override for one build with `xcodebuild ... CSUPORKA_ENVIRONMENT=staging`.
+CSUPORKA_ENVIRONMENT=local
