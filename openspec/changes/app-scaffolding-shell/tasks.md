@@ -39,7 +39,7 @@
 ## 4. CI
 
 - [x] 4.1 Add the emulator step to the `android` job of `.github/workflows/mobile.yml` (design, "CI"). Verify the file parses as YAML (`ruby -ryaml -e 'YAML.load_file(ARGV[0])'`), and that the new step runs `:shared:connectedAndroidDeviceTest` on API 35 x86_64 after KVM is enabled.
-- [ ] 4.2 After the user approves the commits and the push, verify on GitHub (`gh run list`, `gh run view`) that the mobile workflow's `android` job, including the emulator step, and its `ios` job pass on that push. If a job is cancelled because no runner was available, re-run it. Also verify that the contract and backend workflows ran and passed, since the push changes the catalog.
+- [x] 4.2 After the user approves the commits and the push, verify on GitHub (`gh run list`, `gh run view`) that the mobile workflow's `android` job, including the emulator step, and its `ios` job pass on that push. If a job is cancelled because no runner was available, re-run it. Also verify that the contract and backend workflows ran and passed, since the push changes the catalog.
 
 ## 5. Documentation
 
