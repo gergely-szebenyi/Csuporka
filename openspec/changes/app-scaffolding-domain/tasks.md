@@ -46,7 +46,7 @@
 
 - [x] 6.1 Verify that `./gradlew build` passes in `mobile/`, and that `openspec validate app-scaffolding-domain --strict` reports the change valid.
 - [x] 6.2 Verify that `git status` lists no `local.properties`, no secret file and no build output among the files to commit.
-- [ ] 6.3 After the user approves the commits and the push, verify on GitHub (`gh run list`, `gh run view`) that the mobile workflow's `android` and `ios` jobs pass on that push. If a job is cancelled because no runner was available, re-run it.
+- [x] 6.3 After the user approves the commits and the push, verify on GitHub (`gh run list`, `gh run view`) that the mobile workflow's `android` and `ios` jobs pass on that push. If a job is cancelled because no runner was available, re-run it.
 
 ## Workflow follow-up
 
