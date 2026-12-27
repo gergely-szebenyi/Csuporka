@@ -158,6 +158,14 @@ This change is the third and last of the `app-scaffolding` chunk. It gives the a
 - **Why**: not given. Proposed by the agent in the summary and confirmed by the user.
 - **Depends on**: D3, D8, D14, D15
 
+### D17: Where the labels test runs
+
+- **Question**: The Android host run cannot read Compose string resources: `getString` fails there with "Method getSystem in android.content.res.Resources not mocked", and building a resource environment by hand needs the Compose plugin's internal API. Where does the labels test run?
+- **Decision**: The test is named `RecipeLabelsResourceTest`. The host test filter in `mobile/shared/build.gradle.kts` skips `*ResourceTest` next to `*UiTest`, so a test that reads Compose resources runs on a device or emulator and on the iOS simulator. CI runs both.
+- **Alternatives**: Naming it `*UiTest`, which needs no build change but says the test renders UI; checking only the resource keys on the host, with a separate `*UiTest` for the texts; Robolectric, a new library that `kmp-ui-testing` rules out.
+- **Why**: not given. Proposed by the agent and chosen by the user during the implementation, 2026-12-27. It replaces the plan in design ("Tests") that every new test runs on the host as well.
+- **Depends on**: D14, D16
+
 ## Facts
 
 - Today and the planning window come from the backend, never from the device clock. Source: `docs/breakdown/chunks/13-app-planner-ui.md`, "In scope", and `openspec/specs/contract/api-conventions`, "The backend's clock decides today".

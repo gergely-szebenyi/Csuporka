@@ -68,7 +68,7 @@ sealed interface Result<out D, out E : DomainError> {
 typealias EmptyResult<E> = Result<Unit, E>
 ```
 
-`map`, `onSuccess`, `onFailure` and `asEmptyResult` are `inline` extensions in the same file, with the signatures of `kmp-error-handling` and `DomainError` in place of `Error`. They return a `Result`, so calls can be chained.
+`map`, `onSuccess`, `onFailure` and `asEmptyResult` are extensions in the same file, with the signatures of `kmp-error-handling` and `DomainError` in place of `Error`. The three that take a lambda are `inline`; `asEmptyResult` takes none, and an `inline` there would only add a warning, which the build treats as an error. They return a `Result`, so calls can be chained.
 
 How the name `Result` resolves:
 
@@ -203,18 +203,19 @@ Seventeen strings go into the existing `composeResources/values/strings.xml`. Ea
 
 `RecipeLabels.kt` holds `val Category.label: StringResource` and `val MeasurementUnit.label: StringResource`. Each is an exhaustive `when` that returns `Res.string.category_*` or `Res.string.unit_*`. The UI calls `stringResource(category.label)`.
 
-### Dependencies (D15)
+### Dependencies (D15) and the host test filter (D17)
 
 In `mobile/shared/build.gradle.kts`:
 
 - `implementation(libs.kotlinx.datetime)` in `commonMain.dependencies`;
-- `implementation(libs.assertk)` in `commonTest.dependencies`.
+- `implementation(libs.assertk)` in `commonTest.dependencies`;
+- `excludeTestsMatching("*ResourceTest")` in the `Test` task filter, next to `*UiTest`.
 
 The catalog does not change.
 
 ### Tests (D16)
 
-All test classes live in `commonTest`, in the package of the code they test. None is named `*UiTest`, so each runs in `:shared:testAndroidHostTest`, in `:shared:iosSimulatorArm64Test` and in the device test run.
+All test classes live in `commonTest`, in the package of the code they test. None is named `*UiTest`. All but the labels test run in `:shared:testAndroidHostTest`, in `:shared:iosSimulatorArm64Test` and in the device test run. The labels test reads Compose resources, which the host run cannot, so it is named `*ResourceTest`, and the host filter skips that pattern next to `*UiTest` (D17).
 
 - **`domain/result/ResultTest`**:
   - `map` transforms a `Success` and passes an `Error` through unchanged;
@@ -231,13 +232,13 @@ All test classes live in `commonTest`, in the package of the code they test. Non
   - the several-fields case fails with its three errors in order;
   - a set built with Hús twice holds one Hús, and the check reports no `DUPLICATE`;
   - for each invalid draft above, the check's errors equal `validateRecipe(draft.toRequestDto())` converted field by field. This shows the check adds and drops nothing.
-- **`domain/recipe/RecipeLabelsTest`**: reads every category's and every unit's label with `getString` and compares the texts to the lists in the spec, in enum order. This covers "every key has a label" and the exact Hungarian texts.
+- **`domain/recipe/RecipeLabelsResourceTest`**: reads every category's and every unit's label with `getString` and compares the texts to the lists in the spec, in enum order. This covers "every key has a label" and the exact Hungarian texts.
 
 ## Risks / Trade-offs
 
 - **`Result` hides `kotlin.Result`.** A file that forgets the import, outside `.domain.result`, silently gets `kotlin.Result`. → The `Result.Success` and `Result.Error` cases do not exist on `kotlin.Result`, so such a file fails to compile as soon as it touches them. Code review catches the rest.
 - **Two copies of each enum.** The app's `Category` and `MeasurementUnit` repeat the contract's. → The exhaustive `when` mappings break the build on any added constant. The name-and-order test catches a reorder or a rename that the compiler cannot.
-- **Compose resources in the Android host test.** It has not yet been shown that `getString` works in `testAndroidHostTest`; the shell's resource tests run only on a device and on iOS. → Task 3.2 checks it first. If the host run cannot read the resources, the implementation stops and asks the user how to proceed. It does not rename the test to `*UiTest` or skip it without asking.
+- **Compose resources in the Android host test.** `getString` cannot read the resources in `testAndroidHostTest` ("Method getSystem in android.content.res.Resources not mocked"); task 4.2 showed it. → The labels test is a `*ResourceTest` and runs only on a device or emulator and on the iOS simulator (D17). On a machine without a running emulator, `./gradlew build` therefore does not read the Android labels; CI does.
 - **`.domain` depends on Compose resources.** The labels sit next to the enums (D14), so `.domain.recipe` imports `StringResource` and `Res`. This is accepted: `:shared` is one module, and the UI is the only user of the labels.
 
 ## Migration Plan

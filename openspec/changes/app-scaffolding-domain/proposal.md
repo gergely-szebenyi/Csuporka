@@ -25,7 +25,7 @@ The UI chunks need shared domain models, a typed result and the app-wide error t
 - Add 17 Hungarian string resources, `category_*` and `unit_*`, and a `label` mapping for each enum (D14).
 - Put the code in `.domain.result`, `.domain.user`, `.domain.household`, `.domain.recipe`, `.domain.plan` and `.domain.shopping` (D13).
 - Add AssertK to `:shared` `commonTest`, and kotlinx-datetime as a direct `commonMain` dependency (D15). Both are already in the shared catalog.
-- Add unit tests in `commonTest` for the `Result` helpers, the recipe check, the enum mappings and the labels. They run on the Android host and on the iOS simulator (D16).
+- Add unit tests in `commonTest` for the `Result` helpers, the recipe check, the enum mappings and the labels. They run on the Android host and on the iOS simulator (D16), except the labels test, which reads string resources and runs on an emulator and the iOS simulator (D17).
 - Update `mobile/AGENTS.md`, the `app-scaffolding` chunk and `OVERVIEW.md` to the new state.
 
 Nothing is breaking. The app has not been released, and `contract/` does not change.
@@ -78,6 +78,6 @@ It depends on these requirements:
 
 - **Code**: the new package `com.prekogdevs.csuporka.mobile.domain` in `mobile/shared/src/commonMain/`, with its tests in `commonTest`. No screen changes.
 - **Resources**: `mobile/shared/src/commonMain/composeResources/values/strings.xml` gains 17 strings.
-- **Build**: `mobile/shared/build.gradle.kts` gains AssertK and kotlinx-datetime. The shared catalog does not change.
+- **Build**: `mobile/shared/build.gradle.kts` gains AssertK and kotlinx-datetime, and its host test filter also skips `*ResourceTest` (D17). The shared catalog does not change.
 - **CI**: no change. The new tests run in the existing host and iOS simulator steps.
 - **Docs**: `mobile/AGENTS.md`, `docs/breakdown/chunks/03-app-scaffolding.md`, `docs/breakdown/OVERVIEW.md`.

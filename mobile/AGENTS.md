@@ -73,6 +73,27 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - Packages by feature: `.app`, `.config`, `.planner`, `.shopping`, `.profile`; the generated
     `Res` class is in `.resources`. Hungarian strings are in `composeResources/values/`; a
     translation would go into `values-<language>/`.
+- **Decided in `app-scaffolding-domain`** (decisions of that OpenSpec change):
+  - The shared domain code is in `.domain`, one sub-package per area: `.domain.result`,
+    `.domain.user`, `.domain.household`, `.domain.recipe`, `.domain.plan`, `.domain.shopping`.
+    UI code builds on these types and never imports the contract.
+  - `Result<D, E>` with `Success` and `Error`, `EmptyResult<E>`, and the helpers `map`,
+    `onSuccess`, `onFailure`, `asEmptyResult`. Errors implement `DomainError`. Outside
+    `.domain.result`, import `Result` explicitly; that also hides `kotlin.Result`.
+  - `DataError` is the app-wide error: one case per group of contract error codes, plus
+    `NoConnection`, `Timeout` and `Validation(fieldErrors)`. Each case's KDoc names its codes;
+    `app-api-client` maps onto it. Field errors are the app's `FieldError` with the contract's
+    path, code, min and max.
+  - The models hold only the fields of the `domain-*` specs, with no timestamps and no checks of
+    their own. IDs are value classes around `Uuid` (`RecipeId`, …). A screen that needs another
+    field adds it in its own chunk.
+  - The app has its own `Category` and `MeasurementUnit` enums with the contract's keys and order,
+    mapped by exhaustive `when`s in `.domain.recipe`. A recipe holds its categories as a `Set`,
+    shown and sent in the enum's order (`categories.sorted()`).
+  - A recipe is checked with `RecipeDraft.validate()` in `.domain.recipe`, which runs the
+    contract's `validateRecipe` and gives `DataError.Validation`, as a 400 response does.
+  - The Hungarian labels of the categories and units are the string resources `category_*` and
+    `unit_*`, reached through `Category.label` and `MeasurementUnit.label`.
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
   and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
   `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds
@@ -80,7 +101,9 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   no catalog inside `mobile/`. `:shared` depends on `com.prekogdevs.csuporka:contract` in
   `commonMain`, built from `../contract`. Modules refer to each other through typesafe accessors
   (`projects.shared`). The app shows the navigation shell with a placeholder screen per tab. Koin
-  provides only the `Environment`. Ktor is not added yet (`app-api-client`).
+  provides only the `Environment`. `.domain` holds the `Result` and error types, the domain
+  models, the recipe check and the category and unit labels; no screen uses them yet. Ktor is not
+  added yet (`app-api-client`).
 - **Known conflicts with the skills:** `kmp-module-structure` prescribes `:composeApp`, `core:*`
   and `feature:*` modules; `kmp-data-layer` and `kmp-integration-testing` use Room and
   offline-first. The breakdown says one shared module and no local database. `kmp-navigation` and
@@ -129,7 +152,12 @@ Every kind of test is expected:
 - **Unit tests:** pure logic in memory (ViewModels, mappers, validators), following **kmp-unit-testing**.
 - **Integration tests:** real classes wired together with Ktor `MockEngine` at the network edge,
   following **kmp-integration-testing** (ignore its Room parts; see §3).
-- **UI tests:** Compose UI tests in `commonTest`, following **kmp-ui-testing**.
+- **UI tests:** Compose UI tests in `commonTest`, following **kmp-ui-testing**. Name them
+  `*UiTest`.
+- **Resource tests:** a test that reads Compose resources (`getString`) without rendering UI is
+  named `*ResourceTest`. The Android host run cannot read the resources, so the host tests skip
+  `*ResourceTest` as they skip `*UiTest`; both run on an emulator and on the iOS simulator.
+- Assertions use AssertK.
 - Tests never call a real backend.
 - A chunk of work is done only when `./gradlew build` passes and the app launches on Android and iOS.
 
@@ -140,9 +168,9 @@ Run from `mobile/`:
 - `./gradlew build` – compile both targets and run all tests
 - `./gradlew :androidApp:assembleDebug` – build the Android app
 - `./gradlew :shared:testAndroidHostTest` – Android host tests
-- `./gradlew :shared:iosSimulatorArm64Test` – iOS simulator tests, including the UI tests
+- `./gradlew :shared:iosSimulatorArm64Test` – iOS simulator tests, including the UI and resource tests
 - `./gradlew :shared:connectedAndroidDeviceTest` – tests on a running Android emulator or device,
-  including the UI tests (`*UiTest`, which the host tests skip)
+  including the UI and resource tests (`*UiTest` and `*ResourceTest`, which the host tests skip)
 - `-Pcsuporka.environment=staging` on any of these – build for another environment (`local`,
   `staging` or `production`; default `local`). Xcode builds read `CSUPORKA_ENVIRONMENT` from
   `iosApp/Configuration/Config.xcconfig`; `xcodebuild … CSUPORKA_ENVIRONMENT=staging` overrides it.
