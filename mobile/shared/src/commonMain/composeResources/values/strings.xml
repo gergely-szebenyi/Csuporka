@@ -25,4 +25,9 @@
     <string name="unit_teaspoon">tk</string>
     <string name="unit_coffee_spoon">kk</string>
     <string name="unit_pinch">csipet</string>
+
+    <!-- Design system: the top bar's fixed buttons and the pull-to-refresh indicator. -->
+    <string name="designsystem_back">Vissza</string>
+    <string name="designsystem_close">Bezárás</string>
+    <string name="designsystem_refreshing">Frissítés…</string>
 </resources>

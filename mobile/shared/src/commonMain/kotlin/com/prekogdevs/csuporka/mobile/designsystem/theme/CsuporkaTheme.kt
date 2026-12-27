@@ -10,6 +10,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalWindowInfo
 
 internal val LocalCsuporkaColors = staticCompositionLocalOf { LightColors }
+
+/** Whether [CsuporkaTheme] shows the dark theme; the multi-color images pick their file by it. */
+internal val LocalCsuporkaIsDark = staticCompositionLocalOf { false }
 internal val LocalCsuporkaTypography = staticCompositionLocalOf<CsuporkaTypography> {
     error("CsuporkaTypography is provided by CsuporkaTheme")
 }
@@ -45,6 +48,7 @@ internal fun CsuporkaTheme(
     val reducedMotion = rememberReducedMotion()
 
     CompositionLocalProvider(
+        LocalCsuporkaIsDark provides darkTheme,
         LocalCsuporkaColors provides colors,
         LocalCsuporkaTypography provides typography,
         LocalCsuporkaShadows provides shadows,
@@ -57,6 +61,9 @@ internal fun CsuporkaTheme(
 
 /** The tokens of the surrounding [CsuporkaTheme]: `CsuporkaTheme.colors.ink`. */
 internal object CsuporkaTheme {
+    val isDark: Boolean
+        @Composable @ReadOnlyComposable get() = LocalCsuporkaIsDark.current
+
     val colors: CsuporkaColors
         @Composable @ReadOnlyComposable get() = LocalCsuporkaColors.current
 

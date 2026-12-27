@@ -19,7 +19,7 @@
 
 ## 3. Icons and components
 
-- [ ] 3.1 Add `designsystem/icon/CsuporkaIcons.kt`, and add the three strings to `values/strings.xml`, with the Pull to Refresh text copied exactly from Figma (design, "Icons and images", "Strings"; D9, D18). Verify that `./gradlew :shared:compileAndroidMain :shared:compileKotlinIosSimulatorArm64` passes, and that every drawable from 1.2 is reachable through `CsuporkaIcons`.
+- [x] 3.1 Add `designsystem/icon/CsuporkaIcons.kt`, and add the three strings to `values/strings.xml`, with the Pull to Refresh text copied exactly from Figma (design, "Icons and images", "Strings"; D9, D18). Verify that `./gradlew :shared:compileAndroidMain :shared:compileKotlinIosSimulatorArm64` passes, and that every drawable from 1.2 is reachable through `CsuporkaIcons`.
 - [ ] 3.2 Add Paper Background, Margin Line, Page Title, Top Bar, Button, Icon Button, and their previews in light and dark, built from the Figma design context of each node (`figma-design-to-code` first). Add `ButtonUiTest` and `IconButtonUiTest` (design, "Components", "Tests"; D18, D20, D21). Verify that both tests pass on the iOS simulator and on the Android emulator, and that every preview renders in Android Studio.
 - [ ] 3.3 Add Field, Search Field and Toggle with their previews, and `FieldUiTest` and `ToggleUiTest` (design, "Components"). Verify that both tests pass on the iOS simulator and on the Android emulator.
 - [ ] 3.4 Add Dialog, Sheet, Sheet Header and Toast with their previews, and `DialogUiTest`, `SheetUiTest` and `ToastUiTest` (design, "Components"; D22, D23, D24). Check first that the Material 3 sheet accepts the 250 ms slide (design, Risks); if it does not, stop and ask. Verify all of the following:
