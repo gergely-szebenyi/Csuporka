@@ -106,11 +106,13 @@ kotlin {
             implementation(project.dependencies.platform(libs.koin.bom))
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
+            implementation(libs.kotlinx.datetime)
             implementation("com.prekogdevs.csuporka:contract")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.compose.uiTest)
+            implementation(libs.assertk)
         }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)
@@ -120,11 +122,13 @@ kotlin {
     }
 }
 
-// Compose UI tests (`*UiTest`) run only on a device, an emulator or the iOS simulator.
+// Compose UI tests (`*UiTest`) and tests that read Compose resources (`*ResourceTest`) run only on a
+// device, an emulator or the iOS simulator: the Android host run cannot read the resources.
 // Only the Android host test tasks are `Test` tasks.
 tasks.withType<Test>().configureEach {
     filter {
         excludeTestsMatching("*UiTest")
+        excludeTestsMatching("*ResourceTest")
         isFailOnNoMatchingTests = false
     }
 }

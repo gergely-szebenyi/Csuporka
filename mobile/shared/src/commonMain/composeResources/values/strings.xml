@@ -4,4 +4,25 @@
     <string name="tab_shopping">Bevásárlás</string>
     <string name="tab_planner">Tervező</string>
     <string name="tab_profile">Profil</string>
+
+    <!-- Recipe categories, in the order the app shows them. -->
+    <string name="category_vegetable_stew">Főzelék</string>
+    <string name="category_meat">Hús</string>
+    <string name="category_fish">Hal</string>
+    <string name="category_rice">Rizs</string>
+    <string name="category_potato">Krumpli</string>
+    <string name="category_pasta">Tészta</string>
+
+    <!-- Ingredient units. -->
+    <string name="unit_gram">g</string>
+    <string name="unit_decagram">dkg</string>
+    <string name="unit_kilogram">kg</string>
+    <string name="unit_milliliter">ml</string>
+    <string name="unit_deciliter">dl</string>
+    <string name="unit_liter">l</string>
+    <string name="unit_piece">db</string>
+    <string name="unit_tablespoon">ek</string>
+    <string name="unit_teaspoon">tk</string>
+    <string name="unit_coffee_spoon">kk</string>
+    <string name="unit_pinch">csipet</string>
 </resources>
