@@ -65,3 +65,21 @@ rules:
 #     archive:
 #       guidance:
 #         - Summarize the archive outcome before finishing
+operations:
+  archive:
+    guidance:
+      - >-
+        Before applying the delta, read this change's created date from its
+        .openspec.yaml. Find every change in openspec/changes/archive/ whose
+        date prefix is on or after that date.
+      - >-
+        For each capability in this change's delta (its full path, such as
+        mobile/app-navigation), collect the requirement names from ADDED,
+        MODIFIED, REMOVED and RENAMED, both old and new names. Do the same for
+        those archived changes.
+      - >-
+        If a name appears in both, another change touched that requirement
+        after this one was written. Write nothing yet. Show the archived
+        change's version, the current main spec and this change's delta,
+        propose a merged delta, and ask the user to confirm or choose. If the
+        edits contradict each other, ask which behavior wins.
