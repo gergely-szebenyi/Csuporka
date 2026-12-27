@@ -32,17 +32,21 @@ internal fun AppPaperBackground(
     Box(modifier = modifier.drawBehind { drawPaper(paper, grid) }, content = content)
 }
 
-private fun DrawScope.drawPaper(paper: Color, grid: Color) {
-    drawRect(paper)
+/**
+ * Draws the paper from the top left corner, [height] pixels down. The sheet passes a height larger
+ * than the node it draws from, to fill the whole sheet below it.
+ */
+internal fun DrawScope.drawPaper(paper: Color, grid: Color, height: Float = size.height) {
+    drawRect(paper, size = Size(size.width, height))
     val step = GridStep.toPx()
     val line = GridLine.toPx()
     var x = 0f
     while (x < size.width) {
-        drawRect(grid, topLeft = Offset(x, 0f), size = Size(line, size.height))
+        drawRect(grid, topLeft = Offset(x, 0f), size = Size(line, height))
         x += step
     }
     var y = 0f
-    while (y < size.height) {
+    while (y < height) {
         drawRect(grid, topLeft = Offset(0f, y), size = Size(size.width, line))
         y += step
     }

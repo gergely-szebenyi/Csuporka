@@ -254,6 +254,30 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - **Why**: A bare `Field` was unclear, and the prefix keeps the app's components apart from Material's at every call site.
 - **Depends on**: D7
 
+### D31: The sheet's motion and width
+
+- **Question**: Figma gives only "the sheet slides up in 250 ms". What is the curve, how does the sheet close, and how wide is it on a tablet, where Figma draws no sheet?
+- **Decision**: It opens in 250 ms with Material 3's standard decelerate curve. It closes with Material 3's own animation. On a tablet it keeps Material 3's maximum width of 640 and is centered. Decided by the user during apply, on 2026-12-27.
+- **Alternatives**: Opening and closing both in 250 ms; a linear 250 ms opening; the full screen width on a tablet.
+- **Why**: Figma names only the opening; the rest stays as Material 3 does it.
+- **Depends on**: D22
+
+### D32: The Toast action's touch target
+
+- **Question**: Figma draws the Toast action as text in a 43-high one-line toast, while the Alapok page asks for a 48 touch target. Which wins?
+- **Decision**: The action is at least 48 high, so a one-line toast with an action is 48 high. A two-line toast stays 60. Decided by the user during apply, on 2026-12-27.
+- **Alternatives**: Keep Figma's 43 and a smaller touch area.
+- **Why**: Figma's own Alapok rule asks for 48.
+- **Depends on**: D23
+
+### D33: The scrim behind a Dialog
+
+- **Question**: The Android dialog window can only dim in black, while Figma's scrim is ink at 42 % in light mode and black at 55 % in dark. How is it drawn?
+- **Decision**: The Dialog turns off the platform's dim and draws the Figma scrim itself. The platform setting is one `expect` function with an Android and an iOS `actual`. Decided by the user during apply, on 2026-12-27.
+- **Alternatives**: The platform's own dim, which is black on Android and the Compose default on iOS.
+- **Why**: The scrim keeps its Figma color on both platforms.
+- **Depends on**: D24
+
 ## Facts
 
 - The Figma file's pages: "🍯 Design System" (`0:1`), seven screen pages (`3:2`–`3:8`), "🧪 Logó változatok" (`43:256`) — source: Figma `get_metadata` without a node.
