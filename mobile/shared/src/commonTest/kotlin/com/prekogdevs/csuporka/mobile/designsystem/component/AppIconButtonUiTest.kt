@@ -33,7 +33,7 @@ private const val EDIT = "Szerkesztés"
 private val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
 
 @OptIn(ExperimentalTestApi::class)
-class IconButtonUiTest {
+class AppIconButtonUiTest {
 
     @Test
     fun iconButton_isDrawn44_andTakesTouchesIn48By48() = runComposeUiTest {
@@ -62,7 +62,7 @@ class IconButtonUiTest {
     @Test
     fun backTopBar_backButtonIsLabelledVissza() = runComposeUiTest {
         var backs = 0
-        setContent { CsuporkaTheme(darkTheme = false) { BackTopBar(onBackClick = { backs++ }) } }
+        setContent { CsuporkaTheme(darkTheme = false) { AppBackTopBar(onBackClick = { backs++ }) } }
 
         onNodeWithContentDescription(string(Res.string.designsystem_back)).assert(isButton).performClick()
 
@@ -72,7 +72,7 @@ class IconButtonUiTest {
     @Test
     fun closeTopBar_closeButtonIsLabelledBezaras() = runComposeUiTest {
         var closes = 0
-        setContent { CsuporkaTheme(darkTheme = false) { CloseTopBar(onCloseClick = { closes++ }) } }
+        setContent { CsuporkaTheme(darkTheme = false) { AppCloseTopBar(onCloseClick = { closes++ }) } }
 
         onNodeWithContentDescription(string(Res.string.designsystem_close)).assert(isButton).performClick()
 
@@ -85,7 +85,7 @@ class IconButtonUiTest {
 private fun EditButton(onClick: () -> Unit) {
     CsuporkaTheme(darkTheme = false) {
         Box(Modifier.padding(24.dp)) {
-            IconButton(icon = CsuporkaIcons.pen, contentDescription = EDIT, onClick = onClick)
+            AppIconButton(icon = CsuporkaIcons.pen, contentDescription = EDIT, onClick = onClick)
         }
     }
 }

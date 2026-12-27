@@ -37,7 +37,7 @@ private val SquiggleOverlap = 2.dp
  * the title takes the Compact size of the same [size] (D10). The title wraps when it is long.
  */
 @Composable
-internal fun PageTitle(
+internal fun AppPageTitle(
     title: String,
     modifier: Modifier = Modifier,
     size: PageTitleSize = PageTitleSize.Hero,
@@ -105,10 +105,10 @@ private fun ScribbleMark(text: String) {
 @Composable
 private fun PageTitleSamples() {
     Column(Modifier.width(393.dp)) {
-        PageTitle(title = "Ez a hét", date = "Szombat, december 5.")
-        PageTitle(title = "Receptek", size = PageTitleSize.Title, subtitle = "14 recept a háztartásban")
-        PageTitle(title = "Ez a hét", scribble = "kézírás", subtitle = "14 recept a háztartásban")
-        PageTitle(title = "Rakott krumpli kolbásszal és tejföllel, ahogy nagymama csinálta", size = PageTitleSize.Title)
+        AppPageTitle(title = "Ez a hét", date = "Szombat, december 5.")
+        AppPageTitle(title = "Receptek", size = PageTitleSize.Title, subtitle = "14 recept a háztartásban")
+        AppPageTitle(title = "Ez a hét", scribble = "kézírás", subtitle = "14 recept a háztartásban")
+        AppPageTitle(title = "Rakott krumpli kolbásszal és tejföllel, ahogy nagymama csinálta", size = PageTitleSize.Title)
     }
 }
 
@@ -116,8 +116,8 @@ private fun PageTitleSamples() {
 private fun CompactPageTitleSamples() {
     CompositionLocalProvider(LocalSizeVariant provides SizeVariant.Small) {
         Column(Modifier.width(360.dp)) {
-            PageTitle(title = "Ez a hét", date = "Szombat, december 5.")
-            PageTitle(title = "Receptek", size = PageTitleSize.Title)
+            AppPageTitle(title = "Ez a hét", date = "Szombat, december 5.")
+            AppPageTitle(title = "Receptek", size = PageTitleSize.Title)
         }
     }
 }

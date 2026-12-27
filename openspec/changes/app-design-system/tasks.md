@@ -20,13 +20,13 @@
 ## 3. Icons and components
 
 - [x] 3.1 Add `designsystem/icon/CsuporkaIcons.kt`, and add the three strings to `values/strings.xml`, with the Pull to Refresh text copied exactly from Figma (design, "Icons and images", "Strings"; D9, D18). Verify that `./gradlew :shared:compileAndroidMain :shared:compileKotlinIosSimulatorArm64` passes, and that every drawable from 1.2 is reachable through `CsuporkaIcons`.
-- [x] 3.2 Add Paper Background, Margin Line, Page Title, Top Bar, Button, Icon Button, and their previews in light and dark, built from the Figma design context of each node (`figma-design-to-code` first). Add `ButtonUiTest` and `IconButtonUiTest` (design, "Components", "Tests"; D18, D20, D21). Verify that both tests pass on the iOS simulator and on the Android emulator, and that every preview renders in Android Studio.
-- [ ] 3.3 Add Field, Search Field and Toggle with their previews, and `FieldUiTest` and `ToggleUiTest` (design, "Components"). Verify that both tests pass on the iOS simulator and on the Android emulator.
-- [ ] 3.4 Add Dialog, Sheet, Sheet Header and Toast with their previews, and `DialogUiTest`, `SheetUiTest` and `ToastUiTest` (design, "Components"; D22, D23, D24). Check first that the Material 3 sheet accepts the 250 ms slide (design, Risks); if it does not, stop and ask. Verify all of the following:
+- [x] 3.2 Add Paper Background, Margin Line, Page Title, Top Bar, Button, Icon Button, and their previews in light and dark, built from the Figma design context of each node (`figma-design-to-code` first). Add `AppButtonUiTest` and `AppIconButtonUiTest` (design, "Components", "Tests"; D18, D20, D21). Verify that both tests pass on the iOS simulator and on the Android emulator, and that every preview renders in Android Studio.
+- [x] 3.3 Add Field, Search Field and Toggle with their previews, and `AppTextFieldUiTest` and `AppToggleUiTest` (design, "Components"). Verify that both tests pass on the iOS simulator and on the Android emulator.
+- [ ] 3.4 Add Dialog, Sheet, Sheet Header and Toast with their previews, and `AppDialogUiTest`, `AppSheetUiTest` and `AppToastUiTest` (design, "Components"; D22, D23, D24). Check first that the Material 3 sheet accepts the 250 ms slide (design, Risks); if it does not, stop and ask. Verify all of the following:
   - the three tests pass on the iOS simulator and on the Android emulator;
-  - `SheetUiTest` covers the reduced-motion and the 250 ms cases.
-- [ ] 3.5 Add Note, Empty State, Loading and Pull to Refresh with their previews, and `LoadingUiTest` and `PullToRefreshUiTest` (design, "Components"; D25, D26). Verify that both tests pass on the iOS simulator and on the Android emulator.
-- [ ] 3.6 Add Section Header, List Row, End Note, Tag, Group Header, Box Mark, Shopping Item and Link Entry with their previews, and `ShoppingItemUiTest` (design, "Components"; D28). Verify all of the following:
+  - `AppSheetUiTest` covers the reduced-motion and the 250 ms cases.
+- [ ] 3.5 Add Note, Empty State, Loading and Pull to Refresh with their previews, and `AppLoadingUiTest` and `AppPullToRefreshUiTest` (design, "Components"; D25, D26). Verify that both tests pass on the iOS simulator and on the Android emulator.
+- [ ] 3.6 Add Section Header, List Row, End Note, Tag, Group Header, Box Mark, Shopping Item and Link Entry with their previews, and `AppShoppingItemUiTest` (design, "Components"; D28). Verify all of the following:
   - the test passes on the iOS simulator and on the Android emulator;
   - every component of D3 has a file in `designsystem/component/`, with previews in light and dark.
 
@@ -36,7 +36,7 @@
   - `grep -rn "adaptive" mobile/shared gradle/libs.versions.toml` finds nothing;
   - the existing `AppNavigationUiTest` passes unchanged on the iOS simulator and on the Android emulator;
   - `AppNavigationRestorationUiTest` passes on the Android emulator.
-- [ ] 4.2 Switch `App()` to `CsuporkaTheme` with `PaperBackground` and the insets, and give the three placeholders the paper background (design, "Edge to edge and system bars", "Navigation"; D15, D16). Extend `AppNavigationUiTest` with the icon and label check, and `ThemeUiTest` with the font-scale bar check (specs `mobile/app-navigation`, `mobile/app-theme`). Verify that both tests pass on the iOS simulator and on the Android emulator.
+- [ ] 4.2 Switch `App()` to `CsuporkaTheme` with `AppPaperBackground` and the insets, and give the three placeholders the paper background (design, "Edge to edge and system bars", "Navigation"; D15, D16). Extend `AppNavigationUiTest` with the icon and label check, and `ThemeUiTest` with the font-scale bar check (specs `mobile/app-navigation`, `mobile/app-theme`). Verify that both tests pass on the iOS simulator and on the Android emulator.
 - [ ] 4.3 Check the app by hand on the Android emulator and the iOS simulator, using the list in design ("Tests", "By hand"), and report what was seen. If the iOS status bar icons do not follow the theme, apply the fix in design ("Edge to edge and system bars"). Verify that every item on the list was checked on both platforms.
 
 ## 5. Documentation

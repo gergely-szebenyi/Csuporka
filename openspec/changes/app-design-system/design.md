@@ -44,11 +44,11 @@ com.prekogdevs.csuporka.mobile.designsystem
 │              Colors.kt, Typography.kt, Spacing.kt, Radius.kt, Shadows.kt, Strokes.kt, Layout.kt,
 │              Fonts.kt, SizeVariant.kt, MaterialMapping.kt, ReducedMotion.kt (expect)
 ├── icon       CsuporkaIcons.kt
-└── component  one file per component: Button.kt, IconButton.kt, TopBar.kt, PageTitle.kt, PaperBackground.kt,
-               MarginLine.kt, BottomNav.kt, NavRail.kt, NavItem.kt, NavPotItem.kt, Field.kt, SearchField.kt,
-               Toggle.kt, Note.kt, Toast.kt, EmptyState.kt, Loading.kt, PullToRefresh.kt, Dialog.kt,
-               Sheet.kt, SheetHeader.kt, SectionHeader.kt, ListRow.kt, EndNote.kt, Tag.kt,
-               GroupHeader.kt, ShoppingItem.kt, BoxMark.kt, LinkEntry.kt
+└── component  one file per component: AppButton.kt, AppIconButton.kt, AppTopBar.kt, AppPageTitle.kt, AppPaperBackground.kt,
+               AppMarginLine.kt, AppBottomNav.kt, AppNavRail.kt, AppNavItem.kt, AppNavPotItem.kt, AppTextField.kt, AppSearchField.kt,
+               AppToggle.kt, AppNote.kt, AppToast.kt, AppEmptyState.kt, AppLoading.kt, AppPullToRefresh.kt, AppDialog.kt,
+               AppSheet.kt, AppSheetHeader.kt, AppSectionHeader.kt, AppListRow.kt, AppEndNote.kt, AppTag.kt,
+               AppGroupHeader.kt, AppShoppingItem.kt, AppBoxMark.kt, AppLinkEntry.kt
 ```
 
 The `actual`s of the reduced-motion flag live in `androidMain` and `iosMain`, in the same package.
@@ -129,7 +129,7 @@ The collection has 47 color variables, more than the "about 26" in decisions.md 
 
 - `SizeVariant.kt` holds `enum class SizeVariant { Small, Default }` and a pure function `sizeVariantFor(windowWidth: Dp): SizeVariant`. It returns `Small` below 380dp. The unit test covers this function.
 - `CsuporkaTheme` reads the window width from `LocalWindowInfo.current.containerDpSize.width`, the same source that `AppNavigation` uses for the 600dp switch. It provides the result as `LocalSizeVariant`.
-- The tokens that differ by size, such as `displayHero` against `displayHeroCompact`, stay separate tokens as in Figma. The components choose between them by `LocalSizeVariant`. For example, `PageTitle` uses Hero or Hero Compact, and the bottom bar uses the Large or Small item sizes.
+- The tokens that differ by size, such as `displayHero` against `displayHeroCompact`, stay separate tokens as in Figma. The components choose between them by `LocalSizeVariant`. For example, `AppPageTitle` uses Hero or Hero Compact, and the bottom bar uses the Large or Small item sizes.
 
 ### Large text (D11)
 
@@ -137,7 +137,7 @@ Figma's heights become `heightIn(min = …)`, never a fixed `height`. Components
 
 ### Edge to edge and system bars (D16)
 
-- `App()` draws `PaperBackground` over the whole window. The content gets `WindowInsets.safeDrawing` as padding, apart from the edges where the bar or the rail already takes the insets. The bottom bar pads itself with the navigation-bar inset; the rail pads itself with the start and vertical insets.
+- `App()` draws `AppPaperBackground` over the whole window. The content gets `WindowInsets.safeDrawing` as padding, apart from the edges where the bar or the rail already takes the insets. The bottom bar pads itself with the navigation-bar inset; the rail pads itself with the start and vertical insets.
 - **Android:** `enableEdgeToEdge()` already uses `SystemBarStyle.auto`, which picks dark or light status bar icons from the system's dark-mode setting. Because the theme follows the same setting (D5), the icons always match. No change is needed in `MainActivity`.
 - **iOS:** the default status bar style follows the system appearance in the same way. This is checked by hand on the simulator in both modes. If it does not follow, `MainViewController` sets the style from the theme.
 
@@ -162,15 +162,15 @@ Figma's heights become `heightIn(min = …)`, never a fixed `height`. Components
 
 ### Components (D3, D18, D20–D26, D28)
 
-Every component takes a `modifier: Modifier = Modifier` as its first optional parameter. Copy comes from the caller, except for the three strings of the design system itself. Each component wraps the Material 3 component named below (D7):
+Every component takes a `modifier: Modifier = Modifier` as its first optional parameter. Copy comes from the caller, except for the three strings of the design system itself. Each composable is named `App` plus its Figma name (D30), so Field is `AppTextField`. Each component wraps the Material 3 component named below (D7):
 
 | Component | Built on | Notes |
 |---|---|---|
 | Button | M3 `Button` with custom colors, shape and border; `Shadow/Button` drawn behind | `variant` (Primary, Secondary, Honey, Danger, Text, TextDanger, Google, Apple) and `size` (Default, Small). `enabled = false` uses the Disabled look for every variant (D21). No loading parameter (D20). |
 | Icon Button | M3 `IconButton` | The minimum interactive size gives the 48-point touch area around the 44-point drawn button. `contentDescription: String` is required (D18). |
 | Top Bar | Row of the design system's parts | The Brand, Back and Close types. The back and close labels come from `designsystem_back` ("Vissza") and `designsystem_close` ("Bezárás"). |
-| Field, Search Field | M3 `OutlinedTextField`, with the label drawn above it | `isError` plus `errorMessage` show the Figma error state through `supportingText`. Material's error semantics announce the message with the field. Single and multiline. |
-| Toggle | M3 `Switch` with Figma colors | The Disabled state is `enabled = false`. |
+| Field, Search Field | Foundation's state-based `BasicTextField` with M3 `OutlinedTextFieldDefaults.decorator` and a Figma container | They take a `TextFieldState` that the feature holds; the value-based `BasicTextField` is deprecated and fails the build with warnings as errors (chosen by the user during apply). The label is drawn above the input and the error row (warn icon and `errorMessage`) below it, where Figma places them, because `supportingText` always indents 16dp. The input carries the label as its content description and the message as its error semantics, so screen readers announce both with the field. Single and multiline. |
+| Toggle | Own drawing with `Modifier.toggleable(role = Role.Switch)` | The Material 3 `Switch` is fixed at 52×32 with a knob of 16, 24 or 28dp, so it cannot match Figma's 52×30 track and 21dp knob (D7, changed). The Disabled state is `enabled = false`, drawn at 40 % opacity. The knob moves without animation. |
 | Dialog | M3 `BasicAlertDialog` with Figma content | `onDismissRequest` is the cancel callback, so a tap outside and back count as cancel (D24). |
 | Sheet | M3 `ModalBottomSheet` | `sheet` radius, Sheet Handle as the drag handle, `Shadow/Sheet`. Opens with a 250 ms slide (D22). Dismissal follows Material 3 (D24). Sheet Header is a separate composable. |
 | Toast | M3 `SnackbarHost` with a custom `Snackbar` look | The caller passes the `SnackbarHostState` and chooses the duration (D23). |
@@ -186,13 +186,13 @@ Each component file ends with `@Preview` functions for each state, in light and 
 ### Navigation (D13, D15)
 
 - `AppNavigation` keeps its `NavHost`, `selectTab` and the tab order lists. `NavigationSuiteScaffold` is replaced:
-  - below 600dp, a `Column` with the content above `BottomNav`;
-  - from 600dp, a `Row` with `NavRail` left of the content.
+  - below 600dp, a `Column` with the content above `AppBottomNav`;
+  - from 600dp, a `Row` with `AppNavRail` left of the content.
 - The width comes from `LocalWindowInfo.current.containerDpSize.width`, compared against 600dp, which replaces `currentWindowAdaptiveInfo()`. The test helper `WithWindowWidth` already provides this local and keeps working. Its KDoc is updated.
 - `TopLevelTab` gains an `icon` (`CsuporkaIcons.cart` for Bevásárlás, `CsuporkaIcons.user` for Profil). Tervező has no icon of its own; its pot item draws the logo.
 - Every item is `Modifier.selectable(selected, role = Role.Tab, onClick)` with merged semantics. The icon has `contentDescription = null`, so a screen reader reads only the label, and the tests' `hasText(label) and isSelectable()` lookup still finds exactly one node per tab.
 - The active item has the bold label with `Decor/Nav Underline` below it. Nav Pot Item draws the raised circle and uses the Large, Small or Rail size.
-- The placeholder screens wrap their label in `PaperBackground`, using a text style from the theme (D15). `App()` swaps `MaterialTheme` for `CsuporkaTheme`.
+- The placeholder screens wrap their label in `AppPaperBackground`, using a text style from the theme (D15). `App()` swaps `MaterialTheme` for `CsuporkaTheme`.
 - The `compose-material3-adaptiveNavigationSuite` catalog entry and its `implementation` line are removed. Nothing else uses material3-adaptive or `androidx.window`.
 
 ### Strings
@@ -203,16 +203,16 @@ Each component file ends with `@Preview` functions for each state, in light and 
 
 - **Unit (host, `commonTest`):** `SizeVariantTest`, for 379.9, 380 and 393dp.
 - **`*UiTest` (device and simulator, `commonTest`):**
-  - `ButtonUiTest`: a disabled button of each variant is not clickable and is announced as disabled. A re-enabled button reports taps.
-  - `IconButtonUiTest`: the 48-point touch area. The Top Bar's back and close labels come from the resources.
-  - `FieldUiTest`: typing; the error message is shown and is in the field's semantics.
-  - `ToggleUiTest`: on and off; disabled.
-  - `DialogUiTest`: the buttons call back; dismissing counts as cancel.
-  - `SheetUiTest`: it closes and calls back. With `LocalReducedMotion` set, it is open after one frame. Without the flag, it is still moving at 125 ms and open at 250 ms, on the test clock.
-  - `ToastUiTest`: the action calls back.
-  - `PullToRefreshUiTest`: a swipe past the threshold calls `onRefresh`, and a short one does not.
-  - `ShoppingItemUiTest`: tapping the name toggles the item; one checkbox node with the name and the state.
-  - `LoadingUiTest`: the caption is shown.
+  - `AppButtonUiTest`: a disabled button of each variant is not clickable and is announced as disabled. A re-enabled button reports taps.
+  - `AppIconButtonUiTest`: the 48-point touch area. The Top Bar's back and close labels come from the resources.
+  - `AppTextFieldUiTest`: typing; the error message is shown and is in the field's semantics.
+  - `AppToggleUiTest`: on and off; disabled.
+  - `AppDialogUiTest`: the buttons call back; dismissing counts as cancel.
+  - `AppSheetUiTest`: it closes and calls back. With `LocalReducedMotion` set, it is open after one frame. Without the flag, it is still moving at 125 ms and open at 250 ms, on the test clock.
+  - `AppToastUiTest`: the action calls back.
+  - `AppPullToRefreshUiTest`: a swipe past the threshold calls `onRefresh`, and a short one does not.
+  - `AppShoppingItemUiTest`: tapping the name toggles the item; one checkbox node with the name and the state.
+  - `AppLoadingUiTest`: the caption is shown.
   - `ThemeUiTest`: `darkTheme = true` gives the dark `bg`. A `fontScale` of 2 makes the bottom bar taller and shows every label.
 - **`AppNavigationUiTest`:** existing tests unchanged, plus one check that each tab has its icon and announces only its label. `AppNavigationRestorationUiTest` is unchanged.
 - **By hand, on the Android emulator and the iOS simulator:**
@@ -228,7 +228,7 @@ Each component file ends with `@Preview` functions for each state, in light and 
 - [The fonts and the exported SVGs cannot be downloaded by the agent, because auto mode denies `curl`.] → The five TTFs come from the user (Google Fonts, static instances of Baloo 2, Nunito and Caveat), placed into `composeResources/font/`. For the images, try the Figma MCP export first (`download_assets` or the asset sources of `get_design_context`). If that only gives URLs, ask the user to export them from Figma. Resolved: the user placed the TTFs, and the SVGs came as text through `use_figma` (see "Icons and images").
 - [Material 3 1.13's `ModalBottomSheet` may not take an animation spec, so the 250 ms slide may not be possible with it.] → Check the API during apply. If it cannot be set, stop and ask, because D22 builds on it and the spec names 250 ms.
 - [Three light-mode token pairs are below Figma's own 4.5:1 rule (`faint` on `surface-2` 4.23, `brand` on `bg` 4.23, `sage` on `sage-bg` 4.46; decisions.md Facts).] → The tokens are taken as they are, because Figma wins. The mismatch is reported to the user, who can change Figma. A pair used only for large text (at least 18pt, or 14pt bold) needs only 3:1.
-- [`OutlinedTextField` places its own label and paddings; Figma draws the label above the field.] → The label is drawn outside the field, and `label = null` is passed. If Material's minimum height or paddings cannot match Figma, `BasicTextField` with a decoration box is used instead. This is still a Material 3 component, within D7.
+- [`OutlinedTextField` places its own label and paddings; Figma draws the label above the field.] → The label is drawn outside the field, and `label = null` is passed. If Material's minimum height or paddings cannot match Figma, `BasicTextField` with a decoration box is used instead. This is still a Material 3 component, within D7. Resolved: Material's paddings and border widths are fixed, so the fields use the state-based `BasicTextField` with Material's decorator (see "Components").
 - [Baloo 2's natural line height is 1.6 times its size (ascent 1078, descent 524 per 1000), much taller than Figma's Display line heights (1.0–1.25 times the size).] → Every text style sets Figma's `lineHeight` with `LineHeightStyle(Alignment.Center, Trim.None)`, and the previews are compared with the Figma frames. If the titles still sit too high or too low, stop and ask before changing a value.
 - [Replacing `NavigationSuiteScaffold` drops its automatic inset handling.] → The bar and the rail take the insets themselves (see "Edge to edge"), and the manual check covers notched and home-indicator devices.
 - [Many new resources make the first `generateComposeResClass` slower and the APK larger.] → Accepted. Only the used font weights are bundled (D8).

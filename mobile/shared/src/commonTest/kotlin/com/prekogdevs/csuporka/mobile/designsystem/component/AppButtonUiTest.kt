@@ -18,7 +18,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
-class ButtonUiTest {
+class AppButtonUiTest {
 
     @Test
     fun disabledButton_ofEachVariant_ignoresTapsAndIsAnnouncedDisabled() = runComposeUiTest {
@@ -27,7 +27,7 @@ class ButtonUiTest {
             CsuporkaTheme(darkTheme = false) {
                 Column {
                     ButtonVariant.entries.forEach { variant ->
-                        Button(text = variant.name, onClick = { taps++ }, variant = variant, enabled = false)
+                        AppButton(text = variant.name, onClick = { taps++ }, variant = variant, enabled = false)
                     }
                 }
             }
@@ -45,7 +45,7 @@ class ButtonUiTest {
         var taps = 0
         setContent {
             CsuporkaTheme(darkTheme = false) {
-                Button(text = "Mentés", onClick = { taps++ }, enabled = enabled)
+                AppButton(text = "Mentés", onClick = { taps++ }, enabled = enabled)
             }
         }
 

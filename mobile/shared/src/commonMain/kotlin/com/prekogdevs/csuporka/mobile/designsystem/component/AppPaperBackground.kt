@@ -23,7 +23,7 @@ private val GridLine = 1.dp
  * follow light and dark (Figma "Paper Background"). It fills what [modifier] gives it.
  */
 @Composable
-internal fun PaperBackground(
+internal fun AppPaperBackground(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
@@ -51,11 +51,11 @@ private fun DrawScope.drawPaper(paper: Color, grid: Color) {
 @Preview(name = "Paper Background, light")
 @Composable
 private fun PaperBackgroundLightPreview() {
-    CsuporkaPreview(darkTheme = false) { PaperBackground(Modifier.size(200.dp, 300.dp)) }
+    CsuporkaPreview(darkTheme = false) { AppPaperBackground(Modifier.size(200.dp, 300.dp)) }
 }
 
 @Preview(name = "Paper Background, dark")
 @Composable
 private fun PaperBackgroundDarkPreview() {
-    CsuporkaPreview(darkTheme = true) { PaperBackground(Modifier.size(200.dp, 300.dp)) }
+    CsuporkaPreview(darkTheme = true) { AppPaperBackground(Modifier.size(200.dp, 300.dp)) }
 }

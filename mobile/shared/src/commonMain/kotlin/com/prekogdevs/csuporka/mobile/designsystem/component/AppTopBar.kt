@@ -24,10 +24,10 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The top bar of the main tabs (Figma "Top Bar", Type=Brand): the wordmark, and an optional
- * [action] on the right, such as an [IconButton] or a Small [Button].
+ * [action] on the right, such as an [AppIconButton] or a Small [AppButton].
  */
 @Composable
-internal fun BrandTopBar(
+internal fun AppBrandTopBar(
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
 ) {
@@ -41,13 +41,13 @@ internal fun BrandTopBar(
  * goes one level up and loses nothing. An optional [action] sits on the right.
  */
 @Composable
-internal fun BackTopBar(
+internal fun AppBackTopBar(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
 ) {
     TopBarLayout(startPadding = CsuporkaTheme.spacing.space8, action = action, modifier = modifier) {
-        IconButton(
+        AppIconButton(
             icon = CsuporkaIcons.back,
             contentDescription = stringResource(Res.string.designsystem_back),
             onClick = onBackClick,
@@ -60,13 +60,13 @@ internal fun BackTopBar(
  * "Bezárás", cancels the task. The save action usually sits on the right as [action].
  */
 @Composable
-internal fun CloseTopBar(
+internal fun AppCloseTopBar(
     onCloseClick: () -> Unit,
     modifier: Modifier = Modifier,
     action: (@Composable () -> Unit)? = null,
 ) {
     TopBarLayout(startPadding = CsuporkaTheme.spacing.space8, action = action, modifier = modifier) {
-        IconButton(
+        AppIconButton(
             icon = CsuporkaIcons.close,
             contentDescription = stringResource(Res.string.designsystem_close),
             onClick = onCloseClick,
@@ -99,16 +99,16 @@ private fun TopBarLayout(
 @Composable
 private fun TopBarSamples() {
     Column(Modifier.width(393.dp)) {
-        BrandTopBar()
-        BrandTopBar(action = { IconButton(icon = CsuporkaIcons.bell, contentDescription = "Értesítések", onClick = {}) })
-        BackTopBar(onBackClick = {})
-        BackTopBar(
+        AppBrandTopBar()
+        AppBrandTopBar(action = { AppIconButton(icon = CsuporkaIcons.bell, contentDescription = "Értesítések", onClick = {}) })
+        AppBackTopBar(onBackClick = {})
+        AppBackTopBar(
             onBackClick = {},
-            action = { IconButton(icon = CsuporkaIcons.pen, contentDescription = "Szerkesztés", onClick = {}) },
+            action = { AppIconButton(icon = CsuporkaIcons.pen, contentDescription = "Szerkesztés", onClick = {}) },
         )
-        CloseTopBar(
+        AppCloseTopBar(
             onCloseClick = {},
-            action = { Button(text = "Mentés", onClick = {}, size = ButtonSize.Small) },
+            action = { AppButton(text = "Mentés", onClick = {}, size = ButtonSize.Small) },
         )
     }
 }

@@ -14,7 +14,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import androidx.compose.material3.IconButton as MaterialIconButton
+import androidx.compose.material3.IconButton
 
 /** The icon inside an Icon Button (Figma: "one 24px icon"). */
 private val IconSize = 24.dp
@@ -25,13 +25,13 @@ private val IconSize = 24.dp
  * [contentDescription] as a button; the calling feature gives it (D18).
  */
 @Composable
-internal fun IconButton(
+internal fun AppIconButton(
     icon: DrawableResource,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    MaterialIconButton(
+    IconButton(
         onClick = onClick,
         modifier = modifier
             .minimumInteractiveComponentSize()
@@ -46,8 +46,8 @@ internal fun IconButton(
 @Composable
 private fun IconButtonSamples() {
     Row {
-        IconButton(icon = CsuporkaIcons.pen, contentDescription = "Szerkesztés", onClick = {})
-        IconButton(icon = CsuporkaIcons.trash, contentDescription = "Törlés", onClick = {})
+        AppIconButton(icon = CsuporkaIcons.pen, contentDescription = "Szerkesztés", onClick = {})
+        AppIconButton(icon = CsuporkaIcons.trash, contentDescription = "Törlés", onClick = {})
     }
 }
 

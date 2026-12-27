@@ -17,7 +17,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
  * to the bottom of the sheet.
  */
 @Composable
-internal fun MarginLine(modifier: Modifier = Modifier) {
+internal fun AppMarginLine(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxHeight()
@@ -29,11 +29,11 @@ internal fun MarginLine(modifier: Modifier = Modifier) {
 @Preview(name = "Margin Line, light")
 @Composable
 private fun MarginLineLightPreview() {
-    CsuporkaPreview(darkTheme = false) { MarginLine(Modifier.height(200.dp)) }
+    CsuporkaPreview(darkTheme = false) { AppMarginLine(Modifier.height(200.dp)) }
 }
 
 @Preview(name = "Margin Line, dark")
 @Composable
 private fun MarginLineDarkPreview() {
-    CsuporkaPreview(darkTheme = true) { MarginLine(Modifier.height(200.dp)) }
+    CsuporkaPreview(darkTheme = true) { AppMarginLine(Modifier.height(200.dp)) }
 }

@@ -35,7 +35,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import androidx.compose.material3.Button as MaterialButton
+import androidx.compose.material3.Button
 
 /** The variants of Figma's Button. Disabled is not a variant here: it is `enabled = false` (D21). */
 internal enum class ButtonVariant { Primary, Secondary, Honey, Danger, Text, TextDanger, Google, Apple }
@@ -59,7 +59,7 @@ private val UnderlineThickness = 2.dp
  * text, tinted like the text, except the Google logo, which keeps its own colors.
  */
 @Composable
-internal fun Button(
+internal fun AppButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -95,7 +95,7 @@ internal fun Button(
         propagateMinConstraints = true,
     ) {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
-            MaterialButton(
+            Button(
                 onClick = onClick,
                 modifier = Modifier
                     .then(if (look.shadow != null) Modifier.csuporkaShadow(look.shadow, shape) else Modifier)
@@ -170,7 +170,7 @@ private fun Modifier.underline(color: Color, inset: Dp): Modifier = drawBehind {
 private fun ButtonSamples(size: ButtonSize, enabled: Boolean) {
     Column(verticalArrangement = Arrangement.spacedBy(CsuporkaTheme.spacing.space12)) {
         ButtonVariant.entries.forEach { variant ->
-            Button(
+            AppButton(
                 text = variant.name,
                 onClick = {},
                 variant = variant,
@@ -183,7 +183,7 @@ private fun ButtonSamples(size: ButtonSize, enabled: Boolean) {
                 },
             )
         }
-        Button(text = "Hozzáadás", onClick = {}, size = size, enabled = enabled, icon = CsuporkaIcons.plus)
+        AppButton(text = "Hozzáadás", onClick = {}, size = size, enabled = enabled, icon = CsuporkaIcons.plus)
     }
 }
 

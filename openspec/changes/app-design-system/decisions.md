@@ -65,6 +65,7 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - **Alternatives**: Own tokens without Material 3, components on foundation only; only a Material 3 theme with the tokens squeezed into its slots.
 - **Why**: Material 3 brings focus handling and accessibility for free; the Figma palette and text styles do not fit the Material slots alone.
 - **Depends on**: none
+- **Changed** 2026-12-27: the Toggle is drawn by hand with `Modifier.toggleable(role = Role.Switch)`, because the Material 3 `Switch` has a fixed 52×32 track and a knob that changes size, which cannot match Figma; chosen by the user during apply.
 
 ### D8: Fonts
 
@@ -244,6 +245,14 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - **Alternatives**: Fredoka with the four letters added from its own o, u and double acute; Fredoka with the system font drawing the four letters; Nunito ExtraBold; Quicksand Bold; Varela Round.
 - **Why**: Baloo 2 is the closest to Fredoka's full, rounded shapes among the fonts that support Hungarian.
 - **Depends on**: D8
+
+### D30: Component names
+
+- **Question**: What are the design system composables called in code?
+- **Decision**: Each one is `App` plus its Figma name, and its file has the same name: `AppButton`, `AppIconButton`, `AppToggle`, `AppPageTitle`, and so on. Field is `AppTextField` and Search Field is `AppSearchField`; the Top Bar types are `AppBrandTopBar`, `AppBackTopBar` and `AppCloseTopBar`. The Material component a composable wraps keeps its own name in the import. Decided by the user during apply, on 2026-12-27.
+- **Alternatives**: The bare Figma names, with the Material component imported under an alias; a `Csuporka` prefix.
+- **Why**: A bare `Field` was unclear, and the prefix keeps the app's components apart from Material's at every call site.
+- **Depends on**: D7
 
 ## Facts
 
