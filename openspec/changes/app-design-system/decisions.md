@@ -32,6 +32,7 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - **Alternatives**: Build Toast, Loading and Toggle only once a second page shows them; keep Pull to Refresh in `app-planner-ui`.
 - **Why**: User decision; Pull to Refresh because every screen refreshes on request.
 - **Depends on**: D2
+- **Changed** 2026-12-27: the bottom sheet container is added as a shared Sheet (D22).
 
 ### D4: Components that move to feature chunks
 
@@ -100,10 +101,11 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 ### D12: Tests
 
 - **Question**: Which tests does the design system get?
-- **Decision**: `*UiTest` Compose UI tests for the behavior of interactive components (for example: a disabled or loading button cannot be clicked, a field in error shows its message, the toggle changes state, the dialog's buttons call back, the navigation marks the selected tab and shows its icon), run on an Android emulator and the iOS simulator. Unit tests for pure logic, such as choosing the small-phone sizes. No screenshot tests.
+- **Decision**: `*UiTest` Compose UI tests for the behavior of interactive components (for example: a disabled button cannot be clicked, a field in error shows its message, the toggle changes state, the dialog's buttons call back, the navigation marks the selected tab and shows its icon), run on an Android emulator and the iOS simulator. Unit tests for pure logic, such as choosing the small-phone sizes. No screenshot tests.
 - **Alternatives**: Previews only, as the bootcamp did; UI tests plus screenshot tests (Roborazzi or Paparazzi, which run on the JVM).
 - **Why**: `mobile/AGENTS.md` §6 expects every kind of test.
 - **Depends on**: D6
+- **Changed** 2026-12-27: the example no longer names a loading button, because the Button has no loading state (D20).
 
 ### D13: Navigation bar and rail
 
@@ -161,6 +163,78 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - **Why**: not given
 - **Depends on**: none
 
+### D20: No loading state on the Button
+
+- **Question**: Does the design system's Button get a loading state, which the Figma Button does not have?
+- **Decision**: No. The Button has only the Figma variants. While a request runs, the feature disables the button, which then shows the Disabled look (D21).
+- **Alternatives**: A loading state with the spinner icon, designed in Figma first.
+- **Why**: Figma has no loading variant.
+- **Depends on**: none
+
+### D21: Look of a disabled button
+
+- **Question**: How does a disabled button look, given Figma has a single Disabled variant?
+- **Decision**: Every disabled button, whatever its variant (Primary, Secondary, Honey, Danger, Text, Text Danger, Google, Apple), takes the look of the Figma Disabled variant in its own size (Default or Small) and cannot be clicked.
+- **Alternatives**: Only the filled buttons (Primary, Honey, Danger) can be disabled.
+- **Why**: not given
+- **Depends on**: none
+
+### D22: Bottom sheet container
+
+- **Question**: Where is the bottom sheet itself built, which the assign, profile and notifications pages show?
+- **Decision**: In the design system, as a shared Sheet on top of the Material 3 modal bottom sheet, with the Figma Sheet Handle, Shadow/Sheet, the `sheet` radius and the 250 ms slide-up. The Sheet Header stays a separate component.
+- **Alternatives**: Only the Sheet Header here; the sheet itself built by `app-assign-ui`.
+- **Why**: Three features use it (D2).
+- **Depends on**: D2, D3
+
+### D23: How long a Toast shows
+
+- **Question**: How long does a Toast stay, and how does it go away, which Figma does not say?
+- **Decision**: The design system gives the Toast's look and the place where it appears, on top of the Material 3 snackbar host. How long it stays and how it goes away is decided by `app-planner-ui`, the first chunk that shows one.
+- **Alternatives**: The Material 3 defaults now (about 4 s, about 10 s with an action); about 4 s without an action and until tapped or swiped with one.
+- **Why**: not given
+- **Depends on**: D3
+
+### D24: Closing a Dialog or a Sheet
+
+- **Question**: How can a Dialog or a Sheet be closed apart from its own buttons?
+- **Decision**: As in Material 3: a tap outside and the Android back button close both, and a Sheet also closes when dragged down. Closing this way does the same as the Dialog's cancel button or the Sheet's close button.
+- **Alternatives**: The calling feature decides per use, with the Material 3 behavior as default; only their own buttons close them.
+- **Why**: not given
+- **Depends on**: D22
+
+### D25: Loading has no animation
+
+- **Question**: Does the Loading component (the Pot Fill illustration with a caption) move?
+- **Decision**: No. It is shown still, as in Figma. The caption comes from the calling feature.
+- **Alternatives**: An animation designed in Figma first.
+- **Why**: Figma has no animation for it.
+- **Depends on**: none
+
+### D26: Pull to Refresh behavior
+
+- **Question**: How does pulling to refresh work, given Figma shows only a still indicator?
+- **Decision**: The Material 3 pull-to-refresh handles the gesture and its threshold. The Figma indicator (the refresh icon and "Frissítés…") moves in while pulling and stays in place while the refresh runs. The icon does not spin.
+- **Alternatives**: The same gesture with a spinning icon while refreshing.
+- **Why**: Figma has no animation for it.
+- **Depends on**: D3
+
+### D27: The duplicate trash icon
+
+- **Question**: What happens to "Icon/trashh", which looks almost the same as "Icon/trash"?
+- **Decision**: Only "Icon/trash" is exported. "Icon/trashh" is treated as a duplicate and left out; any place that uses it gets "Icon/trash". The Figma file is not changed.
+- **Alternatives**: Export both under their Figma names; check the Figma file first.
+- **Why**: The two look almost the same.
+- **Depends on**: D9, D17
+
+### D28: Checking a Shopping Item
+
+- **Question**: Which part of a Shopping Item does the user tap to check or uncheck it?
+- **Decision**: The whole row works as one toggle: a tap anywhere on it checks or unchecks the item. A screen reader reads it as one checkbox with the item's name and state.
+- **Alternatives**: Only the box toggles, with a 48pt touch area.
+- **Why**: not given
+- **Depends on**: D3
+
 ## Facts
 
 - The Figma file's pages: "🍯 Design System" (`0:1`), seven screen pages (`3:2`–`3:8`), "🧪 Logó változatok" (`43:256`) — source: Figma `get_metadata` without a node.
@@ -173,6 +247,9 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - `:shared` already depends on `compose-material3`, `compose-components-resources`, `compose-uiToolingPreview` and `compose-material3-adaptiveNavigationSuite`; the generated `Res` class is in `com.prekogdevs.csuporka.mobile.resources` — source: `mobile/shared/build.gradle.kts`.
 - Compose Multiplatform 1.13.0 and Material 3 1.13.0 — source: `gradle/libs.versions.toml`.
 - `mobile/app-navigation` requires labels without icons "until `app-design-system` adds them", and placeholders that show only the tab's label — source: `openspec/specs/mobile/app-navigation/spec.md`.
+- Contrast of some light-mode token pairs, computed with the WCAG formula: `ink` on `bg` 13.5, `muted` on `bg` 5.78, `faint` on `bg` 4.64, `faint` on `surface-2` 4.23, `brand` on `bg` 4.23, `sage` on `sage-bg` 4.46, `rust` on `rust-bg` 4.58, `honey-text` on `honey-bg` 5.6. Three pairs are below Figma's own 4.5:1 rule if they are used for small text — source: hex values from `get_variable_defs` on `66:440`.
+- The Figma Bottom Nav shows Bevásárlás with the cart (basket) icon, Profil with the user icon, and Tervező as the Nav Pot Item: the pot logo in a dark circle raised above the bar. The active tab has a bold label with the honey Nav Underline below it; the Nav Rail shows the same items top to bottom — source: Figma screenshot of `5:10`.
+- The Figma Button set has the variants Primary, Secondary, Honey, Danger, Text, Text Danger, Disabled, Google and Apple, each in Default and Small, and no loading variant — source: Figma `get_metadata` on `0:1`.
 - The Figma MCP Starter plan allows 20 read calls a month; the user moved to a paid seat on 2026-12-27 — source: https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/ and the user.
 
 ## Out of scope
