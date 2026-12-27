@@ -2,20 +2,20 @@
 
 ## 1. Assets from Figma and the fonts
 
-- [ ] 1.1 Ask the user for the five static TTFs and place them in `mobile/shared/src/commonMain/composeResources/font/` under the names in design ("Fonts"): Baloo 2 SemiBold, Nunito SemiBold, Bold and ExtraBold, and Caveat Bold (D8, D29), and remove the Fredoka files the user placed there earlier. Settle the OFL license location with the user (design, "Open Questions"). Verify that exactly these five files are in the folder, and that `fontTools` shows for each the expected family, weight, no variation axes, and the letters ő, Ő, ű and Ű.
-- [ ] 1.2 Export every icon, category icon, Box Mark state, Decor symbol, illustration, `Logo/Pot`, `Wordmark` and `Wordmark Large` from Figma as SVG (design, "Icons and images"; Risks, the download route), leaving out "Icon/trashh" (D27). Convert them to vector drawable XML in `composeResources/drawable/`, named as in design. Export a dark version wherever the Figma dark frames show a different image. Verify all of the following:
+- [x] 1.1 Ask the user for the five static TTFs and place them in `mobile/shared/src/commonMain/composeResources/font/` under the names in design ("Fonts"): Baloo 2 SemiBold, Nunito SemiBold, Bold and ExtraBold, and Caveat Bold (D8, D29), and remove the Fredoka files the user placed there earlier. Settle the OFL license location with the user (design, "Open Questions"). Verify that exactly these five files are in the folder, and that `fontTools` shows for each the expected family, weight, no variation axes, and the letters ő, Ő, ű and Ű.
+- [x] 1.2 Export every icon, category icon, Box Mark state, Decor symbol, illustration, `Logo/Pot`, `Wordmark` and `Wordmark Large` from Figma as SVG (design, "Icons and images"; Risks, the download route), leaving out "Icon/trashh" (D27). Convert them to vector drawable XML in `composeResources/drawable/`, named as in design. Export a dark version wherever the Figma dark frames show a different image. Verify all of the following:
   - the drawable count matches the Figma list in decisions.md Facts, minus "Icon/trashh";
   - `./gradlew :shared:generateComposeResClass` passes in `mobile/`.
-- [ ] 1.3 Read the dark-mode value of every color variable from a dark frame in Figma (design, Risks). Add a table of light and dark values for each color token to design.md, under "Tokens and the theme". Verify that every color in decisions.md Facts has both values in the table. If any has no dark value, stop and ask.
+- [x] 1.3 Read the dark-mode value of every color variable from a dark frame in Figma (design, Risks). Add a table of light and dark values for each color token to design.md, under "Tokens and the theme". Verify that every color in decisions.md Facts has both values in the table. If any has no dark value, stop and ask.
 
 ## 2. Theme
 
-- [ ] 2.1 Add `designsystem/theme`: the token classes, `Fonts.kt`, `MaterialMapping.kt`, `CsuporkaTheme` with its locals and accessor object, and `SizeVariant.kt` with `SizeVariantTest` (design, "Tokens and the theme", "Fonts", "Small-phone sizes"; D7, D8, D10, D17). Verify all of the following:
+- [x] 2.1 Add `designsystem/theme`: the token classes, `Fonts.kt`, `MaterialMapping.kt`, `CsuporkaTheme` with its locals and accessor object, and `SizeVariant.kt` with `SizeVariantTest` (design, "Tokens and the theme", "Fonts", "Small-phone sizes"; D7, D8, D10, D17). Verify all of the following:
   - `SizeVariantTest` passes on the Android host and on the iOS simulator;
   - every token name traces to a Figma variable, style or effect name;
   - `grep -rn "Color(0x" mobile/shared/src/commonMain` finds hex values only in `Colors.kt`.
-- [ ] 2.2 Add `ReducedMotion.kt` with its `expect` declaration and the Android and iOS `actual`s, and provide `LocalReducedMotion` from `CsuporkaTheme` (design, "Reduced motion"; D19). Verify that `./gradlew :shared:compileAndroidMain :shared:compileKotlinIosSimulatorArm64` passes with warnings as errors.
-- [ ] 2.3 Add `ThemeUiTest`: dark colors under `darkTheme = true`, and a taller bottom bar with every label shown at `fontScale = 2f` (design, "Tests"; specs `mobile/app-theme`). The bar test is added in task 4.2, once the bar exists. Verify that the color test passes in `./gradlew :shared:iosSimulatorArm64Test` and in `./gradlew :shared:connectedAndroidDeviceTest`.
+- [x] 2.2 Add `ReducedMotion.kt` with its `expect` declaration and the Android and iOS `actual`s, and provide `LocalReducedMotion` from `CsuporkaTheme` (design, "Reduced motion"; D19). Verify that `./gradlew :shared:compileAndroidMain :shared:compileKotlinIosSimulatorArm64` passes with warnings as errors.
+- [x] 2.3 Add `ThemeUiTest`: dark colors under `darkTheme = true`, and a taller bottom bar with every label shown at `fontScale = 2f` (design, "Tests"; specs `mobile/app-theme`). The bar test is added in task 4.2, once the bar exists. Verify that the color test passes in `./gradlew :shared:iosSimulatorArm64Test` and in `./gradlew :shared:connectedAndroidDeviceTest`.
 
 ## 3. Icons and components
 

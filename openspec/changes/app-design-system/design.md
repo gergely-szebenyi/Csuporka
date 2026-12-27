@@ -62,6 +62,62 @@ The `actual`s of the reduced-motion flag live in `androidMain` and `iosMain`, in
 - `MaterialMapping.kt` fills the Material `colorScheme` and `typography` from the tokens, so that Material components come out right without extra arguments. Examples: `background` is `bg`, `surface` is `surface`, `onSurface` and `onBackground` are `ink`, `primary` is `btn`, `error` is `rust`, `outline` is `line`. `bodyLarge` is `bodyRegular`, `labelLarge` is `displayButton`. Slots that Figma has no color for get the nearest token, never a new value.
 - Shadows are not Material elevation. Each Figma effect becomes a small `Modifier` extension that draws it: `Shadow/Button` is a hard offset shape, `Shadow/Sticky` and `Shadow/Sheet` are blurred shadows with spread. The extensions are in `Shadows.kt`.
 
+#### Color tokens, light and dark
+
+The Figma "Color" collection has the modes Light and Dark, and every variable aliases a "Primitives" value in each mode. The Kotlin name is the variable's WEB code syntax in camelCase (D17), so `color/bg/honey` with `var(--honey-bg)` becomes `honeyBg`. Values with an alpha are written as hex plus opacity. Source: `use_figma` reads of the collections, 2026-12-27.
+
+| Figma variable | Kotlin | Light | Dark |
+|---|---|---|---|
+| color/bg/paper | `bg` | #fbf6ee | #1e140e |
+| color/bg/grid | `grid` | #f0e3cf | #2a1d14 |
+| color/bg/surface | `surface` | #ffffff | #2c1e15 |
+| color/bg/surface-2 | `surface2` | #f5ebdd | #3a2a1e |
+| color/bg/field | `field` | #ffffff | #251910 |
+| color/bg/note | `note` | #fcefd6 | #4a3218 |
+| color/bg/honey | `honeyBg` | #fcefd6 | #4a3218 |
+| color/bg/rust | `rustBg` | #fbe6dc | #4a2318 |
+| color/bg/sage | `sageBg` | #e4ede0 | #24342a |
+| color/bg/pot | `potBg` | #3a2418 | #3e2b1d |
+| color/bg/button | `btn` | #3a2418 | #e8a33d |
+| color/bg/toast | `toast` | #3a2418 | #fbf6ee |
+| color/bg/scrim | `scrim` | #3a2418 at 42 % | #000000 at 55 % |
+| color/bg/qr-paper | `qrPaper` | #fffdf7 | #fff8ea |
+| color/text/ink | `ink` | #3a2418 | #fbf6ee |
+| color/text/muted | `muted` | #7a5a45 | #dcc8b2 |
+| color/text/faint | `faint` | #866a56 | #a88e78 |
+| color/text/honey | `honeyText` | #8a5212 | #f6c46a |
+| color/text/brand | `brand` | #a8670f | #e8a33d |
+| color/text/rust | `rust` | #b4451f | #f08a62 |
+| color/text/sage | `sage` | #4f7356 | #a3c9a8 |
+| color/text/on-button | `onBtn` | #fbf6ee | #2a1a10 |
+| color/text/on-toast | `onToast` | #fbf6ee | #3a2418 |
+| color/text/on-honey | `onHoney` | #3a2418 | #3a2418 |
+| color/text/on-danger | `onDanger` | #ffffff | #2a1a10 |
+| color/text/toast-action | `toastAction` | #e8a33d | #8a5212 |
+| color/text/on-pot | `onPot` | #fbf6ee | #fbf6ee |
+| color/border/line | `line` | #e4d3bb | #3d2b1f |
+| color/border/line-2 | `line2` | #dccab2 | #5a4332 |
+| color/accent/honey | `honey` | #e8a33d | #e8a33d |
+| color/accent/honey-light | `honeyL` | #f6c46a | #f6c46a |
+| color/accent/pot-lid | `potLid` | #c9822a | #c9822a |
+| color/accent/margin | `margin` | #d9785a | #b05a40 |
+| color/accent/highlight | `hl` | #f6c46a at 75 % | #e8a33d at 55 % |
+| color/accent/tape | `tape` | #e8a33d at 42 % | #e8a33d at 35 % |
+| color/effect/shadow | `shadow` | #3a2418 at 45 % | #000000 at 60 % |
+| color/effect/button-shadow | `buttonShadow` | #3a2418 at 18 % | #000000 at 40 % |
+| color/effect/hairline | `hairline` | #3a2418 at 6 % | #3a2418 at 6 % |
+| color/brand/google-bg | `googleBg` | #ffffff | #ffffff |
+| color/brand/google-text | `googleText` | #1f1f1f | #1f1f1f |
+| color/brand/apple-bg | `appleBg` | #000000 | #ffffff |
+| color/brand/apple-text | `appleText` | #ffffff | #000000 |
+| color/fixed/on-photo | `onPhoto` | #fbf6ee | #fbf6ee |
+| color/fixed/ink | `inkFixed` | #3a2418 | #3a2418 |
+| color/fixed/muted | `mutedFixed` | #7a5a45 | #7a5a45 |
+| color/fixed/honey-dark | `honeyDark` | #8a5212 | #8a5212 |
+| color/fixed/rust | `rustFixed` | #b4451f | #b4451f |
+
+The collection has 47 color variables, more than the "about 26" in decisions.md Facts, which counted only those `get_variable_defs` returned for the tokens node.
+
 ### Fonts (D8)
 
 - The five static TTFs go to `composeResources/font/`: `baloo2_semibold.ttf`, `nunito_semibold.ttf`, `nunito_bold.ttf`, `nunito_extrabold.ttf` and `caveat_bold.ttf` (D29).
@@ -87,7 +143,7 @@ Figma's heights become `heightIn(min = …)`, never a fixed `height`. Components
 
 ### Reduced motion (D19)
 
-- `ReducedMotion.kt` declares `@Composable expect fun rememberReducedMotion(): Boolean`. `CsuporkaTheme` provides the result as `LocalReducedMotion`.
+- `ReducedMotion.kt` declares `expect fun isReducedMotionEnabled(): Boolean`, and the common `@Composable fun rememberReducedMotion()` keeps its value in state. `CsuporkaTheme` provides the result as `LocalReducedMotion`. Only the platform read is `expect`, so the lifecycle handling below is written once.
 - **Android:** the flag is `!ValueAnimator.areAnimatorsEnabled()`, which is false when the animator duration scale is 0. The minimum API 28 has it.
 - **iOS:** the flag is `UIAccessibilityIsReduceMotionEnabled()`.
 - Both are read again whenever the app comes to the foreground, through the lifecycle's `ON_RESUME`.
@@ -99,6 +155,9 @@ Figma's heights become `heightIn(min = …)`, never a fixed `height`. Components
 - The file names are the Figma names in snake case with a group prefix: `icon_cart.xml`, `icon_category_fozelek.xml`, `decor_nav_underline.xml`, `box_mark_checked.xml`, `illustration_pot_fill.xml`, `logo_pot.xml`, `wordmark.xml`, `wordmark_large.xml`.
 - `CsuporkaIcons` is an object with one property per image, named in camelCase after Figma: `CsuporkaIcons.cart`, `CsuporkaIcons.Category.fozelek`. Each property is a `DrawableResource`, used through `painterResource`.
 - Icons drawn in `ink` take their color from the caller through `tint`. The multi-color images, such as the Google and Apple logos, the illustrations, the logo and the wordmarks, are drawn untinted. Where an image changes between light and dark, both versions are exported, and `CsuporkaIcons` picks one by theme.
+- The export ran through `use_figma` with `exportAsync({ format: 'SVG_STRING' })`, read only; each local SVG was checked against Figma by length and hash. Android Studio's own converter (`Svg2Vector` from `sdk-common.jar`) turned them into vector drawables.
+- The single-color images (the icons, the category icons, the Box Mark states and the Decor symbols) are bound to one color variable and are tinted by the component with that token, so they have no dark file. The eight multi-color images (the five illustrations, `logo_pot`, `wordmark`, `wordmark_large`) have a `_dark` file: in it, each color whose Figma variable differs in Dark mode (ink, honey-bg, rust, faint, brand, surface) has that variable's Dark value. Honey and pot-lid are the same in both modes. `icon_google` keeps its fixed brand colors in both themes.
+- The result is 57 drawables: the 49 Figma images without "Icon/trashh", and 8 dark variants.
 - "Icon/trashh" is not exported (D27).
 
 ### Components (D3, D18, D20–D26, D28)
@@ -165,8 +224,8 @@ Each component file ends with `@Preview` functions for each state, in light and 
 
 ## Risks / Trade-offs
 
-- [Figma's dark-mode token values were not read yet; `get_variable_defs` returned the light values.] → During apply, read the dark values from a dark frame of the Figma file. If a token has no dark value, ask; do not derive one.
-- [The fonts and the exported SVGs cannot be downloaded by the agent, because auto mode denies `curl`.] → The five TTFs come from the user (Google Fonts, static instances of Baloo 2, Nunito and Caveat), placed into `composeResources/font/`. For the images, try the Figma MCP export first (`download_assets` or the asset sources of `get_design_context`). If that only gives URLs, ask the user to export them from Figma.
+- [Figma's dark-mode token values were not read yet; `get_variable_defs` returned the light values.] → During apply, read the dark values from a dark frame of the Figma file. If a token has no dark value, ask; do not derive one. Resolved: the "Color" collection has a Dark mode for every variable (see the table in "Tokens and the theme").
+- [The fonts and the exported SVGs cannot be downloaded by the agent, because auto mode denies `curl`.] → The five TTFs come from the user (Google Fonts, static instances of Baloo 2, Nunito and Caveat), placed into `composeResources/font/`. For the images, try the Figma MCP export first (`download_assets` or the asset sources of `get_design_context`). If that only gives URLs, ask the user to export them from Figma. Resolved: the user placed the TTFs, and the SVGs came as text through `use_figma` (see "Icons and images").
 - [Material 3 1.13's `ModalBottomSheet` may not take an animation spec, so the 250 ms slide may not be possible with it.] → Check the API during apply. If it cannot be set, stop and ask, because D22 builds on it and the spec names 250 ms.
 - [Three light-mode token pairs are below Figma's own 4.5:1 rule (`faint` on `surface-2` 4.23, `brand` on `bg` 4.23, `sage` on `sage-bg` 4.46; decisions.md Facts).] → The tokens are taken as they are, because Figma wins. The mismatch is reported to the user, who can change Figma. A pair used only for large text (at least 18pt, or 14pt bold) needs only 3:1.
 - [`OutlinedTextField` places its own label and paddings; Figma draws the label above the field.] → The label is drawn outside the field, and `label = null` is passed. If Material's minimum height or paddings cannot match Figma, `BasicTextField` with a decoration box is used instead. This is still a Material 3 component, within D7.
@@ -180,4 +239,4 @@ None: the app has not been released. Rolling back is reverting the change's comm
 
 ## Open Questions
 
-- Where the fonts' OFL license texts go in the repo (next to the fonts or in a `licenses/` folder). This is settled when the user provides the font files, and it changes neither the specs nor the tasks' order.
+None. The fonts' OFL license texts go to `mobile/licenses/` as `OFL-Baloo2.txt`, `OFL-Nunito.txt` and `OFL-Caveat.txt`, in the repo but not in the app (decided by the user on 2026-12-27). Each font file also carries its copyright and license in its own metadata.
