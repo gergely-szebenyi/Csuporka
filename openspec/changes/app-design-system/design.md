@@ -64,9 +64,10 @@ The `actual`s of the reduced-motion flag live in `androidMain` and `iosMain`, in
 
 ### Fonts (D8)
 
-- The five static TTFs go to `composeResources/font/`: `fredoka_semibold.ttf`, `nunito_semibold.ttf`, `nunito_bold.ttf`, `nunito_extrabold.ttf` and `caveat_bold.ttf`.
+- The five static TTFs go to `composeResources/font/`: `baloo2_semibold.ttf`, `nunito_semibold.ttf`, `nunito_bold.ttf`, `nunito_extrabold.ttf` and `caveat_bold.ttf` (D29).
+- `CsuporkaTypography` holds every Figma text style except Display/Wordmark and Display/Wordmark XL. Those two set only the logo text in Fredoka, and the app draws the wordmarks as vector images (D9), so no Fredoka file is bundled.
 - `Fonts.kt` builds the three `FontFamily`s with `org.jetbrains.compose.resources.Font`. That function is `@Composable`, so the typography is built inside `CsuporkaTheme` with `remember`.
-- The text styles set the line height from Figma and the letter spacing where Figma has one, for example −2 on Wordmark. Their sizes are in `sp`, which makes D11 work: the system text size scales every style.
+- The text styles set the line height from Figma and the letter spacing where Figma has one, for example −1 % on Hero, which becomes `(-0.01).em`. Their sizes are in `sp`, which makes D11 work: the system text size scales every style.
 
 ### Small-phone sizes (D10)
 
@@ -165,10 +166,11 @@ Each component file ends with `@Preview` functions for each state, in light and 
 ## Risks / Trade-offs
 
 - [Figma's dark-mode token values were not read yet; `get_variable_defs` returned the light values.] → During apply, read the dark values from a dark frame of the Figma file. If a token has no dark value, ask; do not derive one.
-- [The fonts and the exported SVGs cannot be downloaded by the agent, because auto mode denies `curl`.] → The five TTFs come from the user (Google Fonts, static instances of Fredoka, Nunito and Caveat), placed into `composeResources/font/`. For the images, try the Figma MCP export first (`download_assets` or the asset sources of `get_design_context`). If that only gives URLs, ask the user to export them from Figma.
+- [The fonts and the exported SVGs cannot be downloaded by the agent, because auto mode denies `curl`.] → The five TTFs come from the user (Google Fonts, static instances of Baloo 2, Nunito and Caveat), placed into `composeResources/font/`. For the images, try the Figma MCP export first (`download_assets` or the asset sources of `get_design_context`). If that only gives URLs, ask the user to export them from Figma.
 - [Material 3 1.13's `ModalBottomSheet` may not take an animation spec, so the 250 ms slide may not be possible with it.] → Check the API during apply. If it cannot be set, stop and ask, because D22 builds on it and the spec names 250 ms.
 - [Three light-mode token pairs are below Figma's own 4.5:1 rule (`faint` on `surface-2` 4.23, `brand` on `bg` 4.23, `sage` on `sage-bg` 4.46; decisions.md Facts).] → The tokens are taken as they are, because Figma wins. The mismatch is reported to the user, who can change Figma. A pair used only for large text (at least 18pt, or 14pt bold) needs only 3:1.
 - [`OutlinedTextField` places its own label and paddings; Figma draws the label above the field.] → The label is drawn outside the field, and `label = null` is passed. If Material's minimum height or paddings cannot match Figma, `BasicTextField` with a decoration box is used instead. This is still a Material 3 component, within D7.
+- [Baloo 2's natural line height is 1.6 times its size (ascent 1078, descent 524 per 1000), much taller than Figma's Display line heights (1.0–1.25 times the size).] → Every text style sets Figma's `lineHeight` with `LineHeightStyle(Alignment.Center, Trim.None)`, and the previews are compared with the Figma frames. If the titles still sit too high or too low, stop and ask before changing a value.
 - [Replacing `NavigationSuiteScaffold` drops its automatic inset handling.] → The bar and the rail take the insets themselves (see "Edge to edge"), and the manual check covers notched and home-indicator devices.
 - [Many new resources make the first `generateComposeResClass` slower and the APK larger.] → Accepted. Only the used font weights are bundled (D8).
 

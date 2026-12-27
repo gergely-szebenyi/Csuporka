@@ -2,7 +2,7 @@
 
 ## 1. Assets from Figma and the fonts
 
-- [ ] 1.1 Ask the user for the five static TTFs and place them in `mobile/shared/src/commonMain/composeResources/font/` under the names in design ("Fonts"): Fredoka SemiBold, Nunito SemiBold, Bold and ExtraBold, and Caveat Bold. Settle the OFL license location with the user (design, "Open Questions"). Verify that the five files exist, and that each one's name table (`fc-scan` or `otfinfo -i`) shows the expected family and weight.
+- [ ] 1.1 Ask the user for the five static TTFs and place them in `mobile/shared/src/commonMain/composeResources/font/` under the names in design ("Fonts"): Baloo 2 SemiBold, Nunito SemiBold, Bold and ExtraBold, and Caveat Bold (D8, D29), and remove the Fredoka files the user placed there earlier. Settle the OFL license location with the user (design, "Open Questions"). Verify that exactly these five files are in the folder, and that `fontTools` shows for each the expected family, weight, no variation axes, and the letters ő, Ő, ű and Ű.
 - [ ] 1.2 Export every icon, category icon, Box Mark state, Decor symbol, illustration, `Logo/Pot`, `Wordmark` and `Wordmark Large` from Figma as SVG (design, "Icons and images"; Risks, the download route), leaving out "Icon/trashh" (D27). Convert them to vector drawable XML in `composeResources/drawable/`, named as in design. Export a dark version wherever the Figma dark frames show a different image. Verify all of the following:
   - the drawable count matches the Figma list in decisions.md Facts, minus "Icon/trashh";
   - `./gradlew :shared:generateComposeResClass` passes in `mobile/`.

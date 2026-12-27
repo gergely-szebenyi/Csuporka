@@ -10,7 +10,7 @@ The app still uses the plain Material look: placeholder tabs without icons and t
   - It carries every Figma token: the colors, the text styles, spacing, radii, shadows, strokes and layout sizes. Their Kotlin names follow the Figma names in camelCase (D17).
   - It also fills the Material 3 `colorScheme` and `typography`, and the components wrap Material 3 components wherever one exists.
 - The theme follows the system's light or dark setting and switches as soon as the setting changes. There is no in-app switch (D5).
-- Bundle the Figma fonts as static TTFs: Fredoka SemiBold, Nunito SemiBold, Bold and ExtraBold, and Caveat Bold (D8).
+- Bundle the Figma fonts as static TTFs: Baloo 2 SemiBold, Nunito SemiBold, Bold and ExtraBold, and Caveat Bold (D8). Baloo 2 replaced Fredoka in the Figma Display styles, because Fredoka has no ő or ű (D29).
 - Text follows the system font size with no upper limit, and rows and controls grow with it (D11).
 - Below 380dp window width the app uses Figma's small-phone sizes (D10).
 - Draw the app edge to edge: the paper reaches behind the system bars, and the status bar icons match the theme (D16).

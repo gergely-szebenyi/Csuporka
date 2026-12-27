@@ -69,10 +69,11 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 ### D8: Fonts
 
 - **Question**: How do the Figma fonts reach the app?
-- **Decision**: As static TTF files in `composeResources/font`, only the cuts Figma uses: Fredoka SemiBold, Nunito SemiBold, Nunito Bold, Nunito ExtraBold, Caveat Bold. They are loaded as Compose font resources on both platforms.
+- **Decision**: As static TTF files in `composeResources/font`, only the cuts Figma uses: Baloo 2 SemiBold, Nunito SemiBold, Nunito Bold, Nunito ExtraBold, Caveat Bold. They are loaded as Compose font resources on both platforms.
 - **Alternatives**: Variable fonts (three files, weaker support on iOS); the system font.
 - **Why**: Works the same on Android and iOS.
 - **Depends on**: none
+- **Changed** 2026-12-27: Fredoka SemiBold is replaced by Baloo 2 SemiBold (D29).
 
 ### D9: Icons, illustrations and logo
 
@@ -235,12 +236,20 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - **Why**: not given
 - **Depends on**: D3
 
+### D29: Display font
+
+- **Question**: Which font do the Display text styles use, given that Fredoka 2.001, static and variable, has no ő, Ő, ű or Ű?
+- **Decision**: Baloo 2 SemiBold, chosen by the agent at the user's request. The user allowed a one-time edit of the Figma file for it. The 11 Display styles other than the wordmarks (Clock, Hero, Hero Compact, Title, Title Compact, Sheet, Dialog, Note, Section, Button, Button Small) were switched to it on 2026-12-27, with sizes, line heights and letter spacing unchanged. Display/Wordmark and Display/Wordmark XL stay on Fredoka: they only set the logo text "csuporka", which needs neither letter, and the logo reaches the app as a vector (D9), so the app bundles no Fredoka file. The rule that Figma is read-only for the agent stays in force.
+- **Alternatives**: Fredoka with the four letters added from its own o, u and double acute; Fredoka with the system font drawing the four letters; Nunito ExtraBold; Quicksand Bold; Varela Round.
+- **Why**: Baloo 2 is the closest to Fredoka's full, rounded shapes among the fonts that support Hungarian.
+- **Depends on**: D8
+
 ## Facts
 
 - The Figma file's pages: "🍯 Design System" (`0:1`), seven screen pages (`3:2`–`3:8`), "🧪 Logó változatok" (`43:256`) — source: Figma `get_metadata` without a node.
 - The Design System page has the sections Alapok (`66:813`), Icons (`5:2`), Illustrations (`5:3`), Brand (`5:4`), Actions (`5:5`), Inputs (`5:6`), Planner (`5:7`), Lists (`5:8`), Feedback (`5:9`), Navigation (`5:10`), Overlays (`5:11`), Device (`5:12`) — source: Figma `get_metadata` on `0:1`.
 - Icons: 29 general icons, 6 category icons (fozelek, hus, hal, rizs, krumpli, teszta), 4 Decor symbols and a Box Mark with the states Empty, Checked and Missing; five illustrations (Pot, Basket, Bell, Pot Fill, Offline); Logo/Pot, Wordmark, Wordmark Large — source: same.
-- Variables: about 26 colors (for example `ink` #3a2418, `bg` #fbf6ee, `honey` #e8a33d, `rust` #b4451f, `sage` #4f7356), spacing 0–40, radii xs 3 to full 999 (including `lg-alt` 15 and `sheet` 28), strokes 1.5 and 1.6; text styles Display (Fredoka SemiBold, 14 styles), Body and Label (Nunito SemiBold, Bold, ExtraBold), Hand (Caveat Bold); effects Shadow/Sticky, Shadow/Button, Shadow/Sheet — source: Figma `get_variable_defs` on `66:440`.
+- Variables: about 26 colors (for example `ink` #3a2418, `bg` #fbf6ee, `honey` #e8a33d, `rust` #b4451f, `sage` #4f7356), spacing 0–40, radii xs 3 to full 999 (including `lg-alt` 15 and `sheet` 28), strokes 1.5 and 1.6; text styles Display (Fredoka SemiBold, 13 styles; see D29), Body and Label (Nunito SemiBold, Bold, ExtraBold), Hand (Caveat Bold); effects Shadow/Sticky, Shadow/Button, Shadow/Sheet — source: Figma `get_variable_defs` on `66:440`.
 - Figma rules on the Alapok page: a 4pt grid; layout values screen edge 20, margin line 64, content inset 78, touch target and minimum row 48, list row 56, icon button 44; text-to-background contrast at least 4.5:1; large text makes rows taller and leaves the grid; motion: the check draws in 180 ms, a new day's highlight fades within 1.5 s, the sheet slides up in 250 ms, all instant under reduced motion; small phone 360pt (titles 29 and 25, chips 12.5, bottom bar 76, no home indicator), large phone 393pt (default values), tablet from 600pt (820 × 1180) with a Nav Rail instead of the bottom bar; every screen exists in three sizes, light and dark — source: Figma screenshots of `66:735` and `66:441`.
 - Component use per page: Recipe Row on the assign (`3:4`) and recipes (`3:5`) pages; Day Row, Today Row, Week Break, Earlier Hint and Variety Block on the planner (`3:3`) and assign pages; Stepper only on the assign page; Tag on the planner and recipes pages; Group Header, Shopping Item and Link Entry on the planner and shopping (`3:6`) pages; Toast, Loading and Pull to Refresh only on the planner page; Field on the recipes and profile (`3:7`) pages; Dialog on the recipes and profile pages; Sheet Header on the assign, profile and notifications (`3:8`) pages; List Row on the profile and notifications pages; Toggle on no screen as a top-level instance — source: Figma `get_metadata` on `3:2`–`3:8`, instances counted by name.
 - The Profil screen has no theme switch: its rows are Receptek, Értesítések, Kijelentkezés, Fiók törlése — source: Figma `get_metadata` on `3:7`.
@@ -250,6 +259,9 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - Contrast of some light-mode token pairs, computed with the WCAG formula: `ink` on `bg` 13.5, `muted` on `bg` 5.78, `faint` on `bg` 4.64, `faint` on `surface-2` 4.23, `brand` on `bg` 4.23, `sage` on `sage-bg` 4.46, `rust` on `rust-bg` 4.58, `honey-text` on `honey-bg` 5.6. Three pairs are below Figma's own 4.5:1 rule if they are used for small text — source: hex values from `get_variable_defs` on `66:440`.
 - The Figma Bottom Nav shows Bevásárlás with the cart (basket) icon, Profil with the user icon, and Tervező as the Nav Pot Item: the pot logo in a dark circle raised above the bar. The active tab has a bold label with the honey Nav Underline below it; the Nav Rail shows the same items top to bottom — source: Figma screenshot of `5:10`.
 - The Figma Button set has the variants Primary, Secondary, Honey, Danger, Text, Text Danger, Disabled, Google and Apple, each in Default and Small, and no loading variant — source: Figma `get_metadata` on `0:1`.
+- Fredoka 2.001 (the static SemiBold and the variable font from Google Fonts) has 320 characters and no ő, Ő, ű or Ű; it does have o, u and the double acute (U+02DD, U+030B). Nunito SemiBold, Bold and ExtraBold and Caveat Bold have all Hungarian letters — source: `fontTools` on the downloaded files.
+- The Figma file has 13 Display text styles, all Fredoka SemiBold until 2026-12-27. Their letter spacing is in percent (−2 % on Wordmark XL, Clock and Wordmark; −1 % on Hero and Hero Compact). No text node on the seven screen pages or the design system page uses Fredoka outside a style — source: `use_figma` reads of the text styles and of every text node on `0:1` and `3:2`–`3:8`.
+- Figma versions "Before replacing Fredoka in the Display text styles" (2437648700783393987) and "Display text styles use Baloo 2 SemiBold" (2437722467373921541) mark the font change — source: `save_file_version`.
 - The Figma MCP Starter plan allows 20 read calls a month; the user moved to a paid seat on 2026-12-27 — source: https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/ and the user.
 
 ## Out of scope
