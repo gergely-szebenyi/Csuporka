@@ -59,7 +59,7 @@ internal fun CsuporkaTheme(
     }
 }
 
-/** The tokens of the surrounding [CsuporkaTheme]: `CsuporkaTheme.colors.ink`. */
+/** The tokens of the surrounding [CsuporkaTheme]: `CsuporkaTheme.colors.onSurface`. */
 internal object CsuporkaTheme {
     val isDark: Boolean
         @Composable @ReadOnlyComposable get() = LocalCsuporkaIsDark.current

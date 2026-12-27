@@ -55,65 +55,65 @@ The `actual`s of the reduced-motion flag live in `androidMain` and `iosMain`, in
 
 ### Tokens and the theme (D7, D17)
 
-- Each token group is an `@Immutable` data class: `CsuporkaColors`, `CsuporkaTypography`, `CsuporkaSpacing`, `CsuporkaRadius`, `CsuporkaShadows`, `CsuporkaStrokes` and `CsuporkaLayout`. Their properties carry the Figma names in camelCase: `colors.honeyBg`, `colors.surface2`, `spacing.space16`, `radius.lgAlt`, `typography.displayHero`, `layout.screenEdge`.
+- Each token group is an `@Immutable` data class: `CsuporkaColors`, `CsuporkaTypography`, `CsuporkaSpacing`, `CsuporkaRadius`, `CsuporkaShadows`, `CsuporkaStrokes` and `CsuporkaLayout`. The colors are named after Material 3 roles: `colors.background`, `colors.honeyContainer`, `colors.onRust` (see "Color tokens, light and dark"). The other groups carry the Figma names in camelCase: `spacing.space16`, `radius.lgAlt`, `typography.displayHero`, `layout.screenEdge`.
 - The colors exist twice: `LightColors` with the light values and `DarkColors` with the Figma variables' dark-mode values. The other groups exist once, except for the values D10 changes (see below).
-- Each group has a `staticCompositionLocalOf`. Components read the tokens through an accessor object, as in `CsuporkaTheme.colors.ink` and `CsuporkaTheme.typography.bodyRegular`.
+- Each group has a `staticCompositionLocalOf`. Components read the tokens through an accessor object, as in `CsuporkaTheme.colors.onSurface` and `CsuporkaTheme.typography.bodyRegular`.
 - `CsuporkaTheme(darkTheme: Boolean = isSystemInDarkTheme(), content)` provides the locals and wraps `MaterialTheme`. The defaults make D5 work: `isSystemInDarkTheme()` changes when the system setting does. Previews and tests pass `darkTheme` explicitly.
-- `MaterialMapping.kt` fills the Material `colorScheme` and `typography` from the tokens, so that Material components come out right without extra arguments. Examples: `background` is `bg`, `surface` is `surface`, `onSurface` and `onBackground` are `ink`, `primary` is `btn`, `error` is `rust`, `outline` is `line`. `bodyLarge` is `bodyRegular`, `labelLarge` is `displayButton`. Slots that Figma has no color for get the nearest token, never a new value.
+- `MaterialMapping.kt` fills the Material `colorScheme` and `typography` from the tokens, so that Material components come out right without extra arguments. Examples: `background`, `surface`, `primary` and `outline` are the tokens of the same name, `onBackground` is `onSurface`, `error` is `rust`, `onError` is `onRust`. `bodyLarge` is `bodyRegular`, `labelLarge` is `displayButton`. Slots that Figma has no color for get the nearest token, never a new value.
 - Shadows are not Material elevation. Each Figma effect becomes a small `Modifier` extension that draws it: `Shadow/Button` is a hard offset shape, `Shadow/Sticky` and `Shadow/Sheet` are blurred shadows with spread. The extensions are in `Shadows.kt`.
 
 #### Color tokens, light and dark
 
-The Figma "Color" collection has the modes Light and Dark, and every variable aliases a "Primitives" value in each mode. The Kotlin name is the variable's WEB code syntax in camelCase (D17), so `color/bg/honey` with `var(--honey-bg)` becomes `honeyBg`. Values with an alpha are written as hex plus opacity. Source: `use_figma` reads of the collections, 2026-12-27.
+The Figma "Color" collection has the modes Light and Dark, and every variable aliases a "Primitives" value in each mode. The Kotlin name follows Material 3 (D17): a token that plays a Material role takes that role's name (`color/bg/paper` is `background`, `color/border/line-2`, the stronger line, is `outline`); the others follow Material's custom color pattern (`color/bg/rust` is `rustContainer`, `color/text/on-danger` is `onRust`); a color that is the same in both modes ends in `Fixed`. `rust` and `honeyText` keep their hue names because Figma uses them as accents on several backgrounds, not only for errors or on their container (checked with `use_figma`, 2026-12-27). Values with an alpha are written as hex plus opacity. Source: `use_figma` reads of the collections, 2026-12-27.
 
 | Figma variable | Kotlin | Light | Dark |
 |---|---|---|---|
-| color/bg/paper | `bg` | #fbf6ee | #1e140e |
-| color/bg/grid | `grid` | #f0e3cf | #2a1d14 |
+| color/bg/paper | `background` | #fbf6ee | #1e140e |
+| color/bg/grid | `backgroundGrid` | #f0e3cf | #2a1d14 |
 | color/bg/surface | `surface` | #ffffff | #2c1e15 |
-| color/bg/surface-2 | `surface2` | #f5ebdd | #3a2a1e |
-| color/bg/field | `field` | #ffffff | #251910 |
-| color/bg/note | `note` | #fcefd6 | #4a3218 |
-| color/bg/honey | `honeyBg` | #fcefd6 | #4a3218 |
-| color/bg/rust | `rustBg` | #fbe6dc | #4a2318 |
-| color/bg/sage | `sageBg` | #e4ede0 | #24342a |
-| color/bg/pot | `potBg` | #3a2418 | #3e2b1d |
-| color/bg/button | `btn` | #3a2418 | #e8a33d |
-| color/bg/toast | `toast` | #3a2418 | #fbf6ee |
+| color/bg/surface-2 | `surfaceVariant` | #f5ebdd | #3a2a1e |
+| color/bg/field | `textFieldContainer` | #ffffff | #251910 |
+| color/bg/note | `noteContainer` | #fcefd6 | #4a3218 |
+| color/bg/honey | `honeyContainer` | #fcefd6 | #4a3218 |
+| color/bg/rust | `rustContainer` | #fbe6dc | #4a2318 |
+| color/bg/sage | `sageContainer` | #e4ede0 | #24342a |
+| color/bg/pot | `potContainer` | #3a2418 | #3e2b1d |
+| color/bg/button | `primary` | #3a2418 | #e8a33d |
+| color/bg/toast | `inverseSurface` | #3a2418 | #fbf6ee |
 | color/bg/scrim | `scrim` | #3a2418 at 42 % | #000000 at 55 % |
-| color/bg/qr-paper | `qrPaper` | #fffdf7 | #fff8ea |
-| color/text/ink | `ink` | #3a2418 | #fbf6ee |
-| color/text/muted | `muted` | #7a5a45 | #dcc8b2 |
-| color/text/faint | `faint` | #866a56 | #a88e78 |
+| color/bg/qr-paper | `qrBackground` | #fffdf7 | #fff8ea |
+| color/text/ink | `onSurface` | #3a2418 | #fbf6ee |
+| color/text/muted | `onSurfaceVariant` | #7a5a45 | #dcc8b2 |
+| color/text/faint | `onSurfaceFaint` | #866a56 | #a88e78 |
 | color/text/honey | `honeyText` | #8a5212 | #f6c46a |
 | color/text/brand | `brand` | #a8670f | #e8a33d |
 | color/text/rust | `rust` | #b4451f | #f08a62 |
 | color/text/sage | `sage` | #4f7356 | #a3c9a8 |
-| color/text/on-button | `onBtn` | #fbf6ee | #2a1a10 |
-| color/text/on-toast | `onToast` | #fbf6ee | #3a2418 |
+| color/text/on-button | `onPrimary` | #fbf6ee | #2a1a10 |
+| color/text/on-toast | `inverseOnSurface` | #fbf6ee | #3a2418 |
 | color/text/on-honey | `onHoney` | #3a2418 | #3a2418 |
-| color/text/on-danger | `onDanger` | #ffffff | #2a1a10 |
-| color/text/toast-action | `toastAction` | #e8a33d | #8a5212 |
-| color/text/on-pot | `onPot` | #fbf6ee | #fbf6ee |
-| color/border/line | `line` | #e4d3bb | #3d2b1f |
-| color/border/line-2 | `line2` | #dccab2 | #5a4332 |
+| color/text/on-danger | `onRust` | #ffffff | #2a1a10 |
+| color/text/toast-action | `inversePrimary` | #e8a33d | #8a5212 |
+| color/text/on-pot | `onPotContainer` | #fbf6ee | #fbf6ee |
+| color/border/line | `outlineVariant` | #e4d3bb | #3d2b1f |
+| color/border/line-2 | `outline` | #dccab2 | #5a4332 |
 | color/accent/honey | `honey` | #e8a33d | #e8a33d |
-| color/accent/honey-light | `honeyL` | #f6c46a | #f6c46a |
+| color/accent/honey-light | `honeyLight` | #f6c46a | #f6c46a |
 | color/accent/pot-lid | `potLid` | #c9822a | #c9822a |
-| color/accent/margin | `margin` | #d9785a | #b05a40 |
-| color/accent/highlight | `hl` | #f6c46a at 75 % | #e8a33d at 55 % |
+| color/accent/margin | `marginLine` | #d9785a | #b05a40 |
+| color/accent/highlight | `highlight` | #f6c46a at 75 % | #e8a33d at 55 % |
 | color/accent/tape | `tape` | #e8a33d at 42 % | #e8a33d at 35 % |
 | color/effect/shadow | `shadow` | #3a2418 at 45 % | #000000 at 60 % |
 | color/effect/button-shadow | `buttonShadow` | #3a2418 at 18 % | #000000 at 40 % |
 | color/effect/hairline | `hairline` | #3a2418 at 6 % | #3a2418 at 6 % |
-| color/brand/google-bg | `googleBg` | #ffffff | #ffffff |
-| color/brand/google-text | `googleText` | #1f1f1f | #1f1f1f |
-| color/brand/apple-bg | `appleBg` | #000000 | #ffffff |
-| color/brand/apple-text | `appleText` | #ffffff | #000000 |
+| color/brand/google-bg | `googleButton` | #ffffff | #ffffff |
+| color/brand/google-text | `onGoogleButton` | #1f1f1f | #1f1f1f |
+| color/brand/apple-bg | `appleButton` | #000000 | #ffffff |
+| color/brand/apple-text | `onAppleButton` | #ffffff | #000000 |
 | color/fixed/on-photo | `onPhoto` | #fbf6ee | #fbf6ee |
-| color/fixed/ink | `inkFixed` | #3a2418 | #3a2418 |
-| color/fixed/muted | `mutedFixed` | #7a5a45 | #7a5a45 |
-| color/fixed/honey-dark | `honeyDark` | #8a5212 | #8a5212 |
+| color/fixed/ink | `onSurfaceFixed` | #3a2418 | #3a2418 |
+| color/fixed/muted | `onSurfaceVariantFixed` | #7a5a45 | #7a5a45 |
+| color/fixed/honey-dark | `honeyTextFixed` | #8a5212 | #8a5212 |
 | color/fixed/rust | `rustFixed` | #b4451f | #b4451f |
 
 The collection has 47 color variables, more than the "about 26" in decisions.md Facts, which counted only those `get_variable_defs` returned for the tokens node.
@@ -154,7 +154,7 @@ Figma's heights become `heightIn(min = …)`, never a fixed `height`. Components
 - Every icon, Box Mark state, Decor symbol, illustration, the logo and the wordmarks are exported from Figma as SVG and converted to Android vector drawable XML in `composeResources/drawable/`. Compose Multiplatform reads the same XML on iOS.
 - The file names are the Figma names in snake case with a group prefix: `icon_cart.xml`, `icon_category_fozelek.xml`, `decor_nav_underline.xml`, `box_mark_checked.xml`, `illustration_pot_fill.xml`, `logo_pot.xml`, `wordmark.xml`, `wordmark_large.xml`.
 - `CsuporkaIcons` is an object with one property per image, named in camelCase after Figma: `CsuporkaIcons.cart`, `CsuporkaIcons.Category.fozelek`. Each property is a `DrawableResource`, used through `painterResource`.
-- Icons drawn in `ink` take their color from the caller through `tint`. The multi-color images, such as the Google and Apple logos, the illustrations, the logo and the wordmarks, are drawn untinted. Where an image changes between light and dark, both versions are exported, and `CsuporkaIcons` picks one by theme, reading `CsuporkaTheme.isDark` (`LocalCsuporkaIsDark`, provided by `CsuporkaTheme`).
+- Icons drawn in `onSurface` take their color from the caller through `tint`. The multi-color images, such as the Google and Apple logos, the illustrations, the logo and the wordmarks, are drawn untinted. Where an image changes between light and dark, both versions are exported, and `CsuporkaIcons` picks one by theme, reading `CsuporkaTheme.isDark` (`LocalCsuporkaIsDark`, provided by `CsuporkaTheme`).
 - The export ran through `use_figma` with `exportAsync({ format: 'SVG_STRING' })`, read only; each local SVG was checked against Figma by length and hash. Android Studio's own converter (`Svg2Vector` from `sdk-common.jar`) turned them into vector drawables.
 - The single-color images (the icons, the category icons, the Box Mark states and the Decor symbols) are bound to one color variable and are tinted by the component with that token, so they have no dark file. The eight multi-color images (the five illustrations, `logo_pot`, `wordmark`, `wordmark_large`) have a `_dark` file: in it, each color whose Figma variable differs in Dark mode (ink, honey-bg, rust, faint, brand, surface) has that variable's Dark value. Honey and pot-lid are the same in both modes. `icon_google` keeps its fixed brand colors in both themes.
 - The result is 57 drawables: the 49 Figma images without "Icon/trashh", and 8 dark variants.

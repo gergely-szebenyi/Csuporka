@@ -143,10 +143,11 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 ### D17: Token names in Kotlin
 
 - **Question**: How are the tokens named in code?
-- **Decision**: After the Figma variable and style names, in camelCase: for example `colors.ink`, `colors.honeyBg`, `colors.surface2`, `spacing.space16`, `radius.md`, `radius.sheet`, `typography.displayHero`, `typography.bodyRegular`, `layout.screenEdge`.
-- **Alternatives**: Semantic names (`colors.textPrimary` for `ink`).
-- **Why**: Every Kotlin name can be traced to Figma and back.
+- **Decision**: Colors are named after Material 3 roles: a token that plays a Material role takes that role's name (`colors.background`, `colors.primary`, `colors.onSurface`, `colors.outline`), the others follow Material's custom color pattern (`colors.rust`, `colors.onRust`, `colors.rustContainer`), and a color that is the same in both modes ends in `Fixed`. The KDoc of each color names its Figma variable. The other tokens keep the Figma variable and style names in camelCase: `spacing.space16`, `radius.md`, `radius.sheet`, `typography.displayHero`, `typography.bodyRegular`, `layout.screenEdge`.
+- **Alternatives**: The Figma code names 1:1 for colors too (`colors.ink`, `colors.btn`, `colors.hl`), the first decision.
+- **Why**: The Figma code names of the colors are abbreviations (`btn`, `hl`, `honeyL`) that follow neither Kotlin nor Material 3 conventions. Figma stays unchanged.
 - **Depends on**: D7
+- **Changed**: 2026-12-27, for colors only, from the Figma code names 1:1 to Material 3 role names, at the user's request after reviewing `Colors.kt`.
 
 ### D18: Labels of icon-only buttons
 

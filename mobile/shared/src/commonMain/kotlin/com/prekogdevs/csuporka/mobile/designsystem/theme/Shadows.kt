@@ -40,7 +40,7 @@ private fun shadow(color: Color, x: Int, y: Int, blur: Int, spread: Int) = Shado
 internal fun csuporkaShadows(colors: CsuporkaColors) = CsuporkaShadows(
     button = CsuporkaShadow(listOf(shadow(colors.buttonShadow, x = 2, y = 3, blur = 0, spread = 0))),
     buttonHoney = CsuporkaShadow(listOf(shadow(colors.honey, x = 2, y = 3, blur = 0, spread = 0))),
-    deleteChip = CsuporkaShadow(listOf(shadow(colors.rustBg, x = 2, y = 3, blur = 0, spread = 0))),
+    deleteChip = CsuporkaShadow(listOf(shadow(colors.rustContainer, x = 2, y = 3, blur = 0, spread = 0))),
     sticky = CsuporkaShadow(
         listOf(
             shadow(colors.hairline, x = 0, y = 1, blur = 0, spread = 0),
@@ -51,7 +51,7 @@ internal fun csuporkaShadows(colors: CsuporkaColors) = CsuporkaShadows(
     dialog = CsuporkaShadow(listOf(shadow(colors.shadow, x = 0, y = 20, blur = 40, spread = -16))),
     toast = CsuporkaShadow(listOf(shadow(colors.shadow, x = 0, y = 10, blur = 24, spread = -10))),
     noteCard = CsuporkaShadow(listOf(shadow(colors.shadow, x = 0, y = 10, blur = 20, spread = -12))),
-    potRing = CsuporkaShadow(listOf(shadow(colors.bg, x = 0, y = 0, blur = 0, spread = 5))),
+    potRing = CsuporkaShadow(listOf(shadow(colors.background, x = 0, y = 0, blur = 0, spread = 5))),
 )
 
 /** Draws [shadow] behind the content, in the outline of [shape]. */

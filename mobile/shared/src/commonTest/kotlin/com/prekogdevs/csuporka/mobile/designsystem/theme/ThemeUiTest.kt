@@ -54,7 +54,7 @@ class ThemeUiTest {
 private fun BackgroundBoxes(darkTheme: Boolean) {
     CsuporkaTheme(darkTheme = darkTheme) {
         Column {
-            Box(Modifier.size(40.dp).background(CsuporkaTheme.colors.bg).testTag(TOKEN_BOX))
+            Box(Modifier.size(40.dp).background(CsuporkaTheme.colors.background).testTag(TOKEN_BOX))
             Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.background).testTag(MATERIAL_BOX))
         }
     }

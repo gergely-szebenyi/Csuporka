@@ -7,7 +7,7 @@ The app still uses the plain Material look: placeholder tabs without icons and t
 ## What Changes
 
 - Add `CsuporkaTheme` in the new package `.designsystem.theme` (D7, D14):
-  - It carries every Figma token: the colors, the text styles, spacing, radii, shadows, strokes and layout sizes. Their Kotlin names follow the Figma names in camelCase (D17).
+  - It carries every Figma token: the colors, the text styles, spacing, radii, shadows, strokes and layout sizes. The colors are named after Material 3 roles, the other tokens after the Figma names in camelCase (D17).
   - It also fills the Material 3 `colorScheme` and `typography`, and the components wrap Material 3 components wherever one exists.
 - The theme follows the system's light or dark setting and switches as soon as the setting changes. There is no in-app switch (D5).
 - Bundle the Figma fonts as static TTFs: Baloo 2 SemiBold, Nunito SemiBold, Bold and ExtraBold, and Caveat Bold (D8). Baloo 2 replaced Fredoka in the Figma Display styles, because Fredoka has no ő or ű (D29).
