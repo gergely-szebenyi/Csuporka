@@ -206,13 +206,16 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - **Why**: not given
 - **Depends on**: D22
 
-### D25: Loading has no animation
+### D25: A wave runs along the Loading honey
 
 - **Question**: Does the Loading component (the Pot Fill illustration with a caption) move?
-- **Decision**: No. It is shown still, as in Figma. The caption comes from the calling feature.
-- **Alternatives**: An animation designed in Figma first.
-- **Why**: Figma has no animation for it.
-- **Depends on**: none
+- **Decision**: Yes. A wave runs along the honey's top from left to right, at the level Figma draws, one wave length in 1.5 seconds, evenly and without end while the loading state is shown. The Figma wave does not repeat, so the moving wave is a regular wave, twice as high as the Figma wave so that it shows (5 units on each side of level 79, one wave as long as the honey is wide, in the 120-unit illustration). Under reduced motion the honey stays still, exactly as Figma draws it, as the Figma description of Illustration/Pot Fill says. Screen readers read only the caption. The caption comes from the calling feature.
+- **Alternatives**: No animation, shown still (the first decision); the level sinking almost to the bottom and rising back in 1.2 seconds (the second decision, built and then rejected by the user); the level filling from empty over and over; the top rocking side to side; a standing wave. Speeds of 1.2, 2 (built first) and 3 seconds; a wave 2.5 high (built first, too faint for the user); two shorter waves across the pot.
+- **Why**: The user thinks the movement adds to the app, and preferred a wave to the rising and sinking level once they had seen it. The Figma description of Illustration/Pot Fill says the honey animates in code and stays still under reduced motion.
+- **Depends on**: D19
+- **Changed**: 2026-12-28, from "no animation" to a moving honey level, at the user's request after the mismatch with the Figma description of Illustration/Pot Fill was reported.
+- **Changed**: 2026-12-28, from the rising and sinking level to a wave running along the top, at the user's request after seeing the first animation.
+- **Changed**: 2026-12-28, the wave from 2.5 to 5 units high and from 2 to 1.5 seconds, at the user's request for a more visible wave.
 
 ### D26: Pull to Refresh behavior
 

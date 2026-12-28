@@ -177,7 +177,7 @@ Every component takes a `modifier: Modifier = Modifier` as its first optional pa
 | Toast | M3 `SnackbarHost` with a custom look | `AppToastHost` places the toasts 16 from the screen sides and 100 above the bottom, as the Figma description says. The caller passes the `SnackbarHostState` and chooses the duration (D23). The action is at least 48 high (D32). |
 | Pull to Refresh | M3 `PullToRefreshBox` with a custom indicator | The Figma indicator, refresh icon and `designsystem_refreshing` ("Frissítés…"), follows `state.distanceFraction` and stays while `isRefreshing`. No rotation (D26). |
 | Shopping Item | Row with `Modifier.toggleable(role = Role.Checkbox)` | The whole row toggles (D28). Box Mark's check path draws with a 180 ms trim animation, or instantly under reduced motion. |
-| Loading | Column with Pot Fill and a caption | Still (D25). The caption is a parameter. |
+| Loading | Column with Pot Fill drawn in code, and a caption | The pot is drawn on a `Canvas` from the path data of `illustration_pot_fill.xml`, in the tokens `surface` (inside), `honey`, `onSurface` (outline) and `potLid`, so the honey can move: a cosine wave (level 79, 5 high, 82 long, in the 120-unit viewport), clipped to the pot, is shifted right by one wave length every 1.5 s with `LinearEasing`, through `rememberInfiniteTransition`, read only in the draw phase. Under `LocalReducedMotion` the honey is the Figma path, still (D25, D19). `LoadingPot` is the pot alone, for the test. The caption is a parameter. |
 | Bottom Nav, Nav Rail, Nav Item, Nav Pot Item | Own layout | See "Navigation" below. |
 
 The other components, Paper Background, Margin Line, Page Title, Note, Empty State, Section Header, List Row, End Note, Tag, Group Header and Link Entry, are plain layouts of text, icons and tokens. Where they can be tapped (List Row, Link Entry), they take an `onClick` and keep the 48-point minimum.
@@ -213,7 +213,7 @@ Each component file ends with `@Preview` functions for each state, in light and 
   - `AppToastUiTest`: the action calls back and the toast goes away.
   - `AppPullToRefreshUiTest`: a swipe past the threshold calls `onRefresh`, and a short one does not.
   - `AppShoppingItemUiTest`: tapping the name toggles the item; one checkbox node with the name and the state.
-  - `AppLoadingUiTest`: the caption is shown.
+  - `AppLoadingUiTest`: the caption is shown. On the test clock, a point just above the drawn honey's top is the pot's inside color at the start and honey 750 ms (half a wave) later; with `LocalReducedMotion` it is still the inside color 750 ms later.
   - `ThemeUiTest`: `darkTheme = true` gives the dark `bg`. A `fontScale` of 2 makes the bottom bar taller and shows every label.
 - **`AppNavigationUiTest`:** existing tests unchanged, plus one check that each tab has its icon and announces only its label. `AppNavigationRestorationUiTest` is unchanged.
 - **By hand, on the Android emulator and the iOS simulator:**

@@ -27,7 +27,7 @@ The app still uses the plain Material look: placeholder tabs without icons and t
   - A disabled button of any variant takes the Figma Disabled look and cannot be clicked. The Button has no loading state (D20, D21).
   - The Top Bar's back and close buttons are labelled "Vissza" and "Bezárás". Every other icon-only button gets its label from the calling feature (D18).
   - A Dialog and a Sheet close on a tap outside and on Android back, and a Sheet also closes when dragged down (D24).
-  - Loading is a still image (D25). Pull to Refresh uses the Material 3 gesture with a still Figma indicator (D26).
+  - A wave runs along the Loading honey, which stays still under reduced motion (D25). Pull to Refresh uses the Material 3 gesture with a still Figma indicator (D26).
   - How long a Toast stays is left to `app-planner-ui` (D23).
 - Replace the shell's `NavigationSuiteScaffold` with own Bottom Nav and Nav Rail composables (D13):
   - The tabs get their Figma icons.

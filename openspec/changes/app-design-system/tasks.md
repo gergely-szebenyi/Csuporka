@@ -25,7 +25,7 @@
 - [x] 3.4 Add Dialog, Sheet, Sheet Header and Toast with their previews, and `AppDialogUiTest`, `AppSheetUiTest` and `AppToastUiTest` (design, "Components"; D22, D23, D24). Check first that the Material 3 sheet accepts the 250 ms slide (design, Risks); if it does not, stop and ask. Verify all of the following:
   - the three tests pass on the iOS simulator and on the Android emulator;
   - `AppSheetUiTest` covers the reduced-motion and the 250 ms cases.
-- [ ] 3.5 Add Note, Empty State, Loading and Pull to Refresh with their previews, and `AppLoadingUiTest` and `AppPullToRefreshUiTest` (design, "Components"; D25, D26). Verify that both tests pass on the iOS simulator and on the Android emulator.
+- [x] 3.5 Add Note, Empty State, Loading and Pull to Refresh with their previews, and `AppLoadingUiTest` and `AppPullToRefreshUiTest` (design, "Components"; D25, D26). Verify that both tests pass on the iOS simulator and on the Android emulator.
 - [ ] 3.6 Add Section Header, List Row, End Note, Tag, Group Header, Box Mark, Shopping Item and Link Entry with their previews, and `AppShoppingItemUiTest` (design, "Components"; D28). Verify all of the following:
   - the test passes on the iOS simulator and on the Android emulator;
   - every component of D3 has a file in `designsystem/component/`, with previews in light and dark.

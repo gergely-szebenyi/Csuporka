@@ -129,11 +129,16 @@ Tapping anywhere on a shopping item row SHALL check an unchecked item and unchec
 - **WHEN** a screen reader focuses a checked shopping item "Lencse"
 - **THEN** it announces one checkbox named "Lencse" that is checked
 
-### Requirement: The loading state is a still picture with a caption
+### Requirement: The loading state is a pot of moving honey with a caption
 
-The loading state SHALL show the Figma half-full pot and its feature's caption, without animation. Screen readers SHALL announce the caption.
+The loading state SHALL show the Figma half-full pot and its feature's caption. A wave SHALL run along the honey's top from left to right at the drawn level, one wave length in 1.5 seconds, for as long as the loading state is shown. Under reduced motion the honey SHALL stay still, as Figma draws it. Screen readers SHALL announce only the caption.
 
 #### Scenario: Loading the week
 - **GIVEN** a feature shows the loading state with the caption "Betöltjük a hetet…"
 - **WHEN** the screen is shown
-- **THEN** the pot and the caption are visible and nothing on the loading state moves
+- **THEN** the pot and the caption are visible, and a wave runs along the honey from left to right
+
+#### Scenario: Reduced motion
+- **GIVEN** the device asks for reduced motion
+- **WHEN** a feature shows the loading state
+- **THEN** the honey stays still, as Figma draws it
