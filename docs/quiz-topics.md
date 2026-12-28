@@ -34,6 +34,7 @@ Jelölés: `[x]` már volt kvízen (dátummal), `[ ]` még nem volt.
   - Tesztpiramis: sok unit, kevesebb integrációs, kevés UI/E2E.
 - [ ] Fake vs. mock: miért fake-eket használunk?
 - [ ] Mit tesztel egy unit-, egy integrációs és egy E2E-teszt?
+- [ ] Integrációs teszt valódi adatbázissal: miért Testcontainers és nem H2? Mi a cached Spring context?
 
 ## Architektúra
 
@@ -42,6 +43,7 @@ Jelölés: `[x]` már volt kvízen (dátummal), `[ ]` még nem volt.
 - [ ] Rétegek (data, domain, presentation): mi hova kerül, és miért?
 - [ ] Miért vannak a feature-ök külön modulokban?
 - [ ] Dependency injection: mit old meg (Koin, Spring)?
+- [ ] Modular monolith vs. mikroszolgáltatás: miben más, mikor melyik?
 
 ## Coroutine és Flow
 
@@ -52,17 +54,21 @@ Jelölés: `[x]` már volt kvízen (dátummal), `[ ]` még nem volt.
 
 ## Backend (Spring)
 
+- [ ] Mi a bean és a Spring context (ApplicationContext)? Hogyan köti össze a Spring az objektumokat?
 - [ ] Mi történik egy HTTP-kérés útján a controllertől az adatbázisig?
 - [ ] Mit csinál a `@Transactional`, és mikor nem működik (self-invocation)?
 - [ ] Constructor injection: miért ezt használjuk?
 - [ ] Konfiguráció és titkok: miért környezeti változóból?
+- [ ] Profilok (`local`, `staging`, `prod`): mi dől el bennük, és miért indításkor, nem a buildben?
 
 ## REST, HTTP, adatbázis
 
 - [ ] HTTP-metódusok és idempotencia (GET, POST, PUT, PATCH, DELETE).
 - [ ] Státuszkódok: 200, 201, 204, 400, 401, 403, 404, 409, 500. Mikor melyik?
+- [ ] Hibaválasz-szerződés: miért stabil hibakód (RFC 9457 problem), és miért nem a szöveg alapján dönt a kliens?
 - [ ] Autentikáció: mi a token (JWT), hogyan működik az access és a refresh token?
 - [ ] Index: mire jó, mi az ára?
+- [ ] JDBC, JDBC URL, DataSource, connection pool: mi micsoda?
 - [ ] Tranzakció, ACID; miért kell optimista zárolás (`@Version`)?
 - [ ] Migrációk (Flyway): miért nem generáljuk a sémát?
 
@@ -70,3 +76,10 @@ Jelölés: `[x]` már volt kvízen (dátummal), `[ ]` még nem volt.
 
 - [ ] Hogyan bontasz fel egy nagy feladatot (breakdown, kis változások)?
 - [ ] Mi a CI feladata, és mit futtatunk benne?
+
+## Build és konténerek
+
+- [ ] Gradle composite build: mit jelent, miben más, mint egy multi-module build vagy egy publikált library?
+- [ ] Convention plugin: mit old meg a `subprojects {}` helyett, honnan jön az id-ja?
+- [ ] Docker image: multi-stage build, csak JRE a runtime-ban, nem root user. Miért?
+- [ ] Konténer runtime Macen (OrbStack, Docker Desktop): miért kell, mi fut benne?
