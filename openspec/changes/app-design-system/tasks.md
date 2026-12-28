@@ -26,7 +26,7 @@
   - the three tests pass on the iOS simulator and on the Android emulator;
   - `AppSheetUiTest` covers the reduced-motion and the 250 ms cases.
 - [x] 3.5 Add Note, Empty State, Loading and Pull to Refresh with their previews, and `AppLoadingUiTest` and `AppPullToRefreshUiTest` (design, "Components"; D25, D26). Verify that both tests pass on the iOS simulator and on the Android emulator.
-- [ ] 3.6 Add Section Header, List Row, End Note, Tag, Group Header, Box Mark, Shopping Item and Link Entry with their previews, and `AppShoppingItemUiTest` (design, "Components"; D28). Verify all of the following:
+- [x] 3.6 Add Section Header, List Row, End Note, Tag, Group Header, Box Mark, Shopping Item and Link Entry with their previews, and `AppShoppingItemUiTest` (design, "Components"; D28). Verify all of the following:
   - the test passes on the iOS simulator and on the Android emulator;
   - every component of D3 has a file in `designsystem/component/`, with previews in light and dark.
 

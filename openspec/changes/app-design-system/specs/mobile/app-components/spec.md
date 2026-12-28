@@ -118,7 +118,7 @@ On a screen that supports it, pulling the content down past the threshold SHALL 
 
 ### Requirement: The whole shopping item row checks and unchecks it
 
-Tapping anywhere on a shopping item row SHALL check an unchecked item and uncheck a checked one, and report the new state to its feature. Screen readers SHALL announce the row as one checkbox with the item's name and state. The check mark SHALL draw itself in 180 ms.
+Tapping anywhere on a shopping item row SHALL check an unchecked item and uncheck a checked one, and report the new state to its feature. Screen readers SHALL announce the row as one checkbox with the item's name and state. The row SHALL be at least 48 points high. The check mark SHALL draw itself in 180 ms when the user checks the item; an item that is already checked when it appears SHALL show the finished check.
 
 #### Scenario: Tapping the name
 - **GIVEN** an unchecked shopping item "Lencse"
@@ -128,6 +128,15 @@ Tapping anywhere on a shopping item row SHALL check an unchecked item and unchec
 #### Scenario: Screen reader
 - **WHEN** a screen reader focuses a checked shopping item "Lencse"
 - **THEN** it announces one checkbox named "Lencse" that is checked
+
+### Requirement: A list row with a toggle switches as a whole
+
+Tapping anywhere on a list row that shows a toggle SHALL turn its setting on or off and report the new state to its feature. Screen readers SHALL announce the row as one switch with its title and state.
+
+#### Scenario: Tapping the title
+- **GIVEN** a list row "Értesítések" whose toggle is off
+- **WHEN** the user taps the word "Értesítések"
+- **THEN** the toggle is on and its feature is told so
 
 ### Requirement: The loading state is a pot of moving honey with a caption
 

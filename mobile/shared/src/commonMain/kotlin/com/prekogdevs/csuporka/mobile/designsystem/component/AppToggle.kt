@@ -43,7 +43,6 @@ internal fun AppToggle(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    val colors = CsuporkaTheme.colors
     Box(
         modifier = modifier
             .minimumInteractiveComponentSize()
@@ -55,8 +54,22 @@ internal fun AppToggle(
                 indication = ripple(bounded = false),
                 onValueChange = onCheckedChange,
             )
+            .alpha(if (enabled) 1f else DisabledAlpha),
+    ) {
+        ToggleTrack(checked)
+    }
+}
+
+/**
+ * The toggle's look alone, with no touch handling or semantics, for a row that switches as a whole
+ * and carries the switch's semantics itself (List Row, D34).
+ */
+@Composable
+internal fun ToggleTrack(checked: Boolean, modifier: Modifier = Modifier) {
+    val colors = CsuporkaTheme.colors
+    Box(
+        modifier = modifier
             .size(TrackWidth, TrackHeight)
-            .alpha(if (enabled) 1f else DisabledAlpha)
             .background(if (checked) colors.honey else colors.background, CircleShape)
             .border(CsuporkaTheme.strokes.default, colors.onSurface, CircleShape),
         contentAlignment = if (checked) Alignment.CenterEnd else Alignment.CenterStart,

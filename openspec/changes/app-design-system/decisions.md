@@ -281,6 +281,46 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - **Why**: The scrim keeps its Figma color on both platforms.
 - **Depends on**: D24
 
+### D34: A List Row with a toggle
+
+- **Question**: A List Row can show a toggle. Which part of the row switches it?
+- **Decision**: The whole row works as one switch: a tap anywhere on it turns the setting on or off. A screen reader reads it as one switch with the row's title and state. Decided by the user during apply, on 2026-12-28.
+- **Alternatives**: Only the toggle switches, and the rest of the row does nothing or has its own click.
+- **Why**: The same as a Shopping Item (D28): one large touch target.
+- **Depends on**: D3, D28
+
+### D35: The 16-point end margin of list lines
+
+- **Question**: Shopping Item, Group Header and List Row are 377 wide in Figma, so their bottom line stops 16 points before the screen's edge. Who leaves those 16 points?
+- **Decision**: The component itself. The caller gives it the full width, and the component leaves 16 points free at its end, outside its line. Decided by the user during apply, on 2026-12-28.
+- **Alternatives**: The calling screen's container pads its end by 16, as the Figma descriptions say.
+- **Why**: Empty State, Loading, Section Header, End Note and Link Entry also take the full width and keep their own margins, as Figma draws them 393 wide.
+- **Depends on**: D3
+
+### D36: Tapping a Link Entry
+
+- **Question**: Which part of a Link Entry opens its link?
+- **Decision**: The whole entry, at least 48 points high. Decided by the user during apply, on 2026-12-28.
+- **Alternatives**: Only the underlined link text, with a 48-point touch area.
+- **Why**: A larger target that is easy to hit.
+- **Depends on**: D3
+
+### D37: When the Box Mark's check draws itself
+
+- **Question**: The Box Mark's check draws itself in 180 ms. Does it also draw when an item is already checked as it appears, for example when the list loads?
+- **Decision**: Only when the state changes while it is shown. An item that appears checked shows the finished check. Under reduced motion the check is always shown at once. Decided by the user during apply, on 2026-12-28.
+- **Alternatives**: Every checked item draws its check when it appears.
+- **Why**: A list full of checks drawing at once on load would be busy, and says nothing new.
+- **Depends on**: D19, D28
+
+### D38: The height of a checkable Shopping Item
+
+- **Question**: Figma's shopping screens stack 40-high Shopping Items with no gap, while the Alapok page asks for a 48 touch target and row. Which wins?
+- **Decision**: A Shopping Item with a box is at least 48 high, and the whole row is its touch target. One without a box (the ingredient list of a recipe) cannot be tapped and keeps Figma's 40. Decided by the user during apply, on 2026-12-28.
+- **Alternatives**: 40-high rows, as Figma draws them, with a 40-point touch target.
+- **Why**: Figma's own Alapok rule asks for 48, as for the Toast action (D32).
+- **Depends on**: D28, D32
+
 ## Facts
 
 - The Figma file's pages: "🍯 Design System" (`0:1`), seven screen pages (`3:2`–`3:8`), "🧪 Logó változatok" (`43:256`) — source: Figma `get_metadata` without a node.
