@@ -25,3 +25,4 @@ includeBuild("../contract")
 
 include(":app")
 include(":common")
+include(":identity")

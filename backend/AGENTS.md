@@ -40,12 +40,26 @@ These rules come before everything else in this file and in every skill.
   the shared kernel, and there is one Gradle module per business capability. Each module has
   `api` / `service` / `domain` / `infra` packages, its own Postgres schema, and its own Flyway
   migrations.
-- **Current state:** two modules, `:app` and `:common`, on Spring Data JPA (change
-  `be-scaffolding-build`). No business module exists yet: each `be-*` chunk adds its own module when
-  it needs one. `:common` depends on the contract as an `api` dependency.
+- **Current state:** three modules on Spring Data JPA: `:app`, `:common` (change
+  `be-scaffolding-build`) and the first business module `:identity` (change `be-common-users`).
+  Each later `be-*` chunk adds its own module when it needs one. `:common` depends on the contract
+  as an `api` dependency.
+- **Users and households (change `be-common-users`):** `:identity` owns them in schema `identity`:
+  `identity.domain` has `User`, `Household`, `UserRepository` and `HouseholdRepository`;
+  `identity.infra` has the entities (assigned IDs, `Persistable`, the user's household as a plain
+  UUID column), Spring Data interfaces and the `Jpa*Repository` adapters. A user is identified by
+  provider and provider user ID (unique); a household without a name is personal. No email or name
+  is stored. Later identity work (`be-auth` sessions, `be-households`) goes into the same module.
+- **Schema and migration convention (change `be-common-users`):** each module has one schema
+  named after the module (never `public`, which Supabase's Data API serves), and keeps its
+  migrations in `<module>/src/main/resources/db/migration/<module>/` as
+  `V<yyyy_MM_dd_HHmm>__<description>.sql` (UTC time of writing). Its first migration creates its
+  schema. Flyway's default location finds every module's folder, and its history lives in schema
+  `flyway`, so a new module adds no Flyway configuration. A committed migration is never edited.
+  Hibernate only validates the schema (`ddl-auto: validate`), and open-in-view is off. The
+  current time comes from the `Clock` bean in `:app`'s `ApplicationConfig`.
 - **Runtime (change `be-scaffolding-database`):** profiles `local`, `staging` and `prod` (see §9);
-  Flyway runs at startup but no migration exists yet (the first comes with `be-common`); the only
-  exposed management endpoint is `GET /actuator/health`, a public liveness check answering exactly
+  Flyway applies pending migrations at startup; the only exposed management endpoint is `GET /actuator/health`, a public liveness check answering exactly
   `{"status":"UP"}`. `:common` has test fixtures (`common/src/testFixtures/`) with the shared
   test setup, which every other module gets on its test classpath.
 - **Container image (change `be-scaffolding-container`):** `Dockerfile` builds the image
@@ -154,6 +168,11 @@ Every kind of test is expected:
   and throws each `:common` exception. `JsonEndToEndTest`, `ErrorEndToEndTest` and
   `RouteEndToEndTest` call it over HTTP and check the JSON formats and the exact problem bodies
   with `expectProblem(code)` from `ProblemBodies.kt`.
+- A business module tests its persistence against the same container through its own test
+  application (`IdentityTestApplication` in `:identity`) and a test `application.yaml` with
+  `:app`'s Flyway and JPA settings. `IdentityPersistenceTest` is not transactional: it truncates
+  the module's tables before each test, so a constraint failure is seen as the app sees it.
+  `SchemaPlacementTest` in `:app` checks that no table is in `public`.
 - Assertions use AssertK. Tests run on the JUnit Platform without a profile, on the base
   configuration.
 - `./gradlew build` needs a running container runtime (OrbStack on the developer machine; GitHub's

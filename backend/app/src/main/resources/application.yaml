@@ -7,6 +7,16 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+  # Flyway's history lives in its own schema; each module's first migration creates the module's
+  # schema, and migrations under db/migration/<module>/ are found without further configuration.
+  flyway:
+    default-schema: flyway
+    create-schemas: true
+  jpa:
+    # The schema belongs to Flyway; Hibernate only checks that the entities match it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
 
 # Only a liveness health check over HTTP: GET /actuator/health answers exactly {"status":"UP"}.
 management:

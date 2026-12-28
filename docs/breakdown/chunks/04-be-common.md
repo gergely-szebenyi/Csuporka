@@ -56,7 +56,7 @@ Cross-cutting backend foundation so the feature chunks can run in parallel: JWT 
 - Every user belongs to exactly one household (a personal one when solo)
 
 ## Open questions for the deep-dive session
-- Which module owns the users and households tables (`:common` or an identity module)
-- Migration numbering and schema naming for parallel chunks
+- ~~Which module owns the users and households tables (`:common` or an identity module)~~ Answered: a new `:identity` module (`be-common-users` D2)
+- ~~Migration numbering and schema naming for parallel chunks~~ Answered: one schema per module named after it, timestamp versions in `db/migration/<module>/` (`be-common-users` D3, D4)
 - Signing key configuration shared with `be-auth`
 - ~~Error code catalogue boundaries between `contract` and this chunk~~ Answered: the general codes live in `openspec/specs/contract/api-errors`; feature chunks add their own

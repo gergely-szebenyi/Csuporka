@@ -98,7 +98,7 @@ Csuporka is a meal planning app for households on Android and iOS. Users plan on
 - Plan merge rule when a joining user's household and the target household both have meals on the same days (`be-households`, `app-household-ui`).
 - Date range covered by the shopping list and regeneration semantics (`be-shopping`, `app-shopping-ui`).
 - ~~Localization: Hungarian, English or both~~ Answered: Hungarian only, from Compose string resources so a translation can be added later (`app-scaffolding-build` D4).
-- Migration numbering and schema naming for parallel backend chunks (`be-auth`, `be-recipes` in wave 3): settled in `be-common`.
+- Migration numbering and schema naming for parallel backend chunks (`be-auth`, `be-recipes` in wave 3): settled in `be-common` (`be-common-users` D3, D4: one schema per module, timestamp versions in `db/migration/<module>/`).
 - ~~Error code catalogue~~ Answered: the general codes are in `openspec/specs/contract/api-errors`; feature chunks may add their own codes.
 
 ## Viewing the graph
