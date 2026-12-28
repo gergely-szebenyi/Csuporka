@@ -20,6 +20,7 @@ Home screen: 7-day view with today highlighted at the top, indefinite backwards 
 - Per day: assigned recipe or empty state
 - Variety chips above the planner reflecting the displayed 7 days, check/cross
 - Deliberate refresh (pull-to-refresh)
+- Design components only the planner uses, from the Figma file's Design System page (`app-design-system` D2, D4): Day Row, Today Row, Week Break, Earlier Hint, Variety Chip and Variety Block; `app-assign-ui` reuses them
 
 ## Out of scope
 - Assigning recipes (`app-assign-ui`)

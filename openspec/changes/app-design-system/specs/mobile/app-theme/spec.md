@@ -39,7 +39,7 @@ The app SHALL show its text in the fonts the Figma design system uses, on every 
 
 ### Requirement: Text follows the system text size without a limit
 
-The app's text SHALL grow and shrink with the device's text size setting, with no upper limit. Rows and controls SHALL grow with their text, so that no text is cut off or overlaps other content.
+The app's text SHALL grow and shrink with the device's text size setting, with no upper limit. Rows and controls SHALL grow with their text, so that no text is cut off or overlaps other content. The one exception is a tab's label in the bottom bar or the rail: it SHALL stay on one line and shrink just enough to fit its tab when it would be wider than the tab.
 
 #### Scenario: Largest text size
 - **GIVEN** a device set to its largest text size

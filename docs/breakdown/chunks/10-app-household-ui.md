@@ -19,6 +19,7 @@ Profile screen with personal and household info, create household, generate invi
 - Scan QR (camera permission, scanner on Android and iOS) and join with merge confirmation
 - Entry to the recipe collection
 - Account deletion flow
+- Design components only this feature uses, from the Figma file's Design System page (`app-design-system` D2, D4): Avatar, Member, Profile Card, Dashed Box, QR Note
 
 ## Out of scope
 - Leaving a household (excluded)

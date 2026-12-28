@@ -3,12 +3,19 @@ package com.prekogdevs.csuporka.mobile.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,8 +23,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
+import com.prekogdevs.csuporka.mobile.designsystem.theme.LightColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -48,6 +57,23 @@ class AppNavigationUiTest {
                 tab(other).assertIsNotSelected()
                 onAllNodes(hasText(string(other.label)) and !isSelectable()).assertCountEquals(0)
             }
+        }
+    }
+
+    @Test
+    fun eachTab_showsItsIconAboveTheLabel_andAnnouncesOnlyTheLabelAsATab() = runComposeUiTest {
+        setShell()
+
+        TopLevelTab.entries.forEach { tab ->
+            val label = string(tab.label)
+            val config = tab(tab).fetchSemanticsNode().config
+            assertEquals(listOf(label), config.getOrNull(SemanticsProperties.Text)?.map { it.text })
+            assertNull(config.getOrNull(SemanticsProperties.ContentDescription), "$tab has an icon name.")
+            assertEquals(Role.Tab, config.getOrNull(SemanticsProperties.Role))
+
+            // Tervező (selected at launch) draws the pot's circle; the others their icon in the muted ink.
+            val iconColor = if (tab.icon == null) LightColors.potContainer else LightColors.onSurfaceVariant
+            assertTrue(pixelsAboveLabel(tab, iconColor) > 0, "$tab shows no icon above its label.")
         }
     }
 
@@ -151,6 +177,16 @@ class AppNavigationUiTest {
         assertEquals(bounds.sortedBy { it.top }, bounds, "The rail order is not ${TopLevelTab.RAIL_ORDER}.")
         val content = placeholder(TopLevelTab.entries.first { isShown(it) }).fetchSemanticsNode().boundsInRoot
         assertTrue(bounds.first().right <= content.left, "The tabs are not left of the content.")
+    }
+
+    /** How many pixels of the tab item, above its label, are exactly [color]. */
+    private fun ComposeUiTest.pixelsAboveLabel(tab: TopLevelTab, color: Color): Int {
+        val item = tab(tab).fetchSemanticsNode().boundsInRoot
+        val label = onNode(hasText(string(tab.label)) and hasAnyAncestor(isSelectable()), useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        val pixels = tab(tab).captureToImage().toPixelMap()
+        val rows = (label.top - item.top).toInt().coerceIn(0, pixels.height)
+        return (0 until rows).sumOf { y -> (0 until pixels.width).count { x -> pixels[x, y] == color } }
     }
 
     private fun ComposeUiTest.isShown(tab: TopLevelTab): Boolean =

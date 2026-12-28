@@ -19,6 +19,7 @@ Household recipe collection screen (opened from Profile), recipe detail, add/edi
 - Optional description, ingredient list, categories
 - Unit picker for ingredient lines: the unit is chosen from the fixed list (D21 in `openspec/changes/archive/2026-12-17-core-domain-model/decisions.md`, `openspec/specs/contract/domain-recipe`, "Ingredient lines"). Design screen 4.5 shows a free text field and needs a picker instead
 - Recipe picker component reusable by `app-assign-ui`
+- Design components only the recipes use, from the Figma file's Design System page (`app-design-system` D2, D4): Recipe Row (`app-assign-ui` reuses it), Category Option, Ingredient Row, Ingredient Header, Input Cell, Link Card
 
 ## Out of scope
 - Assigning recipes to days (`app-assign-ui`)

@@ -18,6 +18,7 @@ Tapping an empty day opens the recipe picker, then asks for the number of consec
 - Assign and respect the planning limit
 - Refresh planner and chips after assignment
 - Random plan generation (D34 in `openspec/changes/archive/2026-12-17-core-domain-model/decisions.md`): a button that fills the plan from the household's recipes and can be pressed again until the plan fits. The design needs the button and a short text for it
+- Design components only the assignment uses, from the Figma file's Design System page (`app-design-system` D2, D4): Stepper and the day-count picker
 
 ## Out of scope
 - Editing/removing assigned meals (not in brief)

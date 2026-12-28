@@ -19,6 +19,7 @@ FCM integration on Android and iOS (APNs), notification permission flow, device 
 - Repository interface for device token registration and preferences
 - Notification preferences screen: enable, reminder time (default 10:00)
 - Tap on notification opens the planner
+- Design component only this feature uses, from the Figma file's Design System page (`app-design-system` D2, D4): Time Wheel
 
 ## Out of scope
 - Sending and scheduling (`be-notifications`)

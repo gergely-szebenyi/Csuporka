@@ -25,6 +25,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppPaperBackground
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
@@ -46,8 +47,8 @@ internal const val SUB_SCREEN_TEXT = "Test sub-screen"
 internal data object TestSubRoute
 
 /**
- * The shell in a window [widthDp] wide, in the light [CsuporkaTheme] as `App()` shows it, with
- * the test sub-screen in the Tervező tab.
+ * The shell in a window [widthDp] wide, on the paper in the light [CsuporkaTheme] as `App()` shows
+ * it, with the test sub-screen in the Tervező tab.
  * [onNavController] receives the shell's controller on every composition.
  */
 @Composable
@@ -56,7 +57,9 @@ internal fun ShellContent(widthDp: Int, onNavController: (NavHostController) -> 
         CsuporkaTheme(darkTheme = false) {
             val navController = rememberNavController()
             onNavController(navController)
-            AppNavigation(navController = navController, extraDestinations = { testSubScreen() })
+            AppPaperBackground(Modifier.fillMaxSize()) {
+                AppNavigation(navController = navController, extraDestinations = { testSubScreen() })
+            }
         }
     }
 }

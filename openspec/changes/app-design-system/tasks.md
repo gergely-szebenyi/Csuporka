@@ -36,21 +36,21 @@
   - `grep -rn "adaptive" mobile/shared gradle/libs.versions.toml` finds nothing;
   - the existing `AppNavigationUiTest` passes unchanged on the iOS simulator and on the Android emulator;
   - `AppNavigationRestorationUiTest` passes on the Android emulator.
-- [ ] 4.2 Switch `App()` to `CsuporkaTheme` with `AppPaperBackground` and the insets, and give the three placeholders the paper background (design, "Edge to edge and system bars", "Navigation"; D15, D16). Extend `AppNavigationUiTest` with the icon and label check, and `ThemeUiTest` with the font-scale bar check (specs `mobile/app-navigation`, `mobile/app-theme`). Verify that both tests pass on the iOS simulator and on the Android emulator.
-- [ ] 4.3 Check the app by hand on the Android emulator and the iOS simulator, using the list in design ("Tests", "By hand"), and report what was seen. If the iOS status bar icons do not follow the theme, apply the fix in design ("Edge to edge and system bars"). Verify that every item on the list was checked on both platforms.
+- [x] 4.2 Switch `App()` to `CsuporkaTheme` with `AppPaperBackground` and the insets, and give the three placeholders the paper background (design, "Edge to edge and system bars", "Navigation"; D15, D16). Extend `AppNavigationUiTest` with the icon and label check, and `ThemeUiTest` with the font-scale bar check (specs `mobile/app-navigation`, `mobile/app-theme`). Verify that both tests pass on the iOS simulator and on the Android emulator.
+- [x] 4.3 Check the app by hand on the Android emulator and the iOS simulator, using the list in design ("Tests", "By hand"), and report what was seen. If the iOS status bar icons do not follow the theme, apply the fix in design ("Edge to edge and system bars"). Verify that every item on the list was checked on both platforms.
 
 ## 5. Documentation
 
-- [ ] 5.1 Update the docs:
+- [x] 5.1 Update the docs:
   - `docs/breakdown/chunks/06-app-design-system.md`: a "Changes" section naming this change. "Done when" becomes previews of every component in light and dark (D6). Answer the open questions (D5, D8, D9, D11), and add the app icon and launch screen as a deferred question.
-  - Chunks 11, 12, 13, 14 and 17: the components they now build (D4).
+  - Chunks 10, 11, 12, 13 and 16: the components they now build (D4). (Corrected during apply: the chunks D4 names are household, notifications, planner, recipes and assign.)
   - `mobile/AGENTS.md` §3: add "Decided in `app-design-system`", update "Current state", and drop the `NavigationSuiteScaffold` line from the shell decisions' current wording.
-  - `docs/breakdown/OVERVIEW.md`: the `mobile/` current state.
+  - `docs/breakdown/OVERVIEW.md`: the `mobile/` current state, and chunk 06's "Done when" in `graph.json` and `graph.html`.
 
   Verify that every decision the docs cite exists in this change's decisions.md, and that `grep -rn "showcase\|NavigationSuiteScaffold" docs mobile/AGENTS.md` finds only historical mentions.
 
 ## 6. Final checks
 
-- [ ] 6.1 Verify that `./gradlew build` passes in `mobile/`, that `./gradlew build` passes in `contract/` and in `backend/` (the catalog changed), and that `openspec validate app-design-system --strict` reports the change valid.
-- [ ] 6.2 Verify that `git status` lists no `local.properties`, no secret file and no build output among the files to commit.
+- [x] 6.1 Verify that `./gradlew build` passes in `mobile/`, that `./gradlew build` passes in `contract/` and in `backend/` (the catalog changed), and that `openspec validate app-design-system --strict` reports the change valid.
+- [x] 6.2 Verify that `git status` lists no `local.properties`, no secret file and no build output among the files to commit.
 - [ ] 6.3 After the user approves the commits and the push, verify on GitHub (`gh run list`, `gh run view`) that the mobile workflow's `android` and `ios` jobs pass on that push, and that the contract and backend workflows pass. If a job is cancelled because no runner was available, re-run it.

@@ -3,6 +3,11 @@ package com.prekogdevs.csuporka.mobile.app
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -34,8 +39,9 @@ import org.jetbrains.compose.resources.stringResource
 private val RailFromWidth = 600.dp
 
 /**
- * The tabs and their screens: the Bottom Nav below 600dp, the Nav Rail from 600dp (D13).
- * It needs [com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme] around it.
+ * The tabs and their screens: the Bottom Nav below 600dp, the Nav Rail from 600dp (D13). The
+ * screens keep clear of the system bars on every edge that the bar or the rail does not pad (D16).
+ * It draws no background, and it needs [com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme] around it.
  * [extraDestinations] are added inside the Tervező tab's graph; only tests pass them.
  */
 @Composable
@@ -70,11 +76,15 @@ internal fun AppNavigation(
                     TabItem(tab, tab == selectedTab, onSelect, NavPlacement.Rail, Modifier.fillMaxWidth())
                 }
             }
-            Box(Modifier.weight(1f)) { screens(Modifier.fillMaxSize()) }
+            Box(Modifier.weight(1f).windowInsetsPadding(WideContentInsets)) {
+                screens(Modifier.fillMaxSize())
+            }
         }
     } else {
         Column(modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) { screens(Modifier.fillMaxSize()) }
+            Box(Modifier.weight(1f).windowInsetsPadding(NarrowContentInsets)) {
+                screens(Modifier.fillMaxSize())
+            }
             AppBottomNav {
                 TopLevelTab.BAR_ORDER.forEach { tab ->
                     TabItem(tab, tab == selectedTab, onSelect, NavPlacement.Bar, Modifier.weight(1f))
@@ -83,6 +93,16 @@ internal fun AppNavigation(
         }
     }
 }
+
+/** The screens' insets beside the Nav Rail, which pads the start and the vertical edges itself. */
+private val WideContentInsets: WindowInsets
+    @Composable get() = WindowInsets.safeDrawing.only(
+        WindowInsetsSides.Top + WindowInsetsSides.End + WindowInsetsSides.Bottom,
+    )
+
+/** The screens' insets above the Bottom Nav, which pads the bottom edge itself. */
+private val NarrowContentInsets: WindowInsets
+    @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
 
 /** A tab with an icon is a Nav Item; Tervező, without one, is the Nav Pot Item. */
 @Composable

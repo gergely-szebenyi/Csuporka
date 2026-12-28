@@ -132,13 +132,13 @@ The collection has 47 color variables, more than the "about 26" in decisions.md 
 - `CsuporkaTheme` reads the window width from `LocalWindowInfo.current.containerDpSize.width`, the same source that `AppNavigation` uses for the 600dp switch. It provides the result as `LocalSizeVariant`.
 - The tokens that differ by size, such as `displayHero` against `displayHeroCompact`, stay separate tokens as in Figma. The components choose between them by `LocalSizeVariant`. For example, `AppPageTitle` uses Hero or Hero Compact, and the bottom bar uses the Large or Small item sizes.
 
-### Large text (D11)
+### Large text (D11, D42)
 
-Figma's heights become `heightIn(min = …)`, never a fixed `height`. Components put text in rows that can wrap and grow. The bottom bar and the rail size themselves to their content. A `*UiTest` sets `fontScale = 2f` and checks that the bar is taller and every label is shown.
+Figma's heights become `heightIn(min = …)`, never a fixed `height`. Components put text in rows that can wrap and grow. The bottom bar and the rail size themselves to their content. The nav labels are the one exception: they stay on one line and shrink with `TextAutoSize.StepBased` (no smaller than 6sp, no larger than the style's size) when they would be wider than their item (D42). A `*UiTest` sets `fontScale = 2f` and checks that the bar is taller and every label is shown whole.
 
 ### Edge to edge and system bars (D16)
 
-- `App()` draws `AppPaperBackground` over the whole window. The content gets `WindowInsets.safeDrawing` as padding, apart from the edges where the bar or the rail already takes the insets. The bottom bar pads itself with the navigation-bar inset; the rail pads itself with the start and vertical insets.
+- `App()` draws `AppPaperBackground` over the whole window, and nothing else draws the paper behind a screen, so the grid runs on unbroken below the status bar (D41). `AppNavigation` pads the screens with `WindowInsets.safeDrawing`, apart from the edges where the bar or the rail already takes the insets: above the bar, the top and the sides; beside the rail, the top, the end and the bottom. The bottom bar pads itself with the navigation-bar inset; the rail pads itself with the start and vertical insets.
 - **Android:** `enableEdgeToEdge()` already uses `SystemBarStyle.auto`, which picks dark or light status bar icons from the system's dark-mode setting. Because the theme follows the same setting (D5), the icons always match. No change is needed in `MainActivity`.
 - **iOS:** the default status bar style follows the system appearance in the same way. This is checked by hand on the simulator in both modes. If it does not follow, `MainViewController` sets the style from the theme.
 
@@ -186,7 +186,7 @@ The other components, Paper Background, Margin Line, Page Title, Note, Empty Sta
 
 Each component file ends with `@Preview` functions for each state, in light and dark, through a private `CsuporkaPreview(darkTheme) { … }` helper (D6).
 
-### Navigation (D13, D15, D39, D40)
+### Navigation (D13, D15, D39, D40, D41, D42)
 
 - `AppNavigation` keeps its `NavHost`, `selectTab` and the tab order lists. `NavigationSuiteScaffold` is replaced:
   - below 600dp, a `Column` with the content above `AppBottomNav`;
@@ -199,7 +199,7 @@ Each component file ends with `@Preview` functions for each state, in light and 
 - `AppBottomNav` and `AppNavRail` take their items as a slot (`RowScope`, `ColumnScope`). Their system-bar padding is the larger of Figma's value and the inset: the bar's bottom is at least 18 (Small: 10), the rail's top at least 56 (D39).
 - The `NavHost` is a `movableContentOf`, so the screens keep their composition when the window crosses 600dp.
 - `AppNavigation` needs `CsuporkaTheme` around it. Task 4.1 switches `App()` from `MaterialTheme` to `CsuporkaTheme` so the app keeps running; task 4.2 adds the paper background and the insets.
-- The placeholder screens wrap their label in `AppPaperBackground`, using a text style from the theme (D15). `App()` swaps `MaterialTheme` for `CsuporkaTheme`.
+- The placeholder screens draw only their label, in `displayTitle` and the ink color, on the paper that `App()` draws (D15, D41). `App()` swaps `MaterialTheme` for `CsuporkaTheme`.
 - The `compose-material3-adaptiveNavigationSuite` catalog entry and its `implementation` line are removed. Nothing else uses material3-adaptive or `androidx.window`.
 
 ### Strings
@@ -221,9 +221,9 @@ Each component file ends with `@Preview` functions for each state, in light and 
   - `AppShoppingItemUiTest`: tapping the name checks and unchecks the item; one checkbox node with the name and the state.
   - `AppListRowUiTest`: a row with a toggle is one switch with its title, and tapping the title turns it on (D34).
   - `AppLoadingUiTest`: the caption is shown. On the test clock, a point just above the drawn honey's top is the pot's inside color at the start and honey 750 ms (half a wave) later; with `LocalReducedMotion` it is still the inside color 750 ms later.
-  - `ThemeUiTest`: `darkTheme = true` gives the dark `bg`. A `fontScale` of 2 makes the bottom bar taller and shows every label.
+  - `ThemeUiTest`: `darkTheme = true` gives the dark `bg`. A `fontScale` of 2 makes the bottom bar taller and shows every label whole, with no visual overflow.
   - `AppNavPotItemUiTest`: a tap on the part of the pot that rises above the bar selects the tab.
-- **`AppNavigationUiTest`:** existing tests unchanged, plus one check that each tab has its icon and announces only its label. `AppNavigationRestorationUiTest` is unchanged. Their shared `ShellContent` wraps the shell in the light `CsuporkaTheme`.
+- **`AppNavigationUiTest`:** existing tests unchanged, plus one check that each tab has its icon and announces only its label. `AppNavigationRestorationUiTest` is unchanged. Their shared `ShellContent` wraps the shell in the light `CsuporkaTheme` and the paper, as `App()` does.
 - **By hand, on the Android emulator and the iOS simulator:**
   - light and dark, and switching between them while the app is open;
   - the 360, 393 and 820 point sizes;

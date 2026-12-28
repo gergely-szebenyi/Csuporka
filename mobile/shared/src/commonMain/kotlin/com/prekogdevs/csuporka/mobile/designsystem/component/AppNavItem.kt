@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import org.jetbrains.compose.resources.DrawableResource
@@ -42,6 +44,9 @@ private val NavUnderlineWidth = 46.dp
 private val NavUnderlineHeight = 6.dp
 private val BarItemGap = 4.dp
 private val RailItemGap = 5.dp
+
+/** The smallest a label shrinks to when the system text size makes it wider than its item (D42). */
+private val NavLabelMinFontSize = 6.sp
 
 /** The gap between an item's parts in [placement]. */
 internal fun navItemGap(placement: NavPlacement): Dp = when (placement) {
@@ -110,14 +115,21 @@ internal fun NavItemColumn(
 internal fun navContentColor(selected: Boolean) =
     if (selected) CsuporkaTheme.colors.onSurface else CsuporkaTheme.colors.onSurfaceVariant
 
-/** The label, and below it the honey underline when [selected], or its empty room when not. */
+/**
+ * The label, and below it the honey underline when [selected], or its empty room when not. The
+ * label grows with the system text size, on one line; if it gets wider than the item, it shrinks
+ * just enough to fit (D42).
+ */
 @Composable
 internal fun NavLabelAndUnderline(label: String, selected: Boolean) {
+    val style = CsuporkaTheme.typography.labelSmall
     Text(
         text = label,
-        style = CsuporkaTheme.typography.labelSmall,
+        style = style,
         color = navContentColor(selected),
         textAlign = TextAlign.Center,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = NavLabelMinFontSize, maxFontSize = style.fontSize),
     )
     Box(Modifier.width(NavUnderlineWidth)) {
         if (selected) {

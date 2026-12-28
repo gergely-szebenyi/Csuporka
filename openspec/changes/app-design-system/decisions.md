@@ -337,6 +337,22 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - **Why**: Nothing jumps when the user switches tabs.
 - **Depends on**: D13
 
+### D41: Who draws the paper
+
+- **Question**: The screens start below the status bar. If both `App()` and each screen draw the paper, the two grids are shifted against each other and a horizontal line breaks at the status bar's lower edge. Figma's grid runs on unbroken from the top of the window. Who draws the paper?
+- **Decision**: Only `App()`, once under the whole window. The screens draw no background of their own; the placeholders draw only their label. Decided by the user during apply, on 2026-12-28.
+- **Alternatives**: `App()` and the placeholders both draw it, with the break below the status bar.
+- **Why**: The grid stays continuous, as in Figma.
+- **Depends on**: D15, D16
+
+### D42: Nav labels at a very large text size
+
+- **Question**: At twice the default text size, "Bevásárlás" is about 150 points wide, wider than a third of a 393-point bar (131), so it is cut off or breaks. How does a nav label fit?
+- **Decision**: Nav Item and Nav Pot Item labels grow with the system text size on one line, and shrink just enough to fit when they would be wider than their item. All other text keeps growing without a limit (D11). Decided by the user during apply, on 2026-12-28.
+- **Alternatives**: Items as wide as their content instead of equal thirds (fits at 2×, not at the larger iOS accessibility sizes, and differs from Figma); breaking the word across two lines without a hyphen.
+- **Why**: Every label stays whole on one line at any text size.
+- **Depends on**: D11, D13
+
 ## Facts
 
 - The Figma file's pages: "🍯 Design System" (`0:1`), seven screen pages (`3:2`–`3:8`), "🧪 Logó változatok" (`43:256`) — source: Figma `get_metadata` without a node.

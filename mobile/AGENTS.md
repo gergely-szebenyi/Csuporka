@@ -62,9 +62,8 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - Presentation: MVI with State, Action and Event, and the Root/Screen split
     (`kmp-presentation-mvi`). The first feature chunk applies it; the placeholders have no
     ViewModel.
-  - Tabs Bevásárlás, Tervező and Profil, labels only, Tervező first. A bottom bar below 600dp, a
-    navigation rail from 600dp (material3-adaptive `NavigationSuiteScaffold`). Both look like
-    placeholders until `app-design-system`.
+  - Tabs Bevásárlás, Tervező and Profil, Tervező first. A bottom bar below 600dp, a navigation
+    rail from 600dp; `app-design-system` gives them the Figma look.
   - Koin starts on the platform side: `CsuporkaApplication` on Android, `iOSApp.init()` on iOS,
     both through the shared `initKoin()`. `appModules` in `.app` lists every module.
   - The build's environment (`local`, `staging`, `production`) comes from the Gradle property
@@ -94,13 +93,34 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
     contract's `validateRecipe` and gives `DataError.Validation`, as a 400 response does.
   - The Hungarian labels of the categories and units are the string resources `category_*` and
     `unit_*`, reached through `Category.label` and `MeasurementUnit.label`.
+- **Decided in `app-design-system`** (decisions of that OpenSpec change):
+  - The Figma file is the whole look. The design system is in `.designsystem`: `.theme` (tokens,
+    fonts, `CsuporkaTheme`), `.icon` (`CsuporkaIcons`) and `.component`. Components are named with
+    the `App` prefix (`AppButton`) and are `internal`.
+  - `CsuporkaTheme` holds the Figma variables as Kotlin tokens (`CsuporkaTheme.colors.honey`,
+    `.typography`, `.spacing`, …) and maps Material 3's color scheme and typography from them.
+    Components read the tokens; hex values exist only in `Colors.kt`.
+  - Light and dark follow the system setting, with no in-app switch. Below 380dp the small-phone
+    sizes apply (`CsuporkaTheme.sizeVariant`). Text follows the system text size with no limit,
+    and rows grow with it; only the nav labels shrink to fit their tab. Reduced motion comes from
+    the system setting (`LocalReducedMotion`).
+  - Fonts are the five static TTFs in `composeResources/font`; icons, illustrations and the logo
+    are vector drawables in `composeResources/drawable`, reached through `CsuporkaIcons`.
+  - A component belongs in the design system when the app frame or two features use it;
+    otherwise it is built in its feature chunk. Components are shown only through `@Preview`s in
+    light and dark; there is no showcase screen. Interactive behavior has `*UiTest`s; there are
+    no screenshot tests.
+  - `App()` draws the paper under the whole window, edge to edge; screens draw no background of
+    their own. The Bottom Nav and the Nav Rail take their own system-bar insets, and
+    `AppNavigation` pads the screens on the other edges.
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
   and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
   `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds
   `:shared` as the framework `Shared`. Versions come from `../gradle/libs.versions.toml`; there is
   no catalog inside `mobile/`. `:shared` depends on `com.prekogdevs.csuporka:contract` in
   `commonMain`, built from `../contract`. Modules refer to each other through typesafe accessors
-  (`projects.shared`). The app shows the navigation shell with a placeholder screen per tab. Koin
+  (`projects.shared`). The app shows the Figma Bottom Nav or Nav Rail with a placeholder screen per
+  tab on the paper. `.designsystem` holds the theme, the icons and the shared components. Koin
   provides only the `Environment`. `.domain` holds the `Result` and error types, the domain
   models, the recipe check and the category and unit labels; no screen uses them yet. Ktor is not
   added yet (`app-api-client`).

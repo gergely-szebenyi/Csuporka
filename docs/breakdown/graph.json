@@ -67,7 +67,7 @@
       "area": "app",
       "size": "M",
       "summary": "New visual language (old design as loose inspiration only): color/typography/spacing tokens, light/dark theme, base components (buttons, inputs, chips with check/cross states, day cards, list items, dialogs), branded Csupor nav item.",
-      "doneWhen": "Theme and components render in a showcase screen on Android and iOS.",
+      "doneWhen": "Every component has a preview in light and in dark that renders on Android and iOS.",
       "dependsOn": [
         "app-scaffolding"
       ]
