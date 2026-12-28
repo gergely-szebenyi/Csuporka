@@ -1,28 +1,35 @@
 package com.prekogdevs.csuporka.backend.probe
 
-import com.prekogdevs.csuporka.backend.common.test.PostgresTestConfig
+import com.prekogdevs.csuporka.backend.EndToEndTest
+import com.prekogdevs.csuporka.backend.authenticatedClient
+import com.prekogdevs.csuporka.backend.common.security.AccessTokenIssuer
+import com.prekogdevs.csuporka.backend.identity.test.IdentityFixtures
+import org.springframework.beans.factory.annotation.Autowired
 import com.prekogdevs.csuporka.contract.error.ErrorCode
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
-import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.client.RestTestClient
 
 /** Paths and methods no endpoint has get 404 `ROUTE_NOT_FOUND` (`api-errors`, "Unknown routes"). */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(PostgresTestConfig::class)
+@EndToEndTest
 class RouteEndToEndTest {
 
     @LocalServerPort
     private var port: Int = 0
 
+    @Autowired
+    private lateinit var identity: IdentityFixtures
+
+    @Autowired
+    private lateinit var tokens: AccessTokenIssuer
+
     private lateinit var client: RestTestClient
 
     @BeforeEach
     fun setUp() {
-        client = RestTestClient.bindToServer().baseUrl("http://localhost:$port").build()
+        client = authenticatedClient(port, identity, tokens)
     }
 
     @Test

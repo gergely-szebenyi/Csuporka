@@ -1,12 +1,14 @@
 package com.prekogdevs.csuporka.backend.probe
 
-import com.prekogdevs.csuporka.backend.common.test.PostgresTestConfig
+import com.prekogdevs.csuporka.backend.EndToEndTest
+import com.prekogdevs.csuporka.backend.authenticatedClient
+import com.prekogdevs.csuporka.backend.common.security.AccessTokenIssuer
+import com.prekogdevs.csuporka.backend.identity.test.IdentityFixtures
+import org.springframework.beans.factory.annotation.Autowired
 import com.prekogdevs.csuporka.contract.error.ErrorCode
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
-import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.server.LocalServerPort
-import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.test.json.JsonCompareMode
 import org.springframework.test.web.servlet.client.RestTestClient
@@ -15,18 +17,23 @@ import org.springframework.test.web.servlet.client.RestTestClient
  * The backend's JSON settings over real HTTP: the `api-conventions` formats, and 400
  * `MALFORMED_REQUEST` for every body `api-errors` calls malformed.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(PostgresTestConfig::class)
+@EndToEndTest
 class JsonEndToEndTest {
 
     @LocalServerPort
     private var port: Int = 0
 
+    @Autowired
+    private lateinit var identity: IdentityFixtures
+
+    @Autowired
+    private lateinit var tokens: AccessTokenIssuer
+
     private lateinit var client: RestTestClient
 
     @BeforeEach
     fun setUp() {
-        client = RestTestClient.bindToServer().baseUrl("http://localhost:$port").build()
+        client = authenticatedClient(port, identity, tokens)
     }
 
     @Test

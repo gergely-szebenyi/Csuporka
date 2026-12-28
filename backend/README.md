@@ -51,20 +51,17 @@ In IntelliJ IDEA, run `CsuporkaApplication` with a Spring Boot run configuration
 arguments).
 
 The profile is required. Without one, the backend uses the server configuration, which reads
-`DB_URL`, `DB_USERNAME` and `DB_PASSWORD` from the environment, and it fails to start when they
-are missing. The profiles are:
+`DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `ACCESS_TOKEN_KEY` (the access-token signing key,
+Base64, at least 32 bytes: `openssl rand -base64 32`) from the environment, and it fails to start
+when any of them is missing. The `local` profile has its own development key. The profiles are:
 
 | Profile | Used on | Database | Log format |
 |---|---|---|---|
 | `local` | a developer machine | the compose database above | plain text |
-| `staging` | the staging server | `DB_*` environment variables | JSON (Logstash) |
-| `prod` | the production server | `DB_*` environment variables | JSON (Logstash) |
+| `staging` | the staging server | `DB_*` environment variables (plus `ACCESS_TOKEN_KEY`) | JSON (Logstash) |
+| `prod` | the production server | `DB_*` environment variables (plus `ACCESS_TOKEN_KEY`) | JSON (Logstash) |
 
 The backend does not read a `.env` file.
-
-At startup Flyway logs `WARN ... No migrations found. Are your locations set up correctly?`.
-That is expected until the first migration is added (chunk `be-common`); the backend still
-starts.
 
 ## Container image
 

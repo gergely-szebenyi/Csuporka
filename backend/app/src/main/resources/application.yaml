@@ -39,3 +39,9 @@ management:
       enabled: false
     ping:
       enabled: true
+
+csuporka:
+  security:
+    # The access-token signing key, Base64, at least 32 bytes (openssl rand -base64 32).
+    # Servers set ACCESS_TOKEN_KEY; no default, so a missing key stops the app at startup.
+    access-token-key: ${ACCESS_TOKEN_KEY}

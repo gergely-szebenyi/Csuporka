@@ -3,6 +3,7 @@ package com.prekogdevs.csuporka.backend.probe
 import com.prekogdevs.csuporka.backend.common.error.ConflictException
 import com.prekogdevs.csuporka.backend.common.error.FieldValidationException
 import com.prekogdevs.csuporka.backend.common.error.NotFoundException
+import com.prekogdevs.csuporka.backend.common.security.CurrentUser
 import com.prekogdevs.csuporka.contract.error.ErrorCode
 import com.prekogdevs.csuporka.contract.recipe.Category
 import com.prekogdevs.csuporka.contract.recipe.MeasurementUnit
@@ -13,6 +14,7 @@ import kotlin.uuid.Uuid
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.springframework.http.HttpStatus
+import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
@@ -46,6 +48,11 @@ class ProbeController {
         if (fieldErrors.isNotEmpty()) throw FieldValidationException(fieldErrors)
     }
 
+    /** The sample protected endpoint: who the token belongs to and their household right now. */
+    @GetMapping("/me")
+    fun me(@AuthenticationPrincipal currentUser: CurrentUser): ProbeMe =
+        ProbeMe(currentUser.userId, currentUser.householdId, currentUser.sessionId)
+
     @GetMapping("/missing")
     fun missing(): Nothing = throw NotFoundException()
 
@@ -65,6 +72,8 @@ class ProbeController {
 }
 
 data class ProbeItem(val id: Uuid)
+
+data class ProbeMe(val userId: Uuid, val householdId: Uuid, val sessionId: Uuid)
 
 data class ProbeDays(val from: LocalDate)
 

@@ -58,6 +58,15 @@ These rules come before everything else in this file and in every skill.
   `flyway`, so a new module adds no Flyway configuration. A committed migration is never edited.
   Hibernate only validates the schema (`ddl-auto: validate`), and open-in-view is off. The
   current time comes from the `Clock` bean in `:app`'s `ApplicationConfig`.
+- **Security (change `be-common-security`):** `:common`'s `common.security` issues and checks
+  access tokens (`AccessTokenIssuer`, `AccessTokenConfig`: `HS256` only, claims `sub`, `sid`, `iat`,
+  `exp`, 15 minutes, zero clock skew), defines `CurrentUser` and `CurrentHouseholdLookup`
+  (implemented by `:identity`'s `UserHouseholdLookup`), and writes 401 `UNAUTHENTICATED` through
+  `ProblemAuthenticationEntryPoint`. `:app`'s `security.SecurityConfig` holds the filter chain:
+  sign-in and refresh public, the rest of `/api/**` authenticated, everything outside `/api`
+  public; `ApiBearerTokenResolver` reads the `Authorization` header only on protected API paths.
+  Controllers take `@AuthenticationPrincipal currentUser: CurrentUser`; services get IDs as
+  parameters. A new endpoint outside `/api` needs its own rule in `SecurityConfig`.
 - **Runtime (change `be-scaffolding-database`):** profiles `local`, `staging` and `prod` (see §9);
   Flyway applies pending migrations at startup; the only exposed management endpoint is `GET /actuator/health`, a public liveness check answering exactly
   `{"status":"UP"}`. `:common` has test fixtures (`common/src/testFixtures/`) with the shared
@@ -117,6 +126,10 @@ The clients are mobile apps, so the API must be type-safe end to end.
 
 - Our own auth with **Spring Security**, following **spring-security**: HMAC-signed JWT access tokens
   issued by the app, and opaque, hashed, rotating refresh tokens. **No Supabase Auth.**
+- **What exists (change `be-common-security`):** token checking, the current-user principal and
+  `AccessTokenIssuer`, which `be-auth` calls; sign-in, refresh, logout and sessions come with
+  `be-auth`. After logout an access token keeps working until it expires (no session check per
+  request); a deleted user's tokens fail at once because the user is looked up on every request.
 - In v1, sign-in is Google and Apple only (see the `be-auth` chunk). The skill's password,
   email-verification and forgot-password parts are out of scope unless I bring them in.
 - **No rate limiting in v1 (overrides the skill):** don't build the skill's per-IP or per-email
@@ -173,6 +186,14 @@ Every kind of test is expected:
   `:app`'s Flyway and JPA settings. `IdentityPersistenceTest` is not transactional: it truncates
   the module's tables before each test, so a constraint failure is seen as the app sees it.
   `SchemaPlacementTest` in `:app` checks that no table is in `public`.
+- Every `:app` test class is annotated `@EndToEndTest` (the app on a random port, the shared
+  Postgres, the test signing key, `TestClockConfig`, `IdentityFixturesConfig` and
+  `FailingLookupConfig`), so all share one context. Protected endpoints are called with
+  `authenticatedClient(port, identity, tokens)` or `.bearer(token)`, with tokens from the real
+  `AccessTokenIssuer` for users from `IdentityFixtures` (`:identity` test fixtures); never a
+  hand-built security context. `MutableClock` (`:common` test fixtures) is the `Clock` in tests and
+  moves token expiry. `SecurityEndToEndTest` covers the token rules; `GET /api/probe/me` is the
+  sample protected endpoint.
 - Assertions use AssertK. Tests run on the JUnit Platform without a profile, on the base
   configuration.
 - `./gradlew build` needs a running container runtime (OrbStack on the developer machine; GitHub's
@@ -208,6 +229,10 @@ Step-by-step setup for a developer machine (OrbStack, IntelliJ run configuration
   `DB_USERNAME` and `DB_PASSWORD`, with no defaults; the servers set them. `application-local.yaml`
   overrides them with the compose database's values (`csuporka` / `csuporka` / `csuporka` on
   `localhost:5432`), which are not secrets.
+- The access-token signing key is `csuporka.security.access-token-key`, read from
+  `ACCESS_TOKEN_KEY` (Base64, at least 32 bytes, `openssl rand -base64 32`) with no default; the
+  app does not start without it. `application-local.yaml` sets a fixed development key, which is
+  not a secret. Tests set their own key in `@EndToEndTest`.
 - `application-staging.yaml` and `application-prod.yaml` switch the console log to Logstash JSON.
   No profile turns on SQL statement, SQL parameter or request logging.
 - The app does not read a `.env` file. A leftover `.env` stays git-ignored: **never read, print or
