@@ -54,6 +54,17 @@ These rules come before everything else in this file and in every skill.
   sets no profile. `Dockerfile.dockerignore` decides what the build sees and always excludes `.env`
   files. The backend CI workflow's `image` job starts the image with the `local` profile against a
   throwaway PostgreSQL and checks the health endpoint; nothing is pushed to a registry.
+- **Errors and JSON (change `be-common-errors`):** `:common` owns both. `common.json` makes
+  Jackson read and write `Uuid`, `Instant`, `LocalDate` and `LocalTime` with the contract's
+  serializers and reads strictly: no scalar coercion, no float-to-int, `null` only in nullable
+  fields, every constructor parameter required (also nullable ones), unknown fields ignored.
+  `common.web` converts UUID and calendar-day path variables and query parameters the same way.
+  `common.error` writes every error as the contract's `ProblemDto` (`application/problem+json`,
+  whatever `Accept` says) through `ProblemResponseWriter`, with the fixed text in `ErrorCatalog`;
+  `GlobalExceptionHandler` maps exceptions and `ProblemErrorController` replaces Spring Boot's
+  `/error`. Controllers call the contract validator and throw `FieldValidationException` when it
+  returns errors, and throw `NotFoundException` or `ConflictException(code)`; no Bean Validation.
+  Only 500s are logged (`ERROR` with the stack trace); 4xx never are.
 - **Build logic:** convention plugins live in the included build `build-logic/` and are applied by id,
   not through the catalog: `csuporka.backend.kotlin.jvm` (toolchain, warnings as errors),
   `csuporka.backend.spring.module` (Spring Boot BOM as a `platform()`, adds `:common` to every other
@@ -138,6 +149,11 @@ Every kind of test is expected:
   `@ServiceConnection`, so `DB_*` settings never reach a test. Import it with
   `@Import(PostgresTestConfig::class)` and keep test configurations identical, so tests share one
   cached context and one container. The example is `HealthEndToEndTest` in `:app`.
+- `:app`'s test sources have a probe controller under `/api/probe` (package `probe`, never in the
+  jar) that echoes a contract-shaped body, takes a UUID path variable and a date query parameter,
+  and throws each `:common` exception. `JsonEndToEndTest`, `ErrorEndToEndTest` and
+  `RouteEndToEndTest` call it over HTTP and check the JSON formats and the exact problem bodies
+  with `expectProblem(code)` from `ProblemBodies.kt`.
 - Assertions use AssertK. Tests run on the JUnit Platform without a profile, on the base
   configuration.
 - `./gradlew build` needs a running container runtime (OrbStack on the developer machine; GitHub's
