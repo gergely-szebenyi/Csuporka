@@ -18,7 +18,7 @@
 ## 4. Documentation and check
 
 - [x] 4.1 Update `backend/AGENTS.md` §3 (error handling and JSON settings live in `:common`, controllers throw its exceptions and call the contract validators) and §7 (the probe controller and its end-to-end tests); verify the text matches the code
-- [ ] 4.2 Run `./gradlew build` in `backend/` and verify it passes; after the push, verify the backend CI workflow is green
+- [x] 4.2 Run `./gradlew build` in `backend/` and verify it passes; after the push, verify the backend CI workflow is green
 
 ## Workflow follow-up
 

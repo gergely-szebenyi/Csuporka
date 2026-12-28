@@ -64,8 +64,15 @@ Jelölés: `[x]` már volt kvízen (dátummal), `[ ]` még nem volt.
 ## REST, HTTP, adatbázis
 
 - [ ] HTTP-metódusok és idempotencia (GET, POST, PUT, PATCH, DELETE).
-- [ ] Státuszkódok: 200, 201, 204, 400, 401, 403, 404, 409, 500. Mikor melyik?
-- [ ] Hibaválasz-szerződés: miért stabil hibakód (RFC 9457 problem), és miért nem a szöveg alapján dönt a kliens?
+- [x] 2026-12-28: Státuszkódok: 200, 201, 204, 400, 401, 403, 404, 409, 500. Mikor melyik?
+  - 400: maga a kérés hibás (olvashatatlan vagy szabályt sért). 401: nem tudjuk, ki vagy (hiányzó vagy rossz token). 403: tudjuk, ki vagy, de nincs jogod.
+  - Hibás UUID a path-ban és más háztartás adata: 404, nem 400 vagy 403, így a válasz nem árulja el, hogy létezik-e az elem.
+- [x] 2026-12-28: Hibaválasz-szerződés: miért stabil hibakód (RFC 9457 problem), és miért nem a szöveg alapján dönt a kliens?
+  - A kód a szerződés, a szöveg fejlesztőknek szól és változhat; az app a kódból választja a saját (magyar) szövegét.
+  - Az app `when`-je a kódon legyen kimerítő, de kell ág az ismeretlen kódra is (régi app, új backend): ilyenkor a státusz alapján dönt.
+- [x] 2026-12-28: API-kompatibilitás külön kiadott kliensnél: ismeretlen mező, hiányzó mező.
+  - Tolerant reader: az ismeretlen mezőt mindkét oldal figyelmen kívül hagyja, így új mező hozzáadása nem töri el a régi verziót.
+  - A hiányzó mező hiba, nem csendes `null`: verzióeltérést vagy bugot jelez. Mező törlése vagy átnevezése breaking change.
 - [ ] Autentikáció: mi a token (JWT), hogyan működik az access és a refresh token?
 - [ ] Index: mire jó, mi az ára?
 - [ ] JDBC, JDBC URL, DataSource, connection pool: mi micsoda?
