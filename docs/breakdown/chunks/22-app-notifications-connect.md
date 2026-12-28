@@ -7,7 +7,7 @@
 | Size | S |
 | Wave | 6 |
 | Depends on | `app-auth-connect`, `app-notifications-ui`, `be-notifications` |
-| Unlocks | `app-staging-check` |
+| Unlocks | `infra-vps` |
 
 ## Goal
 Device token registration and notification preferences wired to the backend.

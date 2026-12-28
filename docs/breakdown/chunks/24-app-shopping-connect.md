@@ -7,7 +7,7 @@
 | Size | S |
 | Wave | 6 |
 | Depends on | `app-auth-connect`, `app-shopping-ui`, `be-shopping` |
-| Unlocks | `app-staging-check` |
+| Unlocks | `infra-vps` |
 
 ## Goal
 Real shopping list data source and mapping; generation, regeneration, manual items and check-off wired to the backend.

@@ -6,7 +6,7 @@
 | Area | Mobile app (Compose Multiplatform) |
 | Size | M |
 | Wave | 4 |
-| Depends on | `app-auth-ui`, `app-api-client`, `be-auth`, `infra-vps` |
+| Depends on | `app-auth-ui`, `app-api-client`, `be-auth` |
 | Unlocks | `app-household-connect`, `app-notifications-connect`, `app-recipes-connect`, `app-shopping-connect` |
 
 ## Goal
@@ -20,22 +20,22 @@ Real sign-in on the contract types: exchange the provider ID token for JWTs, sto
 - Session-gated navigation
 
 ## Out of scope
+- Verifying Apple sign-in on Android (`app-staging-check`)
 - Feature data sources (the other `app-*-connect` chunks)
 
 ## Builds on
 - `app-auth-ui`: screens, ID tokens and the repository interface
 - `app-api-client`: HTTP pipeline
 - `be-auth`: sign-in, refresh and logout endpoints
-- `infra-vps`: the staging backend
 
 ## Provides
 - The authenticated session and HTTP pipeline every other connect chunk needs
 
 ## Done when
-- Google and Apple sign-in, refresh on expiry and logout work on Android and iOS against the staging backend
+- Google sign-in on Android and iOS, Apple sign-in on iOS, refresh on expiry and logout work against a local backend
 
 ## Decisions from the breakdown
-- Verified on staging, not only locally: Apple sign-in on Android is a web flow that needs a public HTTPS callback (decided 2026-12-17)
+- Verified against a local backend, because `infra-vps` comes at the very end. Apple sign-in on Android is a web flow that needs a public HTTPS callback, so it is verified in `app-staging-check` (decided 2026-12-28, replaces the 2026-12-17 decision to verify on staging)
 - Tokens: 15-min access, 30-day refresh
 - Connect chunks add the real data source and map contract types onto the app's domain models. They are verified against a local backend; staging is verified in `app-staging-check` (decided 2026-12-17)
 - No offline caching: every screen fetches from the backend and reloads on deliberate refresh

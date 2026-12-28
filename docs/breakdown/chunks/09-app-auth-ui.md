@@ -39,6 +39,6 @@ Login screen and auth gate, with native Google and Apple sign-in SDKs on Android
 - UI chunks build screens, ViewModels and the feature's repository interface on the app's domain models, tested with test doubles. There is no fake API layer (decided 2026-12-17)
 
 ## Open questions for the deep-dive session
-- Sign in with Apple on Android: required for v1? (If yes, its callback needs the public HTTPS staging backend, see `app-auth-connect`)
+- Sign in with Apple on Android: required for v1? (If yes, its callback needs the public HTTPS staging backend, so it is first verified in `app-staging-check`)
 - Libraries/SDKs for each provider on each platform
 - Console setup shared with `be-auth`

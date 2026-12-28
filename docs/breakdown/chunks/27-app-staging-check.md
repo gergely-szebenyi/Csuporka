@@ -5,8 +5,8 @@
 | ID | `app-staging-check` |
 | Area | Mobile app (Compose Multiplatform) |
 | Size | S |
-| Wave | 8 |
-| Depends on | `app-planner-connect`, `app-shopping-connect`, `app-household-connect`, `app-notifications-connect` |
+| Wave | 9 |
+| Depends on | `infra-vps` |
 | Unlocks | none |
 
 ## Goal
@@ -15,6 +15,7 @@ Deploy the finished backend to staging and run every flow on Android and iOS aga
 ## In scope
 - Deploy the current backend to staging with the `infra-vps` script
 - Run every flow on Android and iOS against staging: sign-in, recipes, planner, assign and random generation, shopping list, household and invite, account deletion, reminder push
+- First real check of Apple sign-in on Android, which needs the public HTTPS callback
 - Fix what only shows up on staging (configuration, TLS, console settings)
 
 ## Out of scope
@@ -22,7 +23,7 @@ Deploy the finished backend to staging and run every flow on Android and iOS aga
 - New features
 
 ## Builds on
-- Every connect chunk; the staging environment and deploy script from `infra-vps` (through `app-auth-connect`)
+- Every connect chunk; the staging environment and deploy script from `infra-vps` (which comes after every connect chunk)
 
 ## Provides
 - The first working version of Csuporka end to end

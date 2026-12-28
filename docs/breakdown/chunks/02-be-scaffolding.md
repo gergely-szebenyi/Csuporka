@@ -7,7 +7,7 @@
 | Size | M |
 | Wave | 1 |
 | Depends on | none |
-| Unlocks | `be-common`, `infra-vps` |
+| Unlocks | `be-common` |
 
 ## Goal
 Spring Boot app as its own Gradle build in `backend/`, opened in IntelliJ IDEA: layering, config profiles (local/staging/prod), PostgreSQL connection (local Docker Postgres, Supabase for envs), Flyway migrations, error handling, logging, health endpoint, CI build + test.

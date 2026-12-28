@@ -61,3 +61,9 @@
 - Draft (2026-12-17): 27 chunks, 8 waves, `--check` clean. Critical path `contract` → `be-common` → `be-recipes` → `be-planner` → `be-shopping` → `be-households` → `app-household-connect` → `app-staging-check`. Judgment calls in the draft: separate `app-api-client` (S, on contract types, tested with MockEngine, no backend edge); `be-common` owns the users and households tables, so `be-auth` drops from L to M; `be-households` also depends on `be-auth` (account deletion revokes refresh tokens); native sign-in SDKs in `app-auth-ui` and FCM in `app-notifications-ui` (both verifiable without our backend); `app-planner-connect` covers assign and random generation and depends on `app-recipes-connect` (the picker needs real recipes). Awaiting approval.
 - **Approved by user** (2026-12-17).
 - Files: rewrote the 27 chunk files (old 06 `app-fake-api` and 20 `app-integration` removed, others renumbered), OVERVIEW.md (areas, existing foundations, structural approach, waves, index, global open questions), graph.html. `mobile/AGENTS.md` §5 updated to drop the fake API. Chunk files now point to the archived `openspec/changes/archive/2026-12-17-core-domain-model/decisions.md`.
+
+## Revision — 2026-12-28: infra-vps moved to the end
+- User decision: VPS infrastructure and manual deployment can wait until the very end, when the app is finished.
+- `infra-vps` now depends on the four last connect chunks and unlocks `app-staging-check`, which depends only on it. `app-auth-connect` no longer depends on `infra-vps`. This replaces the 2026-12-17 decisions to keep `infra-vps` early and to verify `app-auth-connect` on staging.
+- Consequence: `app-auth-connect` is verified against a local backend; Apple sign-in on Android (public HTTPS callback) is first verified in `app-staging-check`.
+- 27 chunks, 9 waves. `infra-vps` is now chunk file 26; the old 08–26 moved down by one.

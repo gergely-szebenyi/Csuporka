@@ -7,7 +7,7 @@
 | Size | M |
 | Wave | 7 |
 | Depends on | `app-auth-connect`, `app-household-ui`, `be-households` |
-| Unlocks | `app-staging-check` |
+| Unlocks | `infra-vps` |
 
 ## Goal
 Real household and account data sources; profile info, household creation, QR invite, join with merge and account deletion wired to the backend.

@@ -7,7 +7,7 @@
 | Size | M |
 | Wave | 6 |
 | Depends on | `app-recipes-connect`, `app-assign-ui`, `be-planner` |
-| Unlocks | `app-staging-check` |
+| Unlocks | `infra-vps` |
 
 ## Goal
 Real plan data source and mapping; planner history, variety chips, assigning a recipe to consecutive days and random plan generation wired to the backend.
