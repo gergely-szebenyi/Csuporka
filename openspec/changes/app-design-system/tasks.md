@@ -43,7 +43,7 @@
 
 - [x] 5.1 Update the docs:
   - `docs/breakdown/chunks/06-app-design-system.md`: a "Changes" section naming this change. "Done when" becomes previews of every component in light and dark (D6). Answer the open questions (D5, D8, D9, D11), and add the app icon and launch screen as a deferred question.
-  - Chunks 10, 11, 12, 13 and 16: the components they now build (D4). (Corrected during apply: the chunks D4 names are household, notifications, planner, recipes and assign.)
+  - Chunks 10, 11, 12, 13 and 16 (`app-household-ui`, `app-notifications-ui`, `app-planner-ui`, `app-recipes-ui`, `app-assign-ui`): the components they now build (D4). The plan named them 11, 12, 13, 14 and 17, before `infra-vps` moved to the end of the breakdown on 2026-12-28 and the chunk files were renumbered.
   - `mobile/AGENTS.md` §3: add "Decided in `app-design-system`", update "Current state", and drop the `NavigationSuiteScaffold` line from the shell decisions' current wording.
   - `docs/breakdown/OVERVIEW.md`: the `mobile/` current state, and chunk 06's "Done when" in `graph.json` and `graph.html`.
 
