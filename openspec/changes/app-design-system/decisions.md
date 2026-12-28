@@ -321,6 +321,22 @@ Bring the Figma "🍯 Design System" page into the app as one change: the Figma 
 - **Why**: Figma's own Alapok rule asks for 48, as for the Toast action (D32).
 - **Depends on**: D28, D32
 
+### D39: The system bars under the Bottom Nav and next to the Nav Rail
+
+- **Question**: Figma's Bottom Nav is 88 high with the home indicator inside its bottom 18 (10 on the Small one), and the Nav Rail's 56 top padding includes the 30-high status bar. A real iPhone asks for a 34-high safe area at the bottom, Android for about 24 (gestures) or 48 (buttons). How do the two combine?
+- **Decision**: Each padding is the larger of the Figma value and the system bar's inset: the bar's bottom padding is at least 18 (Small: 10), the rail's top padding at least 56. On an iPhone with a home indicator the bar is 104 high instead of 88; the rail matches Figma on an iPad. Decided by the user during apply, on 2026-12-28.
+- **Alternatives**: Figma's 88 on an iPhone, with the labels 16 into the safe area, and the full inset on Android with buttons.
+- **Why**: The labels never sit under the home indicator or the Android buttons, with one rule on both platforms.
+- **Depends on**: D13, D16
+
+### D40: Room for the active tab's underline
+
+- **Question**: Figma draws the Nav Underline (6 high, 4 below the label) only under the active item, so an inactive item is shorter. Does the bar keep the room for it?
+- **Decision**: Every item keeps the underline's room and draws the underline only when active. The bar stays 88 (Small: 76) high, as the Figma Bottom Nav says, whichever tab is active. On the Nav Rail, when Tervező is not active, the two items below it sit 10 lower than in Figma. Decided by the user during apply, on 2026-12-28.
+- **Alternatives**: Items exactly as Figma's Nav Item, so the bar's height and the rail's items move by 4 to 10 when the tab changes.
+- **Why**: Nothing jumps when the user switches tabs.
+- **Depends on**: D13
+
 ## Facts
 
 - The Figma file's pages: "🍯 Design System" (`0:1`), seven screen pages (`3:2`–`3:8`), "🧪 Logó változatok" (`43:256`) — source: Figma `get_metadata` without a node.

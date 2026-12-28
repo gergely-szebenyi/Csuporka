@@ -1,12 +1,17 @@
 package com.prekogdevs.csuporka.mobile.app
 
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -14,15 +19,23 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.window.core.layout.WindowSizeClass
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppBottomNav
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppNavItem
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppNavPotItem
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppNavRail
+import com.prekogdevs.csuporka.mobile.designsystem.component.NavPlacement
 import com.prekogdevs.csuporka.mobile.planner.PlannerGraph
 import com.prekogdevs.csuporka.mobile.planner.plannerGraph
 import com.prekogdevs.csuporka.mobile.profile.profileGraph
 import com.prekogdevs.csuporka.mobile.shopping.shoppingGraph
 import org.jetbrains.compose.resources.stringResource
 
+/** From this window width the app shows the Nav Rail instead of the Bottom Nav (D13). */
+private val RailFromWidth = 600.dp
+
 /**
- * The tabs and their screens: a bottom bar below 600dp, a navigation rail from 600dp.
+ * The tabs and their screens: the Bottom Nav below 600dp, the Nav Rail from 600dp (D13).
+ * It needs [com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme] around it.
  * [extraDestinations] are added inside the Tervező tab's graph; only tests pass them.
  */
 @Composable
@@ -36,29 +49,54 @@ internal fun AppNavigation(
     val selectedTab = TopLevelTab.entries.firstOrNull { tab ->
         destination?.hierarchy?.any { it.hasRoute(tab.graph::class) } == true
     }
-    val isWide = currentWindowAdaptiveInfo().windowSizeClass
-        .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
-    val tabs = if (isWide) TopLevelTab.RAIL_ORDER else TopLevelTab.BAR_ORDER
+    val isWide = LocalWindowInfo.current.containerDpSize.width >= RailFromWidth
 
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            tabs.forEach { tab ->
-                item(
-                    selected = tab == selectedTab,
-                    onClick = { navController.selectTab(tab, selectedTab) },
-                    icon = {},
-                    label = { Text(stringResource(tab.label)) },
-                )
+    // The screens stay the same composition when the window crosses 600dp, so they keep their state.
+    val screens = remember(navController) {
+        movableContentOf { contentModifier: Modifier ->
+            NavHost(navController = navController, startDestination = PlannerGraph, modifier = contentModifier) {
+                plannerGraph(extraDestinations)
+                shoppingGraph()
+                profileGraph()
             }
-        },
-        modifier = modifier,
-        layoutType = if (isWide) NavigationSuiteType.NavigationRail else NavigationSuiteType.NavigationBar,
-    ) {
-        NavHost(navController = navController, startDestination = PlannerGraph) {
-            plannerGraph(extraDestinations)
-            shoppingGraph()
-            profileGraph()
         }
+    }
+    val onSelect = { tab: TopLevelTab -> navController.selectTab(tab, selectedTab) }
+
+    if (isWide) {
+        Row(modifier.fillMaxSize()) {
+            AppNavRail {
+                TopLevelTab.RAIL_ORDER.forEach { tab ->
+                    TabItem(tab, tab == selectedTab, onSelect, NavPlacement.Rail, Modifier.fillMaxWidth())
+                }
+            }
+            Box(Modifier.weight(1f)) { screens(Modifier.fillMaxSize()) }
+        }
+    } else {
+        Column(modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) { screens(Modifier.fillMaxSize()) }
+            AppBottomNav {
+                TopLevelTab.BAR_ORDER.forEach { tab ->
+                    TabItem(tab, tab == selectedTab, onSelect, NavPlacement.Bar, Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+/** A tab with an icon is a Nav Item; Tervező, without one, is the Nav Pot Item. */
+@Composable
+private fun TabItem(
+    tab: TopLevelTab,
+    selected: Boolean,
+    onSelect: (TopLevelTab) -> Unit,
+    placement: NavPlacement,
+    modifier: Modifier,
+) {
+    val label = stringResource(tab.label)
+    when (val icon = tab.icon) {
+        null -> AppNavPotItem(label, selected, { onSelect(tab) }, modifier, placement)
+        else -> AppNavItem(label, icon, selected, { onSelect(tab) }, modifier, placement)
     }
 }
 

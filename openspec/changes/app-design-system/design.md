@@ -186,7 +186,7 @@ The other components, Paper Background, Margin Line, Page Title, Note, Empty Sta
 
 Each component file ends with `@Preview` functions for each state, in light and dark, through a private `CsuporkaPreview(darkTheme) { … }` helper (D6).
 
-### Navigation (D13, D15)
+### Navigation (D13, D15, D39, D40)
 
 - `AppNavigation` keeps its `NavHost`, `selectTab` and the tab order lists. `NavigationSuiteScaffold` is replaced:
   - below 600dp, a `Column` with the content above `AppBottomNav`;
@@ -194,7 +194,11 @@ Each component file ends with `@Preview` functions for each state, in light and 
 - The width comes from `LocalWindowInfo.current.containerDpSize.width`, compared against 600dp, which replaces `currentWindowAdaptiveInfo()`. The test helper `WithWindowWidth` already provides this local and keeps working. Its KDoc is updated.
 - `TopLevelTab` gains an `icon` (`CsuporkaIcons.cart` for Bevásárlás, `CsuporkaIcons.user` for Profil). Tervező has no icon of its own; its pot item draws the logo.
 - Every item is `Modifier.selectable(selected, role = Role.Tab, onClick)` with merged semantics. The icon has `contentDescription = null`, so a screen reader reads only the label, and the tests' `hasText(label) and isSelectable()` lookup still finds exactly one node per tab.
-- The active item has the bold label with `Decor/Nav Underline` below it. Nav Pot Item draws the raised circle and uses the Large, Small or Rail size.
+- The active item has the bold label with `Decor/Nav Underline` below it. Every item keeps the underline's room, so the bar stays 88 (Small: 76) high whichever tab is active (D40). Nav Pot Item draws the raised circle and uses the Large, Small or Rail size: the items take a `NavPlacement` (Bar or Rail), and in the bar the pot picks Large or Small from `CsuporkaTheme.sizeVariant`.
+- The pot circle rises above the item's column, outside its bounds, so every tab's node has the same top. The raised part takes taps for the tab too, through a click with cleared semantics that shares the item's interaction source.
+- `AppBottomNav` and `AppNavRail` take their items as a slot (`RowScope`, `ColumnScope`). Their system-bar padding is the larger of Figma's value and the inset: the bar's bottom is at least 18 (Small: 10), the rail's top at least 56 (D39).
+- The `NavHost` is a `movableContentOf`, so the screens keep their composition when the window crosses 600dp.
+- `AppNavigation` needs `CsuporkaTheme` around it. Task 4.1 switches `App()` from `MaterialTheme` to `CsuporkaTheme` so the app keeps running; task 4.2 adds the paper background and the insets.
 - The placeholder screens wrap their label in `AppPaperBackground`, using a text style from the theme (D15). `App()` swaps `MaterialTheme` for `CsuporkaTheme`.
 - The `compose-material3-adaptiveNavigationSuite` catalog entry and its `implementation` line are removed. Nothing else uses material3-adaptive or `androidx.window`.
 
@@ -218,7 +222,8 @@ Each component file ends with `@Preview` functions for each state, in light and 
   - `AppListRowUiTest`: a row with a toggle is one switch with its title, and tapping the title turns it on (D34).
   - `AppLoadingUiTest`: the caption is shown. On the test clock, a point just above the drawn honey's top is the pot's inside color at the start and honey 750 ms (half a wave) later; with `LocalReducedMotion` it is still the inside color 750 ms later.
   - `ThemeUiTest`: `darkTheme = true` gives the dark `bg`. A `fontScale` of 2 makes the bottom bar taller and shows every label.
-- **`AppNavigationUiTest`:** existing tests unchanged, plus one check that each tab has its icon and announces only its label. `AppNavigationRestorationUiTest` is unchanged.
+  - `AppNavPotItemUiTest`: a tap on the part of the pot that rises above the bar selects the tab.
+- **`AppNavigationUiTest`:** existing tests unchanged, plus one check that each tab has its icon and announces only its label. `AppNavigationRestorationUiTest` is unchanged. Their shared `ShellContent` wraps the shell in the light `CsuporkaTheme`.
 - **By hand, on the Android emulator and the iOS simulator:**
   - light and dark, and switching between them while the app is open;
   - the 360, 393 and 820 point sizes;

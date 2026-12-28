@@ -25,6 +25,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
@@ -45,15 +46,18 @@ internal const val SUB_SCREEN_TEXT = "Test sub-screen"
 internal data object TestSubRoute
 
 /**
- * The shell in a window [widthDp] wide, with the test sub-screen in the Tervező tab.
+ * The shell in a window [widthDp] wide, in the light [CsuporkaTheme] as `App()` shows it, with
+ * the test sub-screen in the Tervező tab.
  * [onNavController] receives the shell's controller on every composition.
  */
 @Composable
 internal fun ShellContent(widthDp: Int, onNavController: (NavHostController) -> Unit) {
     WithWindowWidth(widthDp) {
-        val navController = rememberNavController()
-        onNavController(navController)
-        AppNavigation(navController = navController, extraDestinations = { testSubScreen() })
+        CsuporkaTheme(darkTheme = false) {
+            val navController = rememberNavController()
+            onNavController(navController)
+            AppNavigation(navController = navController, extraDestinations = { testSubScreen() })
+        }
     }
 }
 
@@ -65,7 +69,10 @@ private fun NavGraphBuilder.testSubScreen() {
     }
 }
 
-/** Makes [content] see a window [widthDp] wide, as `currentWindowAdaptiveInfo()` reads it. */
+/**
+ * Makes [content] see a window [widthDp] wide, as `AppNavigation` and `CsuporkaTheme` read it
+ * from `LocalWindowInfo`.
+ */
 @Composable
 private fun WithWindowWidth(widthDp: Int, content: @Composable () -> Unit) {
     val density = LocalDensity.current

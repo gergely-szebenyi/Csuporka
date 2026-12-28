@@ -32,7 +32,7 @@
 
 ## 4. Navigation and the shell
 
-- [ ] 4.1 Add Nav Item, Nav Pot Item, Bottom Nav and Nav Rail with their previews (design, "Navigation"). Then rewrite `AppNavigation` on them, reading the width from `LocalWindowInfo`, and add `icon` to `TopLevelTab`. Remove `compose-material3-adaptiveNavigationSuite` from `mobile/shared/build.gradle.kts` and from `gradle/libs.versions.toml` (D13). Verify all of the following:
+- [x] 4.1 Add Nav Item, Nav Pot Item, Bottom Nav and Nav Rail with their previews (design, "Navigation"). Then rewrite `AppNavigation` on them, reading the width from `LocalWindowInfo`, and add `icon` to `TopLevelTab`. Remove `compose-material3-adaptiveNavigationSuite` from `mobile/shared/build.gradle.kts` and from `gradle/libs.versions.toml` (D13). Verify all of the following:
   - `grep -rn "adaptive" mobile/shared gradle/libs.versions.toml` finds nothing;
   - the existing `AppNavigationUiTest` passes unchanged on the iOS simulator and on the Android emulator;
   - `AppNavigationRestorationUiTest` passes on the Android emulator.
