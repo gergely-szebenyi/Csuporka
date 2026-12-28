@@ -44,6 +44,11 @@ Real sign-in on the contract types: exchange the provider ID token for JWTs, sto
 - Secure storage library
 - ~~Refresh concurrency details~~ Answered: `openspec/specs/contract/api-auth-tokens`, "The app runs one refresh at a time"
 - What the user sees when the session expires
+- Where the app starts when the session cannot be refreshed because the backend is unreachable
 
 ## Notes from `api-conventions`
 - The `kmp-data-layer` skill's Ktor `Auth` bearer plugin refreshes on any 401: the pipeline must start a refresh only for `UNAUTHENTICATED` and never for sign-in or refresh requests (`openspec/specs/contract/api-auth-tokens`, "The app refreshes once after a 401")
+
+## Notes from the bootcamp review (2026-12-28)
+Reference only, not decisions.
+- Example of a session-gated back stack, and of clearing in-memory data and dropping late responses on logout: `SessionManager`, `SessionState`, `SessionGate` and `AppViewModel` in https://github.com/philipplackner/cardigan-mobile/tree/11-auth-boardlist-boardview-ui, and `InMemoryBoardRepository`. Real token storage and refresh are not built on that branch

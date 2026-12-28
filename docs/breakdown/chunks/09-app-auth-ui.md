@@ -42,3 +42,8 @@ Login screen and auth gate, with native Google and Apple sign-in SDKs on Android
 - Sign in with Apple on Android: required for v1? (If yes, its callback needs the public HTTPS staging backend, so it is first verified in `app-staging-check`)
 - Libraries/SDKs for each provider on each platform
 - Console setup shared with `be-auth`
+- What the app shows while the stored session is being restored at app start
+
+## Notes from the bootcamp review (2026-12-28)
+Reference only, not decisions.
+- Example of session state and an auth gate: `SessionManager`, `SessionState`, `SessionGate` and `AppViewModel` in https://github.com/philipplackner/cardigan-mobile/tree/11-auth-boardlist-boardview-ui

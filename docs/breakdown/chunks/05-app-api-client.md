@@ -45,3 +45,7 @@ Ktor HTTP client on the shared contract types: serialization, mapping the contra
 - Cleartext HTTP to the local backend on Android/iOS dev builds
 - ~~How the environment is selected per build~~ Answered: the Gradle property `csuporka.environment` (`local`, `staging`, `production`, default `local`) becomes the `Environment` constant, which Koin provides; Xcode builds pass `CSUPORKA_ENVIRONMENT` (`app-scaffolding-shell` D6, D7). This chunk maps it to the base URLs
 - User-facing error messages
+
+## Notes from the bootcamp review (2026-12-28)
+Reference only, not decisions.
+- Example of mapping connection errors and timeouts per platform (OkHttp and Darwin exceptions): `core/data/.../networking` in https://github.com/philipplackner/cardigan-mobile/tree/11-auth-boardlist-boardview-ui. It maps responses by HTTP status only; ours maps the contract error codes

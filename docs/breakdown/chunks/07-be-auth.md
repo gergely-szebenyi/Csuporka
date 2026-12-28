@@ -51,6 +51,7 @@ Google and Apple ID-token verification, user and personal household creation on 
 - ~~Multiple devices per user~~ Answered: one session per device; logout ends the current one, account deletion ends all (`openspec/specs/contract/api-auth-tokens`, "Each device has its own session")
 - Provider token verification checks signature, issuer, audience (Csuporka's client IDs), expiry and a nonce that the app creates for each sign-in and sends with the sign-in request, so that an ID token taken from another sign-in cannot be replayed; at least one test signs tokens with a test key instead of mocking the verifier
 - If Sign in with Apple ships on Android, its web-flow callback belongs to this chunk's In scope, and the callback must hand the result only to the Csuporka app (a verified App Link or an intent with an explicit package, never a bare custom scheme)
+- Whether a scheduled job deletes ended and expired sessions, and how often
 
 ## Notes from `api-conventions`
 - Rotated refresh tokens are kept with their session until it ends, not deleted (overrides the `spring-security` skill), so that reuse can be recognized (`openspec/specs/contract/api-auth-tokens`)
@@ -62,3 +63,8 @@ Google and Apple ID-token verification, user and personal household creation on 
 - The sign-in, refresh and logout types and paths are in `contract/` (`.auth`): `SignInRequestDto` (provider, ID token, nonce), `RefreshRequestDto`, `TokenPairDto`, `AuthPaths`; sign-in and refresh answer 200. The controllers call `validateSignIn` and `validateRefresh` and answer their field errors with 400 `VALIDATION_FAILED`
 - The app sends the raw nonce; the provider token's nonce must equal its SHA-256 as lowercase hex, else 401 `INVALID_PROVIDER_TOKEN`. Test against the vector in `openspec/specs/contract/api-auth-tokens`, "Sign-in is bound to a nonce"
 - The profile read endpoint, and whether a name or an email is stored, are settled here; this chunk adds their types and path to `contract/` in its own change, following `contract/AGENTS.md` §4
+
+## Notes from the bootcamp review (2026-12-28)
+Reference only, not decisions.
+- Ending the session when a rotated refresh token is reused must be committed although the request fails: an exception thrown inside the transaction would roll it back. The bootcamp's `AuthService.refresh` returns a rejected result, and the controller throws after the transaction has ended
+- Example of rotation with a conditional update, hashed tokens and a cleanup job: the `user` module in https://github.com/philipplackner/cardigan-backend/tree/11-labels-boards-auth. Its password, email, rate limit and cookie parts do not apply, and its logout finds the session from the refresh token, ours from the access token
