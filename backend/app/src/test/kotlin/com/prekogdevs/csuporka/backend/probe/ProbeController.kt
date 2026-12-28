@@ -3,6 +3,7 @@ package com.prekogdevs.csuporka.backend.probe
 import com.prekogdevs.csuporka.backend.common.error.ConflictException
 import com.prekogdevs.csuporka.backend.common.error.FieldValidationException
 import com.prekogdevs.csuporka.backend.common.error.NotFoundException
+import com.prekogdevs.csuporka.backend.common.openapi.ApiErrors
 import com.prekogdevs.csuporka.backend.common.security.CurrentUser
 import com.prekogdevs.csuporka.contract.error.ErrorCode
 import com.prekogdevs.csuporka.contract.recipe.Category
@@ -42,6 +43,7 @@ class ProbeController {
     fun days(@RequestParam from: LocalDate): ProbeDays = ProbeDays(from)
 
     @PostMapping("/recipes")
+    @ApiErrors(ErrorCode.VALIDATION_FAILED)
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun recipe(@RequestBody request: RecipeRequestDto) {
         val fieldErrors = validateRecipe(request)
@@ -54,12 +56,15 @@ class ProbeController {
         ProbeMe(currentUser.userId, currentUser.householdId, currentUser.sessionId)
 
     @GetMapping("/missing")
+    @ApiErrors(ErrorCode.NOT_FOUND)
     fun missing(): Nothing = throw NotFoundException()
 
     @GetMapping("/conflict")
+    @ApiErrors(ErrorCode.CONFLICT, ErrorCode.DAY_ALREADY_PLANNED)
     fun conflict(): Nothing = throw ConflictException()
 
     @GetMapping("/day-planned")
+    @ApiErrors(ErrorCode.CONFLICT, ErrorCode.DAY_ALREADY_PLANNED)
     fun dayPlanned(): Nothing = throw ConflictException(ErrorCode.DAY_ALREADY_PLANNED)
 
     @GetMapping("/failure")

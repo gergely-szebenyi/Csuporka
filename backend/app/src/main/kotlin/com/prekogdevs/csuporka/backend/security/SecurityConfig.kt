@@ -3,7 +3,7 @@ package com.prekogdevs.csuporka.backend.security
 import com.prekogdevs.csuporka.backend.common.security.ApiBearerTokenResolver
 import com.prekogdevs.csuporka.backend.common.security.CurrentUserAuthenticationConverter
 import com.prekogdevs.csuporka.backend.common.security.ProblemAuthenticationEntryPoint
-import com.prekogdevs.csuporka.contract.auth.AuthPaths
+import com.prekogdevs.csuporka.backend.common.security.PublicApiPaths
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
@@ -34,21 +34,19 @@ class SecurityConfig {
             sessionManagement { sessionCreationPolicy = SessionCreationPolicy.STATELESS }
             authorizeHttpRequests {
                 // Any method, so an unsupported one still reaches 404 ROUTE_NOT_FOUND.
-                PUBLIC_API_PATHS.forEach { authorize(it, permitAll) }
+                PublicApiPaths.ALL.forEach { authorize(it, permitAll) }
                 authorize("/api/**", authenticated)
+                // The OpenAPI schema; served only where springdoc.api-docs.enabled is true.
+                authorize("/v3/api-docs", permitAll)
                 authorize(anyRequest, permitAll)
             }
             oauth2ResourceServer {
-                bearerTokenResolver = ApiBearerTokenResolver(PUBLIC_API_PATHS)
+                bearerTokenResolver = ApiBearerTokenResolver(PublicApiPaths.ALL)
                 authenticationEntryPoint = entryPoint
                 jwt { jwtAuthenticationConverter = converter }
             }
             exceptionHandling { authenticationEntryPoint = entryPoint }
         }
         return http.build()
-    }
-
-    private companion object {
-        val PUBLIC_API_PATHS = setOf(AuthPaths.SIGN_IN, AuthPaths.REFRESH)
     }
 }

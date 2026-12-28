@@ -97,6 +97,14 @@ This is the fourth and last `be-common` change (`be-common-errors` D1). The back
 - **Why**: chosen by the agent at the user's request
 - **Depends on**: D8
 
+### D12: Jackson version
+
+- **Question**: swagger-core 3.0.0, which springdoc 3.3.1 uses, is built on Jackson 3.2.3 and raises the backend's Jackson from Spring Boot's 3.1.9 to 3.2.3. Keep the raise or pin Jackson back?
+- **Decision**: Keep Jackson 3.2.3. Jackson 3.2 merged `KotlinFeature.NewStrictNullChecks` into `StrictNullChecks`, so `JacksonConfig` enables `StrictNullChecks`; the JSON end-to-end tests prove the strict reading is unchanged.
+- **Alternatives**: pin Jackson to 3.1.9 with a strict constraint (swagger-core could fail at runtime on methods missing from 3.1); an older springdoc (none supports Spring Boot 4.2).
+- **Why**: chosen by the agent at the user's request, found during implementation (2026-12-28)
+- **Depends on**: D2
+
 ## Facts
 
 - springdoc-openapi 3.3.1 is the release line for Spring Boot 4.2.x (springdoc.org compatibility table; GitHub release v3.3.1, built on Spring Boot 4.2.0). The backend uses Spring Boot 4.2.1 (`gradle/libs.versions.toml`).

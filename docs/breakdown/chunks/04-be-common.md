@@ -19,7 +19,7 @@ Cross-cutting backend foundation so the feature chunks can run in parallel: JWT 
 - Users and households tables per `domain-user` and `domain-household`, with the user's household membership
 - Global error handling producing the contract error model (RFC 9457 `ProblemDetail` with stable error codes, `backend/CLAUDE.md`)
 - Request validation and field limits from the domain specs
-- springdoc OpenAPI schema and the test that it covers every endpoint
+- springdoc OpenAPI schema and the test that it covers every endpoint (done: `be-common-openapi`)
 - Test helpers: authenticated requests as a given user, user and household fixtures
 - Migration and schema convention for parallel chunks
 - A sample protected endpoint to prove the pipeline

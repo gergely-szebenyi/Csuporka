@@ -56,8 +56,7 @@ class JacksonConfig {
         // Registered after Spring Boot's modules, so this Kotlin module replaces the default one.
         builder.addModule(
             KotlinModule.Builder()
-                .disable(KotlinFeature.StrictNullChecks)
-                .enable(KotlinFeature.NewStrictNullChecks)
+                .enable(KotlinFeature.StrictNullChecks)
                 .build(),
         )
     }

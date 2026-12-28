@@ -66,7 +66,8 @@ These rules come before everything else in this file and in every skill.
   sign-in and refresh public, the rest of `/api/**` authenticated, everything outside `/api`
   public; `ApiBearerTokenResolver` reads the `Authorization` header only on protected API paths.
   Controllers take `@AuthenticationPrincipal currentUser: CurrentUser`; services get IDs as
-  parameters. A new endpoint outside `/api` needs its own rule in `SecurityConfig`.
+  parameters. A new endpoint outside `/api` needs its own rule in `SecurityConfig`. The public
+  API paths live in `common.security.PublicApiPaths`, shared with the OpenAPI schema.
 - **Runtime (change `be-scaffolding-database`):** profiles `local`, `staging` and `prod` (see §9);
   Flyway applies pending migrations at startup; the only exposed management endpoint is `GET /actuator/health`, a public liveness check answering exactly
   `{"status":"UP"}`. `:common` has test fixtures (`common/src/testFixtures/`) with the shared
@@ -119,6 +120,17 @@ The clients are mobile apps, so the API must be type-safe end to end.
     a stable error code (see **spring-api-layer**).
   - Polymorphic types use an explicit discriminator.
 - A test asserts that the schema is generated and that it covers every endpoint.
+- **What exists (change `be-common-openapi`):** springdoc (`springdoc-openapi-starter-webmvc-api`,
+  no UI) serves the OpenAPI 3.1 schema of the endpoints under `/api` at `GET /v3/api-docs`,
+  without a token, only where `springdoc.api-docs.enabled` is true: the `local` profile and the
+  tests; on servers the path is 404 `ROUTE_NOT_FOUND`. `:common`'s `common.openapi.OpenApiConfig`
+  maps the contract value types to their wire formats, marks every property required (nullable
+  ones stay nullable) and documents the shared error responses as the `Problem` schema
+  (`application/problem+json`, codes in the description and in `x-error-codes`): 500 everywhere,
+  401 on protected endpoints (`PublicApiPaths`), 400 with a body, path variable or query
+  parameter, 415 with a body. **An endpoint declares every other code it returns with
+  `@ApiErrors(ErrorCode.X, ...)`** on the controller method; the status comes from `ErrorCatalog`.
+  `ApiSchemaEndToEndTest` in `:app` checks coverage both ways and the strict rules (`SchemaRules`).
 - A breaking change to the contract (removing or renaming a field, or making it required) is a
   decision. Propose it and ask first.
 

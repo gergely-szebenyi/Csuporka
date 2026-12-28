@@ -40,6 +40,16 @@ management:
     ping:
       enabled: true
 
+# The OpenAPI schema of the API at GET /v3/api-docs: off by default, on in the local profile and
+# in tests. Only endpoints under /api, and only the error responses :common documents.
+springdoc:
+  api-docs:
+    enabled: false
+    version: openapi_3_1
+  paths-to-match: /api/**
+  override-with-generic-response: false
+  default-produces-media-type: application/json
+
 csuporka:
   security:
     # The access-token signing key, Base64, at least 32 bytes (openssl rand -base64 32).

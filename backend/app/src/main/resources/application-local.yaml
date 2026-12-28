@@ -9,3 +9,8 @@ csuporka:
   security:
     # Development key, only for local runs; not a secret. Base64 of "csuporka-local-development-key!!".
     access-token-key: Y3N1cG9ya2EtbG9jYWwtZGV2ZWxvcG1lbnQta2V5ISE=
+
+# Serve the OpenAPI schema at GET /v3/api-docs.
+springdoc:
+  api-docs:
+    enabled: true

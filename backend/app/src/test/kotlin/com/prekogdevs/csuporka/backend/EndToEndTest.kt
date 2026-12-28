@@ -19,7 +19,10 @@ import kotlin.uuid.Uuid
 @Retention(AnnotationRetention.RUNTIME)
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = ["csuporka.security.access-token-key=$TEST_ACCESS_TOKEN_KEY"],
+    properties = [
+        "csuporka.security.access-token-key=$TEST_ACCESS_TOKEN_KEY",
+        "springdoc.api-docs.enabled=true",
+    ],
 )
 @Import(PostgresTestConfig::class, TestClockConfig::class, IdentityFixturesConfig::class, FailingLookupConfig::class)
 annotation class EndToEndTest
