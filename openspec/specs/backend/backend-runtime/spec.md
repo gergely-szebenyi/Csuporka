@@ -67,14 +67,19 @@ The repository SHALL describe a local PostgreSQL 17 database, on a glibc-based i
 - **WHEN** the developer stops it with `docker compose down` and starts it again with `docker compose up -d`
 - **THEN** the row is still there
 
-### Requirement: Migrations run at startup
+### Requirement: Pending migrations run at startup
 
 The backend SHALL apply every pending database migration when it starts, before it serves requests, in every profile. When the database cannot be reached at startup, the backend SHALL fail to start.
 
-#### Scenario: Start with no migration yet
-- **GIVEN** an empty database and no migration file in the backend
+#### Scenario: Start on an empty database
+- **GIVEN** an empty database
 - **WHEN** the backend starts
-- **THEN** it checks for migrations, finds none and starts
+- **THEN** it applies every migration and starts
+
+#### Scenario: Start with every migration applied
+- **GIVEN** a database on which every migration has already run
+- **WHEN** the backend starts
+- **THEN** it applies nothing and starts
 
 #### Scenario: Database unreachable at startup
 - **GIVEN** the configured database does not answer
@@ -128,3 +133,21 @@ No profile SHALL enable logging of HTTP request contents or of SQL statements wi
 - **GIVEN** the `prod` profile is set
 - **WHEN** the backend runs its startup queries
 - **THEN** no SQL statement or bound parameter appears in the log
+
+### Requirement: No table lives in the public schema
+
+Every table the backend creates, including the migration history, SHALL live in a schema other than `public`, so that nothing the backend stores is reachable through Supabase's Data API, which serves `public`.
+
+#### Scenario: Tables after startup
+- **GIVEN** the backend has started on an empty database
+- **WHEN** the database's tables are listed
+- **THEN** none of them is in the `public` schema
+
+### Requirement: The stored schema matches the backend's model at startup
+
+The backend SHALL check at startup that the database schema matches what its code expects, and SHALL fail to start when a table or column it needs is missing or has the wrong type. It SHALL NOT create or change tables itself outside migrations.
+
+#### Scenario: Missing column
+- **GIVEN** a database where a column the backend needs is missing
+- **WHEN** the backend starts
+- **THEN** it fails to start and the database is unchanged
