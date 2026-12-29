@@ -27,7 +27,7 @@
 - [x] 5.1 Update `backend/AGENTS.md` §3, §5, §7 and §9; in the chunk files, mark `be-auth`'s questions answered and record the split, and add notes to `app-auth-ui` (console setup), `app-auth-connect` (Google client IDs), `be-households` (deleting a user ends the sessions; Apple token revocation to check) and `infra-vps` (two variables); add the new concepts to `docs/concepts.md`; verify the text matches the code
 - [x] 5.2 Run `./gradlew build` in `backend/` and verify it passes
 - [x] 5.3 Start the backend with the `local` profile against the compose database and verify that it migrates and starts
-- [ ] 5.4 After the user approves the commit and the push, verify with `gh run view` that the backend workflow's jobs pass
+- [x] 5.4 After the user approves the commit and the push, verify with `gh run view` that the backend workflow's jobs pass
 
 ## Workflow follow-up
 
