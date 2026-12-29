@@ -39,6 +39,23 @@ class RecipeListScreenUiTest {
     private val actions = mutableListOf<RecipeListAction>()
     private val opened = mutableListOf<RecipeId>()
 
+    private var addClicks = 0
+
+    @Test
+    fun addButton_isInTheTopBar_andOnAnEmptyCollectionBelowTheText() = runComposeUiTest {
+        show(RecipeListState())
+        onNodeWithText("Új recept").assertDoesNotExist()
+
+        state = RecipeListState(recipes = summaries("Bableves"))
+        onNodeWithText("Új recept").performClick()
+        onNodeWithText("Első recept hozzáadása").assertDoesNotExist()
+
+        state = RecipeListState(recipes = emptyList())
+        onNodeWithText("Új recept").assertDoesNotExist()
+        onNodeWithText("Első recept hozzáadása").performClick()
+        assertThat(addClicks).isEqualTo(2)
+    }
+
     @Test
     fun list_showsTheCountAndEveryNameInTheOrderReceived() = runComposeUiTest {
         val recipes = sampleRecipes.map { RecipeSummary(it.id, it.name, it.categories) }.reversed()
@@ -162,6 +179,7 @@ class RecipeListScreenUiTest {
                     state = state,
                     onAction = { actions += it },
                     onBackClick = {},
+                    onAddClick = { addClicks++ },
                     onRecipeClick = { opened += it },
                 )
             }

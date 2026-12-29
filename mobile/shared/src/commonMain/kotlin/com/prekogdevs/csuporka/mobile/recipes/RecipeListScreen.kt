@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppBackTopBar
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppEmptyState
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoading
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppNote
@@ -37,6 +38,8 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.AppPage
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppPageTitle
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppPullToRefresh
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppSearchField
+import com.prekogdevs.csuporka.mobile.designsystem.component.ButtonSize
+import com.prekogdevs.csuporka.mobile.designsystem.component.ButtonVariant
 import com.prekogdevs.csuporka.mobile.designsystem.component.CsuporkaPreview
 import com.prekogdevs.csuporka.mobile.designsystem.component.NoteTone
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
@@ -45,7 +48,9 @@ import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeId
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeSummary
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.resources.Res
+import com.prekogdevs.csuporka.mobile.resources.recipe_form_new_title
 import com.prekogdevs.csuporka.mobile.resources.recipes_count
+import com.prekogdevs.csuporka.mobile.resources.recipes_empty_add
 import com.prekogdevs.csuporka.mobile.resources.recipes_empty_body
 import com.prekogdevs.csuporka.mobile.resources.recipes_empty_title
 import com.prekogdevs.csuporka.mobile.resources.recipes_load_failed
@@ -60,6 +65,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 internal fun RecipeListRoot(
     onBackClick: () -> Unit,
+    onAddClick: () -> Unit,
     onRecipeClick: (RecipeId) -> Unit,
     viewModel: RecipeListViewModel = koinViewModel(),
 ) {
@@ -70,6 +76,7 @@ internal fun RecipeListRoot(
         state = state,
         onAction = viewModel::onAction,
         onBackClick = onBackClick,
+        onAddClick = onAddClick,
         onRecipeClick = onRecipeClick,
     )
 }
@@ -83,12 +90,23 @@ internal fun RecipeListScreen(
     state: RecipeListState,
     onAction: (RecipeListAction) -> Unit,
     onBackClick: () -> Unit,
+    onAddClick: () -> Unit,
     onRecipeClick: (RecipeId) -> Unit,
     query: TextFieldState = rememberTextFieldState(),
 ) {
     // Remembered here, so that the list keeps its place while another state is shown.
     val listState = rememberLazyListState()
-    AppPage(topBar = { AppBackTopBar(onBackClick = onBackClick) }) {
+    val addButton: @Composable () -> Unit = {
+        AppButton(
+            text = stringResource(Res.string.recipe_form_new_title),
+            onClick = onAddClick,
+            variant = ButtonVariant.Honey,
+            size = ButtonSize.Small,
+            icon = CsuporkaIcons.plus,
+        )
+    }
+    // The empty collection has its own, larger button.
+    AppPage(topBar = { AppBackTopBar(onBackClick, action = addButton.takeUnless { state.recipes.isNullOrEmpty() }) }) {
         if (state.recipes == null) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 AppPageTitle(title = stringResource(Res.string.recipes_title))
@@ -112,6 +130,7 @@ internal fun RecipeListScreen(
                     hasRefreshFailed = state.error != null,
                     query = query,
                     listState = listState,
+                    onAddClick = onAddClick,
                     onRecipeClick = onRecipeClick,
                 )
             }
@@ -125,6 +144,7 @@ private fun RecipeList(
     hasRefreshFailed: Boolean,
     query: TextFieldState,
     listState: LazyListState,
+    onAddClick: () -> Unit,
     onRecipeClick: (RecipeId) -> Unit,
 ) {
     val spacing = CsuporkaTheme.spacing
@@ -148,6 +168,9 @@ private fun RecipeList(
                     illustration = CsuporkaIcons.Illustration.pot,
                     title = stringResource(Res.string.recipes_empty_title),
                     body = stringResource(Res.string.recipes_empty_body),
+                    actionText = stringResource(Res.string.recipes_empty_add),
+                    actionIcon = CsuporkaIcons.plus,
+                    onActionClick = onAddClick,
                 )
             }
             return@LazyColumn
@@ -203,6 +226,7 @@ private fun RecipeListPreview(state: RecipeListState, darkTheme: Boolean, query:
                 state = state,
                 onAction = {},
                 onBackClick = {},
+                onAddClick = {},
                 onRecipeClick = {},
                 query = TextFieldState(query),
             )

@@ -36,7 +36,9 @@ class RecipeDetailViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun viewModel() = RecipeDetailViewModel(recipe.id, repository)
+    /** As when its screen has just appeared. */
+    private fun viewModel() =
+        RecipeDetailViewModel(recipe.id, repository).apply { onAction(RecipeDetailAction.OnShow) }
 
     /** Collects the events while the test runs. */
     private fun TestScope.eventsOf(viewModel: RecipeDetailViewModel): List<RecipeDetailEvent> {
@@ -67,6 +69,34 @@ class RecipeDetailViewModelTest {
         viewModel.onAction(RecipeDetailAction.OnRetryClick)
 
         assertThat(viewModel.state.value).isEqualTo(RecipeDetailState(recipe = recipe))
+    }
+
+    @Test
+    fun showingItAgain_reloads_andKeepsTheRecipeMeanwhile() {
+        val viewModel = viewModel()
+        val edited = recipe(name = "Lencsefőzelék")
+        repository.recipe = Result.Success(edited)
+        val hold = CompletableDeferred<Unit>()
+        repository.hold = hold
+
+        viewModel.onAction(RecipeDetailAction.OnShow)
+        assertThat(viewModel.state.value).isEqualTo(RecipeDetailState(recipe = recipe))
+        hold.complete(Unit)
+
+        assertThat(viewModel.state.value).isEqualTo(RecipeDetailState(recipe = edited))
+    }
+
+    @Test
+    fun failedReload_keepsTheRecipe_unlessItIsGone() {
+        val viewModel = viewModel()
+
+        repository.recipe = Result.Error(DataError.NoConnection)
+        viewModel.onAction(RecipeDetailAction.OnShow)
+        assertThat(viewModel.state.value).isEqualTo(RecipeDetailState(recipe = recipe))
+
+        repository.recipe = Result.Error(DataError.NotFound)
+        viewModel.onAction(RecipeDetailAction.OnShow)
+        assertThat(viewModel.state.value).isEqualTo(RecipeDetailState(loadError = DataError.NotFound))
     }
 
     @Test

@@ -8,6 +8,7 @@ import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
 import com.prekogdevs.csuporka.mobile.domain.result.onFailure
 import com.prekogdevs.csuporka.mobile.domain.result.onSuccess
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,6 +29,8 @@ internal data class RecipeDetailState(
 )
 
 internal sealed interface RecipeDetailAction {
+    /** The screen appeared, for the first time or again. */
+    data object OnShow : RecipeDetailAction
     data object OnRetryClick : RecipeDetailAction
     data object OnDeleteClick : RecipeDetailAction
     data object OnDeleteCancel : RecipeDetailAction
@@ -39,6 +42,7 @@ internal sealed interface RecipeDetailEvent {
     data object Deleted : RecipeDetailEvent
 }
 
+/** It loads on [RecipeDetailAction.OnShow], so the details are fresh after an edit too. */
 internal class RecipeDetailViewModel(
     private val recipeId: RecipeId,
     private val repository: RecipeRepository,
@@ -50,13 +54,11 @@ internal class RecipeDetailViewModel(
     private val _events = Channel<RecipeDetailEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
 
-    init {
-        load()
-    }
+    private var loading: Job? = null
 
     fun onAction(action: RecipeDetailAction) {
         when (action) {
-            RecipeDetailAction.OnRetryClick -> load()
+            RecipeDetailAction.OnShow, RecipeDetailAction.OnRetryClick -> load()
             RecipeDetailAction.OnDeleteClick -> _state.update { it.copy(isDeleteDialogOpen = true) }
             RecipeDetailAction.OnDeleteCancel -> _state.update { it.copy(isDeleteDialogOpen = false) }
             RecipeDetailAction.OnDeleteConfirm -> delete()
@@ -64,11 +66,17 @@ internal class RecipeDetailViewModel(
     }
 
     private fun load() {
+        loading?.cancel()
         _state.update { it.copy(loadError = null) }
-        viewModelScope.launch {
+        loading = viewModelScope.launch {
             repository.getRecipe(recipeId)
                 .onSuccess { recipe -> _state.update { it.copy(recipe = recipe) } }
-                .onFailure { error -> _state.update { it.copy(loadError = error) } }
+                .onFailure { error ->
+                    _state.update {
+                        // With a recipe on the screen, only its disappearance matters.
+                        if (it.recipe != null && error != DataError.NotFound) it else it.copy(recipe = null, loadError = error)
+                    }
+                }
         }
     }
 

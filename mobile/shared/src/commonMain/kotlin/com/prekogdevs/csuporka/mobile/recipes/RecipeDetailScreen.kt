@@ -36,6 +36,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.AppBackTopBar
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppDialog
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppEmptyState
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppIconButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoading
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppNote
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppPage
@@ -62,6 +63,7 @@ import com.prekogdevs.csuporka.mobile.resources.recipe_delete_cancel
 import com.prekogdevs.csuporka.mobile.resources.recipe_delete_confirm
 import com.prekogdevs.csuporka.mobile.resources.recipe_delete_failed
 import com.prekogdevs.csuporka.mobile.resources.recipe_delete_title
+import com.prekogdevs.csuporka.mobile.resources.recipe_form_edit_title
 import com.prekogdevs.csuporka.mobile.resources.recipe_gone_back
 import com.prekogdevs.csuporka.mobile.resources.recipe_gone_body
 import com.prekogdevs.csuporka.mobile.resources.recipe_gone_title
@@ -78,6 +80,7 @@ import org.koin.core.parameter.parametersOf
 internal fun RecipeDetailRoot(
     recipeId: RecipeId,
     onBackClick: () -> Unit,
+    onEditClick: () -> Unit,
     onBackToList: () -> Unit,
     viewModel: RecipeDetailViewModel = koinViewModel { parametersOf(recipeId) },
 ) {
@@ -93,10 +96,12 @@ internal fun RecipeDetailRoot(
             }
         }
     }
+    LaunchedEffect(viewModel) { viewModel.onAction(RecipeDetailAction.OnShow) }
     RecipeDetailScreen(
         state = state,
         onAction = viewModel::onAction,
         onBackClick = onBackClick,
+        onEditClick = onEditClick,
         onBackToList = onBackToList,
     )
 }
@@ -110,9 +115,17 @@ internal fun RecipeDetailScreen(
     state: RecipeDetailState,
     onAction: (RecipeDetailAction) -> Unit,
     onBackClick: () -> Unit,
+    onEditClick: () -> Unit,
     onBackToList: () -> Unit,
 ) {
-    AppPage(topBar = { AppBackTopBar(onBackClick = onBackClick) }) {
+    val editButton: @Composable () -> Unit = {
+        AppIconButton(
+            icon = CsuporkaIcons.pen,
+            contentDescription = stringResource(Res.string.recipe_form_edit_title),
+            onClick = onEditClick,
+        )
+    }
+    AppPage(topBar = { AppBackTopBar(onBackClick, action = editButton.takeIf { state.recipe != null }) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             when {
                 state.recipe != null -> RecipeDetails(
@@ -260,7 +273,7 @@ private val Vowels = "aáeéiíoóöőuúüű".toSet()
 private fun RecipeDetailPreview(state: RecipeDetailState, darkTheme: Boolean) {
     CsuporkaPreview(darkTheme = darkTheme) {
         Box(Modifier.width(393.dp).height(700.dp)) {
-            RecipeDetailScreen(state = state, onAction = {}, onBackClick = {}, onBackToList = {})
+            RecipeDetailScreen(state = state, onAction = {}, onBackClick = {}, onEditClick = {}, onBackToList = {})
         }
     }
 }

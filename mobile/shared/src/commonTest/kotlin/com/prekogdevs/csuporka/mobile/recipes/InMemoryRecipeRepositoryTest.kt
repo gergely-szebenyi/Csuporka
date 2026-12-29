@@ -6,13 +6,15 @@ import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isTrue
+import com.prekogdevs.csuporka.mobile.domain.recipe.Category
+import com.prekogdevs.csuporka.mobile.domain.recipe.Recipe
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeDraft
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeSummary
 import com.prekogdevs.csuporka.mobile.domain.recipe.validate
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlinx.coroutines.test.runTest
 
 class InMemoryRecipeRepositoryTest {
 
@@ -70,6 +72,41 @@ class InMemoryRecipeRepositoryTest {
         assertThat(list().map { it.id }).isEqualTo(sampleRecipes.drop(1).map { it.id })
         assertThat(repository.getRecipe(id)).isEqualTo(Result.Error(DataError.NotFound))
         assertThat(repository.deleteRecipe(id)).isEqualTo(Result.Error(DataError.NotFound))
+    }
+
+    private fun draft(name: String) = RecipeDraft(name, "", emptyList(), emptySet())
+
+    @Test
+    fun newRecipes_standAtTheirPlaceInTheHungarianOrder() = runTest {
+        sampleRecipes.forEach { repository.deleteRecipe(it.id) }
+
+        val names = listOf("Csirkepaprikás", "Bableves", "Almás pite", "Cukkinis tészta", "3 perces tészta", "Áfonyás muffin")
+        names.forEach { assertThat(repository.createRecipe(draft(it))).isEqualTo(Result.Success(Unit)) }
+
+        assertThat(list().map { it.name }).containsExactly(
+            "3 perces tészta", "Áfonyás muffin", "Almás pite", "Bableves", "Cukkinis tészta", "Csirkepaprikás",
+        )
+    }
+
+    @Test
+    fun savingARecipe_leavesTheSamplesInTheirOrder() = runTest {
+        repository.createRecipe(draft("Almás pite"))
+
+        assertThat(list().drop(1).map { it.name }).isEqualTo(sampleRecipes.map { it.name })
+    }
+
+    @Test
+    fun updatedRecipe_keepsItsIdAndMovesToItsNewPlace() = runTest {
+        val id = sampleRecipes.first().id
+        val draft = RecipeDraft("Zserbó", "Diós", listOf(sampleRecipes.first().ingredients.first()), setOf(Category.PASTA))
+
+        assertThat(repository.updateRecipe(id, draft)).isEqualTo(Result.Success(Unit))
+
+        assertThat(list().last().id).isEqualTo(id)
+        assertThat(repository.getRecipe(id)).isEqualTo(
+            Result.Success(Recipe(id, draft.name, draft.description, draft.ingredients, draft.categories)),
+        )
+        assertThat(repository.updateRecipe(recipeId(99), draft)).isEqualTo(Result.Error(DataError.NotFound))
     }
 
     @Test

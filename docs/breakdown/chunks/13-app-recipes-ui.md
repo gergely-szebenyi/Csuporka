@@ -50,4 +50,4 @@ Three OpenSpec changes, in this order (D1 in `openspec/changes/app-recipes-ui/de
 - ~~Opening links in the description (in-app browser vs. external)~~ Answered: the phone's browser, from a card and from the text (`app-recipes-ui` D10)
 - ~~Search/filter in the list~~ Answered: search by name in the app, ignoring case and accents (`app-recipes-ui` D7)
 - ~~Delete flow~~ Answered: a button on the details and a confirmation dialog (`app-recipes-ui` D11)
-- Ingredient entry UX (`app-recipes-form`)
+- ~~Ingredient entry UX~~ Answered: one line per ingredient, all three cells or none, the unit from a sheet (`app-recipes-form` D4, D5)

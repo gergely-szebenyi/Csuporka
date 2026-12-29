@@ -61,6 +61,36 @@
     <string name="recipe_delete_confirm">Törlés</string>
     <string name="recipe_delete_failed">Nem sikerült törölni a receptet. Próbáld újra.</string>
 
+    <!-- The form of a new or an existing recipe. -->
+    <string name="recipes_empty_add">Első recept hozzáadása</string>
+    <string name="recipe_form_new_title">Új recept</string>
+    <string name="recipe_form_edit_title">Recept szerkesztése</string>
+    <string name="recipe_form_save">Mentés</string>
+    <string name="recipe_form_optional">(nem kötelező)</string>
+    <string name="recipe_form_name">Név</string>
+    <string name="recipe_form_name_missing">Add meg a recept nevét.</string>
+    <string name="recipe_form_too_long">Legfeljebb %1$d karakter lehet.</string>
+    <string name="recipe_form_description">Leírás</string>
+    <string name="recipe_form_description_placeholder">Pár szó a receptről. Ha a recept egy weboldalon van, másold be ide a linkjét.</string>
+    <string name="recipe_form_description_hint">Ha a recept egy weboldalon van, ide másold be a linkjét.</string>
+    <string name="recipe_form_quantity">Mennyiség</string>
+    <string name="recipe_form_quantity_short">Menny.</string>
+    <string name="recipe_form_unit">Egység</string>
+    <string name="recipe_form_ingredient">Hozzávaló</string>
+    <string name="recipe_form_ingredient_placeholder">pl. liszt</string>
+    <string name="recipe_form_add_line">Hozzávaló</string>
+    <string name="recipe_form_remove_line">Hozzávaló törlése</string>
+    <string name="recipe_form_line_incomplete">Töltsd ki mindhárom mezőt, vagy töröld a sort.</string>
+    <string name="recipe_form_line_quantity_too_long">A mennyiség legfeljebb %1$d karakter lehet.</string>
+    <string name="recipe_form_line_name_too_long">A hozzávaló neve legfeljebb %1$d karakter lehet.</string>
+    <string name="recipe_form_categories">Kategóriák</string>
+    <string name="recipe_form_save_failed">Nem sikerült menteni a receptet. Próbáld újra.</string>
+    <string name="recipe_form_save_gone">Ezt a receptet közben valaki törölte, ezért nem tudjuk menteni.</string>
+    <string name="recipe_form_discard_title">Elveted a változtatásokat?</string>
+    <string name="recipe_form_discard_body">Amit most beírtál, nem mentjük el.</string>
+    <string name="recipe_form_discard_cancel">Folytatom</string>
+    <string name="recipe_form_discard_confirm">Elvetem</string>
+
     <!-- Why the recipes or a recipe could not be loaded. -->
     <string name="recipes_retry">Újrapróbálás</string>
     <string name="recipes_failed_connection">Úgy tűnik, nincs internetkapcsolat. Ha újra van, próbáld meg még egyszer.</string>

@@ -5,11 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
@@ -32,6 +32,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.NavPlacement
 import com.prekogdevs.csuporka.mobile.planner.PlannerGraph
 import com.prekogdevs.csuporka.mobile.planner.plannerGraph
 import com.prekogdevs.csuporka.mobile.profile.profileGraph
+import com.prekogdevs.csuporka.mobile.recipes.RecipeFormRoute
 import com.prekogdevs.csuporka.mobile.recipes.RecipeListRoute
 import com.prekogdevs.csuporka.mobile.recipes.recipesScreens
 import com.prekogdevs.csuporka.mobile.shopping.shoppingGraph
@@ -57,9 +58,12 @@ internal fun AppNavigation(
     val selectedTab = TopLevelTab.entries.firstOrNull { tab ->
         destination?.hierarchy?.any { it.hasRoute(tab.graph::class) } == true
     }
+    // A task, which the user finishes or cancels, covers the tabs.
+    val isTask = destination?.hasRoute<RecipeFormRoute>() == true
     val isWide = LocalWindowInfo.current.containerDpSize.width >= RailFromWidth
 
-    // The screens stay the same composition when the window crosses 600dp, so they keep their state.
+    // The screens stay the same composition when the window crosses 600dp, so they keep their state,
+    // and when the bar or the rail gives way to a task.
     val screens = remember(navController) {
         movableContentOf { contentModifier: Modifier ->
             NavHost(navController = navController, startDestination = PlannerGraph, modifier = contentModifier) {
@@ -74,7 +78,11 @@ internal fun AppNavigation(
     }
     val onSelect = { tab: TopLevelTab -> navController.selectTab(tab, selectedTab) }
 
-    if (isWide) {
+    if (isTask) {
+        Box(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            screens(Modifier.fillMaxSize())
+        }
+    } else if (isWide) {
         Row(modifier.fillMaxSize()) {
             AppNavRail {
                 TopLevelTab.RAIL_ORDER.forEach { tab ->

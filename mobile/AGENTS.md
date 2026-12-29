@@ -138,12 +138,20 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
     picks the text; there is no `UiText`.
   - ViewModels come from `koinViewModel()`. A route's argument reaches the ViewModel as a Koin
     parameter (`parametersOf`), not through `SavedStateHandle`.
-  - A list loads every time it is shown and keeps the earlier list while it reloads. Details load
-    once, when they open.
+  - A screen that shows data loads it every time it is shown, and keeps the earlier content while it
+    reloads.
   - A failure blames the connection only for `NoConnection` and `Timeout`, in the text and in the
     picture.
   - Every feature screen sits in `AppPage`: the top bar, the margin line, at most 600dp wide.
   - Lists come in the backend's order; the app does not sort them.
+- **Decided in `app-recipes-form`** (decisions of that OpenSpec change), the pattern for forms:
+  - A form is a task: `AppNavigation` hides the bottom bar and the rail for its route. The X and back
+    ask before typed content is lost.
+  - The save button is active at first. A refused save shows the errors, moves to the first one and
+    disables the button until all are fixed.
+  - The typed content is a class of its own (`RecipeFormFields`), with `TextFieldState`s, held by the
+    ViewModel. It gets its rules from the contract's validator, and removes spaces around the texts.
+  - A value from a fixed list is chosen on an `AppSheet`, never typed.
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
   and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
   `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds
@@ -156,7 +164,7 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   and ViewModels. `.domain`
   holds the `Result` and error types, the domain models, the recipe check and the category and unit
   labels. The Profil placeholder's row "Receptek" opens the recipe collection (`.recipes`): search,
-  details, links and deleting, on sample recipes in memory. No screen calls the backend yet.
+  details, links, adding, editing and deleting, on sample recipes in memory. No screen calls the backend yet.
 - **Known conflicts with the skills:** `kmp-module-structure` prescribes `:composeApp`, `core:*`
   and `feature:*` modules; `kmp-data-layer` and `kmp-integration-testing` use Room and
   offline-first. The breakdown says one shared module and no local database. `kmp-navigation` and

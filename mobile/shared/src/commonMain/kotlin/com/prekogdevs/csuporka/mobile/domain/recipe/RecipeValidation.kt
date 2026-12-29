@@ -1,5 +1,6 @@
 package com.prekogdevs.csuporka.mobile.domain.recipe
 
+import com.prekogdevs.csuporka.contract.recipe.RecipeLimits
 import com.prekogdevs.csuporka.contract.recipe.validateRecipe
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.EmptyResult
@@ -18,3 +19,6 @@ fun RecipeDraft.validate(): EmptyResult<DataError.Validation> {
     val errors = validateRecipe(toRequestDto()).map { it.toDomain() }
     return if (errors.isEmpty()) Result.Success(Unit) else Result.Error(DataError.Validation(errors))
 }
+
+/** The most ingredient lines a recipe can have; [validate] refuses more. */
+const val MAX_INGREDIENT_LINES: Int = RecipeLimits.INGREDIENTS_MAX_COUNT

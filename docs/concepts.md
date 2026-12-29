@@ -133,3 +133,11 @@ Mit használunk a projektben, és miért, egy-egy mondatban, a breakdown hullám
 - ⭐ **Lazy lista (`LazyColumn`):** csak a látható sorokat építi fel, a stabil kulcs pedig megmondja, melyik sor melyik recept.
 - ⭐ **Navigáció paraméterrel:** az útvonal csak a recept azonosítóját viszi, a receptet a megnyitott képernyő tölti be.
 - ⭐ **Test double (fake):** a teszt valódi repository helyett egy irányítható másolatot kap, amely kérésre vár vagy hibázik.
+
+### App (`app-recipes-form`)
+
+- ⭐ **`TextFieldState`:** a beviteli mező szövege és kurzora egy külön objektumban él, így nincs késés a gépelés és az állapot között.
+- ⭐ **Snapshot state és `derivedStateOf`:** a Compose megjegyzi, melyik állapotot olvasta a képernyő, és csak akkor rajzol újra, ha az változott; a hibák ezért maguktól követik a gépelést.
+- **Fókusz és `BringIntoViewRequester`:** kódból tesszük a kurzort egy mezőbe, vagy görgetünk egy elemhez.
+- **Vissza-kezelés (`NavigationBackHandler`):** a képernyő elkapja a vissza gombot és az iOS-es visszahúzást, ha előbb kérdeznie kell.
+- **`movableContentOf`:** a képernyő megtartja az állapotát akkor is, ha a kerete kicserélődik körülötte, például eltűnik az alsó sáv.

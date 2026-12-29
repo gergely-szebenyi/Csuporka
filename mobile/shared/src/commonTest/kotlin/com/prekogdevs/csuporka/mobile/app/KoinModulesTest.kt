@@ -3,10 +3,18 @@ package com.prekogdevs.csuporka.mobile.app
 import com.prekogdevs.csuporka.mobile.config.Environment
 import com.prekogdevs.csuporka.mobile.network.ApiClient
 import com.prekogdevs.csuporka.mobile.recipes.InMemoryRecipeRepository
+import com.prekogdevs.csuporka.mobile.recipes.RecipeDetailAction
 import com.prekogdevs.csuporka.mobile.recipes.RecipeDetailViewModel
+import com.prekogdevs.csuporka.mobile.recipes.RecipeFormViewModel
 import com.prekogdevs.csuporka.mobile.recipes.RecipeListViewModel
 import com.prekogdevs.csuporka.mobile.recipes.RecipeRepository
 import com.prekogdevs.csuporka.mobile.recipes.sampleRecipes
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -15,12 +23,6 @@ import kotlinx.coroutines.test.setMain
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 import org.koin.core.parameter.parametersOf
-import kotlin.test.AfterTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertIs
-import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 class KoinModulesTest {
 
@@ -70,7 +72,12 @@ class KoinModulesTest {
             assertNotNull(koin.get<RecipeListViewModel>())
             val details = koin.get<RecipeDetailViewModel> { parametersOf(recipe.id) }
 
+            details.onAction(RecipeDetailAction.OnShow)
             assertEquals(recipe, details.state.value.recipe)
+            val form = koin.get<RecipeFormViewModel> { parametersOf(recipe.id) }
+            assertEquals(recipe.name, form.state.value.fields?.name?.text?.toString())
+            val newForm = koin.get<RecipeFormViewModel> { parametersOf(null) }
+            assertEquals("", newForm.state.value.fields?.name?.text?.toString())
         } finally {
             Dispatchers.resetMain()
         }

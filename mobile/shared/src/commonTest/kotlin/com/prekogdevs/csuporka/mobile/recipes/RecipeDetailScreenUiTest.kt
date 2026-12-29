@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.isEqualTo
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.domain.recipe.Category
 import com.prekogdevs.csuporka.mobile.domain.recipe.IngredientLine
@@ -34,6 +36,7 @@ class RecipeDetailScreenUiTest {
     private val actions = mutableListOf<RecipeDetailAction>()
     private val openedUrls = mutableListOf<String>()
     private var backToListClicks = 0
+    private var editClicks = 0
 
     private val lentils = IngredientLine("500", MeasurementUnit.GRAM, "Lencse")
 
@@ -57,6 +60,16 @@ class RecipeDetailScreenUiTest {
         texts.forEach { onNodeWithText(it).performScrollTo().assertIsDisplayed() }
         onNodeWithText(OPEN).assertDoesNotExist()
         onNodeWithText(NOTE).assertDoesNotExist()
+    }
+
+    @Test
+    fun pencil_isThereOnlyWithARecipe() = runComposeUiTest {
+        show(RecipeDetailState())
+        onNodeWithContentDescription("Recept szerkesztése").assertDoesNotExist()
+
+        state = RecipeDetailState(recipe())
+        onNodeWithContentDescription("Recept szerkesztése").performClick()
+        assertThat(editClicks).isEqualTo(1)
     }
 
     @Test
@@ -183,6 +196,7 @@ class RecipeDetailScreenUiTest {
                         state = state,
                         onAction = { actions += it },
                         onBackClick = {},
+                        onEditClick = { editClicks++ },
                         onBackToList = { backToListClicks++ },
                     )
                 }

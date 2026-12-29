@@ -12,7 +12,7 @@ internal fun searchRecipes(recipes: List<RecipeSummary>, query: String): List<Re
     return recipes.filter { wanted in it.name.withoutCaseAndAccents() }
 }
 
-private fun String.withoutCaseAndAccents(): String = buildString {
+internal fun String.withoutCaseAndAccents(): String = buildString {
     for (char in this@withoutCaseAndAccents.lowercase()) {
         when (char) {
             'á' -> append('a')
