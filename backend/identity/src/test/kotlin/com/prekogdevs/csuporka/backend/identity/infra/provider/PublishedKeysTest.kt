@@ -87,7 +87,7 @@ class PublishedKeysTest {
         assertFailure { verify(firstKey) }.isInstanceOf<JwtException>()
     }
 
-    private fun verify(key: RSAKey): String? = verifier.verify(GOOGLE, tokens.google(key = key), NONCE)
+    private fun verify(key: RSAKey): String? = verifier.verify(GOOGLE, tokens.google(key = key), NONCE)?.id
 
     private fun verifierFor(address: URI) = JwtProviderTokenVerifier(
         ProviderKeySources(google = publishedKeys(address), apple = tokens.keySources.apple),

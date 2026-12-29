@@ -6,6 +6,7 @@ import com.nimbusds.jose.proc.JWSVerificationKeySelector
 import com.nimbusds.jose.proc.SecurityContext
 import com.nimbusds.jwt.proc.DefaultJWTProcessor
 import com.prekogdevs.csuporka.backend.identity.domain.ProviderTokenVerifier
+import com.prekogdevs.csuporka.backend.identity.domain.ProviderUser
 import com.prekogdevs.csuporka.contract.auth.AuthProvider
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator
 import org.springframework.security.oauth2.jwt.BadJwtException
@@ -34,7 +35,7 @@ class JwtProviderTokenVerifier(
     private val google = decoder(keys.google, GOOGLE_ISSUERS, properties.googleClientIds)
     private val apple = decoder(keys.apple, APPLE_ISSUERS, properties.appleClientIds)
 
-    override fun verify(provider: AuthProvider, idToken: String, nonce: String): String? {
+    override fun verify(provider: AuthProvider, idToken: String, nonce: String): ProviderUser? {
         val decoder = when (provider) {
             AuthProvider.GOOGLE -> google
             AuthProvider.APPLE -> apple
@@ -45,7 +46,15 @@ class JwtProviderTokenVerifier(
             return null
         }
         // Any other JwtException means that the token could not be checked, and is left alone.
-        return token.subject.takeIf { token.getClaimAsString("nonce") == sha256Hex(nonce) }
+        if (token.getClaimAsString("nonce") != sha256Hex(nonce)) return null
+        return ProviderUser(
+            id = token.subject ?: return null,
+            name = when (provider) {
+                AuthProvider.GOOGLE -> token.claims["name"] as? String
+                AuthProvider.APPLE -> null
+            },
+            email = token.claims["email"] as? String,
+        )
     }
 
     private fun decoder(

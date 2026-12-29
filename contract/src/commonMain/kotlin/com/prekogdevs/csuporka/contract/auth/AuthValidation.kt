@@ -7,7 +7,7 @@ import com.prekogdevs.csuporka.contract.error.fieldError
 /**
  * Checks a sign-in request as `openspec/specs/contract/contract-validation/spec.md` defines: an
  * empty or whitespace-only [SignInRequestDto.idToken] or [SignInRequestDto.nonce] is `REQUIRED`.
- * No length is limited.
+ * No length is limited, and [SignInRequestDto.name] is not checked.
  *
  * @return the field errors in field order; empty when the request is valid.
  */

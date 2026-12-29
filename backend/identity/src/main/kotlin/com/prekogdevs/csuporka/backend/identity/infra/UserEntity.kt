@@ -10,6 +10,7 @@ import jakarta.persistence.PostLoad
 import jakarta.persistence.PostPersist
 import jakarta.persistence.Table
 import jakarta.persistence.Transient
+import org.hibernate.annotations.DynamicUpdate
 import org.springframework.data.domain.Persistable
 import java.time.Instant
 import java.util.UUID
@@ -17,8 +18,12 @@ import java.util.UUID
 /**
  * The `identity.users` row. The household is a plain ID column, not an association: callers read
  * the user, then the household by ID. The foreign key lives in the database.
+ *
+ * `@DynamicUpdate`: an update names only the changed columns, so moving the user to a household does
+ * not write back an old name that a sign-in has just replaced.
  */
 @Entity
+@DynamicUpdate
 @Table(name = "users", schema = "identity")
 class UserEntity(
     @Id
@@ -33,6 +38,10 @@ class UserEntity(
     var householdId: UUID,
     @Column(name = "created_at")
     val createdAt: Instant,
+    @Column(name = "name")
+    val name: String?,
+    @Column(name = "email")
+    val email: String?,
 ) : Persistable<UUID> {
 
     @Transient

@@ -10,6 +10,7 @@ import assertk.assertions.isNull
 import com.prekogdevs.csuporka.backend.identity.IdentityTestApplication
 import com.prekogdevs.csuporka.backend.identity.domain.Household
 import com.prekogdevs.csuporka.backend.identity.domain.HouseholdRepository
+import com.prekogdevs.csuporka.backend.identity.domain.ProviderUser
 import com.prekogdevs.csuporka.backend.identity.domain.User
 import com.prekogdevs.csuporka.backend.identity.domain.UserRepository
 import com.prekogdevs.csuporka.contract.auth.AuthProvider
@@ -141,6 +142,40 @@ class IdentityPersistenceTest @Autowired constructor(
     }
 
     @Test
+    fun `a name and an email address are stored, and null leaves the stored value`() {
+        val household = households.save(household(name = null))
+        val user = users.save(user(AuthProvider.GOOGLE, "1", household).copy(name = "Teszt Elek", email = "a@example.com"))
+        assertThat(users.findById(user.id)).isEqualTo(user)
+
+        users.updateProfile(user.id, name = "Új Név", email = null)
+        assertThat(users.findById(user.id)).isEqualTo(user.copy(name = "Új Név"))
+
+        users.updateProfile(user.id, name = null, email = "b@example.com")
+        assertThat(users.findById(user.id)).isEqualTo(user.copy(name = "Új Név", email = "b@example.com"))
+    }
+
+    @Test
+    fun `the longest cleaned names fit into the table, longer ones do not`() {
+        val household = households.save(household(name = null))
+
+        users.save(user(AuthProvider.GOOGLE, "1", household).copy(name = "Ő".repeat(100)))
+        users.save(user(AuthProvider.GOOGLE, "2", household).copy(name = "🍲".repeat(50)))
+
+        listOf("", "a".repeat(101)).forEach { name ->
+            assertFailure { users.save(user(AuthProvider.GOOGLE, "3", household).copy(name = name)) }
+                .isInstanceOf<DataIntegrityViolationException>()
+        }
+    }
+
+    @Test
+    fun `a printed user shows neither name nor email`() {
+        val user = user(AuthProvider.GOOGLE, "1", household(name = null)).copy(name = "Teszt Elek", email = "a@example.com")
+
+        assertThat(user.toString()).isEqualTo("User(id=${user.id})")
+        assertThat(ProviderUser("1", "Teszt Elek", "a@example.com").toString()).isEqualTo("ProviderUser(id=1)")
+    }
+
+    @Test
     fun `a user with a household that does not exist is rejected`() {
         val missing = household(name = null)
 
@@ -174,13 +209,14 @@ class IdentityPersistenceTest @Autowired constructor(
     }
 
     @Test
-    fun `the users table stores no email or name`() {
+    fun `the users table stores no personal data beyond name and email`() {
         val columns = jdbc.queryForList(
             "SELECT column_name FROM information_schema.columns WHERE table_schema = 'identity' AND table_name = 'users'",
             String::class.java,
         )
 
-        assertThat(columns).containsExactlyInAnyOrder("id", "provider", "provider_user_id", "household_id", "created_at")
+        assertThat(columns)
+            .containsExactlyInAnyOrder("id", "provider", "provider_user_id", "household_id", "created_at", "name", "email")
     }
 
     private fun household(name: String?) = Household(id = Uuid.random(), name = name, createdAt = createdAt)
@@ -191,6 +227,8 @@ class IdentityPersistenceTest @Autowired constructor(
         providerUserId = providerUserId,
         householdId = household.id,
         createdAt = createdAt,
+        name = null,
+        email = null,
     )
 
     private fun insertHousehold(name: String) {

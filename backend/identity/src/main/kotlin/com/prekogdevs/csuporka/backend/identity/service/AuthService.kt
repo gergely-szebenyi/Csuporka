@@ -5,6 +5,7 @@ import com.prekogdevs.csuporka.backend.common.security.AccessTokenIssuer
 import com.prekogdevs.csuporka.backend.identity.domain.Household
 import com.prekogdevs.csuporka.backend.identity.domain.HouseholdRepository
 import com.prekogdevs.csuporka.backend.identity.domain.ProviderTokenVerifier
+import com.prekogdevs.csuporka.backend.identity.domain.ProviderUser
 import com.prekogdevs.csuporka.backend.identity.domain.Session
 import com.prekogdevs.csuporka.backend.identity.domain.SessionRepository
 import com.prekogdevs.csuporka.backend.identity.domain.User
@@ -35,16 +36,26 @@ class AuthService(
     private val clock: Clock,
 ) {
 
-    /** Starts a new session; the first sign-in also creates the user and their personal household. */
-    fun signIn(provider: AuthProvider, idToken: String, nonce: String): TokenPair {
+    /**
+     * Starts a new session; the first sign-in also creates the user and their personal household.
+     *
+     * @param appleName the name Apple gave the app, which Apple's token does not hold. Ignored for
+     *   Google, whose token does.
+     */
+    fun signIn(provider: AuthProvider, idToken: String, nonce: String, appleName: String?): TokenPair {
         // Outside the transaction: a slow provider must not hold a database connection.
-        val providerUserId = providerTokens.verify(provider, idToken, nonce)
+        val verified = providerTokens.verify(provider, idToken, nonce)
             ?: throw RejectedTokenException(ErrorCode.INVALID_PROVIDER_TOKEN)
+        val name = when (provider) {
+            AuthProvider.GOOGLE -> verified.name
+            AuthProvider.APPLE -> appleName
+        }
+        val person = ProviderUser(verified.id, name?.let(::cleanName), verified.email?.let(::cleanEmail))
         return try {
-            startSession(provider, providerUserId)
+            startSession(provider, person)
         } catch (_: DataIntegrityViolationException) {
             // Another first sign-in of the same person was faster; now its user is found.
-            startSession(provider, providerUserId)
+            startSession(provider, person)
         }
     }
 
@@ -59,19 +70,27 @@ class AuthService(
         transactions.executeWithoutResult { sessions.delete(sessionId, userId) }
     }
 
-    private fun startSession(provider: AuthProvider, providerUserId: String): TokenPair = transactions.execute {
+    private fun startSession(provider: AuthProvider, person: ProviderUser): TokenPair = transactions.execute {
         val now = now()
-        val user = users.findByProviderIdentity(provider, providerUserId)
-            ?: createUser(provider, providerUserId, now)
+        val user = users.findByProviderIdentity(provider, person.id)?.also { updateProfile(it, person) }
+            ?: createUser(provider, person, now)
         val refreshToken = RefreshTokens.generate()
         val session = Session(Uuid.random(), user.id, createdAt = now, expiresAt = now + REFRESH_TOKEN_LIFETIME)
         sessions.create(session, RefreshTokens.hash(refreshToken))
         TokenPair(accessTokens.issue(user.id, session.id), refreshToken)
     }
 
-    private fun createUser(provider: AuthProvider, providerUserId: String, now: Instant): User {
+    private fun updateProfile(user: User, person: ProviderUser) {
+        val nameChanged = person.name != null && person.name != user.name
+        val emailChanged = person.email != null && person.email != user.email
+        if (nameChanged || emailChanged) users.updateProfile(user.id, person.name, person.email)
+    }
+
+    private fun createUser(provider: AuthProvider, person: ProviderUser, now: Instant): User {
         val household = households.save(Household(Uuid.random(), name = null, createdAt = now))
-        return users.save(User(Uuid.random(), provider, providerUserId, household.id, createdAt = now))
+        return users.save(
+            User(Uuid.random(), provider, person.id, household.id, createdAt = now, person.name, person.email),
+        )
     }
 
     /** `null` when the token is rejected. */

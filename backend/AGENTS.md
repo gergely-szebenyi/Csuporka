@@ -48,8 +48,9 @@ These rules come before everything else in this file and in every skill.
   `identity.domain` has `User`, `Household`, `UserRepository` and `HouseholdRepository`;
   `identity.infra` has the entities (assigned IDs, `Persistable`, the user's household as a plain
   UUID column), Spring Data interfaces and the `Jpa*Repository` adapters. A user is identified by
-  provider and provider user ID (unique); a household without a name is personal. No email or name
-  is stored. Later identity work (`be-households`) goes into the same module.
+  provider and provider user ID (unique); a household without a name is personal. The name
+  and email are optional and only for display (see Profile). Later identity work
+  (`be-households`) goes into the same module.
 - **Sign-in (change `be-auth`):** `:identity` has the three endpoints of the contract's `AuthPaths`
   (`AuthController`, `AuthService`). `infra.provider` checks Google and Apple ID tokens
   (`JwtProviderTokenVerifier`: RS256, issuer, client ID, expiry, nonce) with the keys of
@@ -58,6 +59,13 @@ These rules come before everything else in this file and in every skill.
   deletes the tokens with it. Refresh first locks the session's row. A reused token ends the
   session, so `AuthService` throws only after the commit. `ExpiredSessionCleanup` runs daily at
   03:00 UTC.
+- **Profile (change `be-profile`):** `GET /api/profile` (`ProfileController`, `ProfileService`)
+  returns the user's name, email and provider. Every sign-in updates the name and email on the
+  user's row: the email from the token, the name from Google's token or, for Apple, from the
+  sign-in request. A missing value keeps the stored one, and `PersonalData.kt` cleans both.
+  `UserRepository.updateProfile` never touches the household, and `UserEntity` is
+  `@DynamicUpdate`, so a sign-in and a household move cannot undo each other. `User` and
+  `ProviderUser` leave the name and email out of `toString`, because no log may hold them.
 - **Recipes (change `be-recipes`):** `:recipes` owns them in schema `recipes` and has the five
   endpoints of the contract's `RecipePaths` (`RecipeController`). It is the example for later
   feature modules: the controller calls the contract validator, then one `RecipeService` method;

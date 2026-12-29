@@ -41,7 +41,9 @@ class TestProviderTokens(private val clock: Clock) {
         expiresAt: Instant? = clock.instant().plusSeconds(3600),
         key: RSAKey = GOOGLE_KEY,
         algorithm: JWSAlgorithm = JWSAlgorithm.RS256,
-    ): String = signed(subject, audience, issuer, nonce, expiresAt, key, algorithm)
+        name: Any? = NAME,
+        email: Any? = EMAIL,
+    ): String = signed(subject, audience, issuer, nonce, expiresAt, key, algorithm, name, email)
 
     /** A valid Apple token for the raw nonce [NONCE], unless a parameter says otherwise. */
     fun apple(
@@ -51,7 +53,9 @@ class TestProviderTokens(private val clock: Clock) {
         nonce: String? = sha256Hex(NONCE),
         expiresAt: Instant? = clock.instant().plusSeconds(600),
         key: RSAKey = APPLE_KEY,
-    ): String = signed(subject, audience, issuer, nonce, expiresAt, key, JWSAlgorithm.RS256)
+        name: Any? = null,
+        email: Any? = EMAIL,
+    ): String = signed(subject, audience, issuer, nonce, expiresAt, key, JWSAlgorithm.RS256, name, email)
 
     private fun signed(
         subject: String?,
@@ -61,6 +65,8 @@ class TestProviderTokens(private val clock: Clock) {
         expiresAt: Instant?,
         key: RSAKey,
         algorithm: JWSAlgorithm,
+        name: Any?,
+        email: Any?,
     ): String {
         val claims = JWTClaimsSet.Builder()
             .subject(subject)
@@ -69,7 +75,8 @@ class TestProviderTokens(private val clock: Clock) {
             .issueTime(Date.from((expiresAt ?: clock.instant()).minusSeconds(3600)))
             .expirationTime(expiresAt?.let(Date::from))
             .claim("nonce", nonce)
-            .claim("email", EMAIL)
+            .claim("name", name)
+            .claim("email", email)
             .build()
         return SignedJWT(JWSHeader.Builder(algorithm).keyID(key.keyID).build(), claims)
             .apply { sign(RSASSASigner(key)) }
@@ -86,6 +93,7 @@ class TestProviderTokens(private val clock: Clock) {
 
     companion object {
         const val NONCE = "abc"
+        const val NAME = "Teszt Elek"
         const val EMAIL = "teszt.elek@example.com"
         const val GOOGLE_CLIENT_ID = "test-google-android"
         const val OTHER_GOOGLE_CLIENT_ID = "test-google-ios"

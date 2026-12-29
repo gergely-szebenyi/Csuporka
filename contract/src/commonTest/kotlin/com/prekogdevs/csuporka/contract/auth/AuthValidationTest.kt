@@ -8,8 +8,8 @@ import kotlin.test.assertEquals
 class AuthValidationTest {
     private fun required(field: String) = FieldErrorDto(field = field, code = FieldErrorCode.REQUIRED, min = null, max = null)
 
-    private fun signIn(idToken: String, nonce: String) =
-        SignInRequestDto(provider = AuthProvider.GOOGLE, idToken = idToken, nonce = nonce)
+    private fun signIn(idToken: String, nonce: String, name: String? = null) =
+        SignInRequestDto(provider = AuthProvider.GOOGLE, idToken = idToken, nonce = nonce, name = name)
 
     @Test
     fun validSignInHasNoErrors() {
@@ -34,6 +34,13 @@ class AuthValidationTest {
     @Test
     fun veryLongIdTokenPasses() {
         assertEquals(emptyList(), validateSignIn(signIn("a".repeat(10000), "abc")))
+    }
+
+    @Test
+    fun anyNamePasses() {
+        listOf(null, "", "a".repeat(1000)).forEach { name ->
+            assertEquals(emptyList(), validateSignIn(signIn("id-token", "abc", name)))
+        }
     }
 
     @Test

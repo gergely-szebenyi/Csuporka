@@ -10,10 +10,13 @@ import kotlinx.serialization.Serializable
  * @property nonce the raw nonce the app created for this sign-in. The provider was given its hash,
  *   as `openspec/specs/contract/api-auth-tokens/spec.md`, requirement "Sign-in is bound to a
  *   nonce", defines.
+ * @property name the name Apple gave the app at this sign-in, otherwise `null`. Google's name comes
+ *   from [idToken]; a name sent with it is ignored.
  */
 @Serializable
 public data class SignInRequestDto(
     val provider: AuthProvider,
     val idToken: String,
     val nonce: String,
+    val name: String?,
 )

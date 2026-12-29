@@ -47,3 +47,6 @@ Profile screen with personal and household info, create household, generate invi
 - QR scanning library per platform; QR generation library
 - Invite expiry/one-time use
 - What the user sees about merge conflicts
+
+## Notes from `be-profile`
+- `GET /api/profile` gives the name, email and provider. The name and the email can both be `null`; what the Profile card shows then is decided here

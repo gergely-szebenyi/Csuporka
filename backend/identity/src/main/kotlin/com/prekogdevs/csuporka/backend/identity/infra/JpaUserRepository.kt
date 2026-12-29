@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional
 import kotlin.uuid.Uuid
 import kotlin.uuid.toJavaUuid
 
-/** Only the household can change; the provider identity and creation time never do. */
+/** The provider identity and creation time never change. */
 @Component
 class JpaUserRepository(
     private val users: SpringDataUserRepository,
@@ -28,4 +28,8 @@ class JpaUserRepository(
         val entity = stored?.apply { householdId = user.householdId.toJavaUuid() } ?: user.toEntity()
         return users.saveAndFlush(entity).toDomain()
     }
+
+    @Transactional
+    override fun updateProfile(id: Uuid, name: String?, email: String?) =
+        users.updateProfile(id.toJavaUuid(), name, email)
 }

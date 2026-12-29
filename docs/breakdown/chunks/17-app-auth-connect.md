@@ -56,3 +56,6 @@ Reference only, not decisions.
 ## Notes from `be-auth`
 - `backend/app/src/main/resources/application-local.yaml` has a placeholder for the Google client IDs: replace it with the real ones, or every Google sign-in is 401 `INVALID_PROVIDER_TOKEN`
 - This chunk tries the first real Google and Apple tokens; the backend's tests sign their own
+
+## Notes from `be-profile`
+- `SignInRequestDto.name` is the name Apple gave at this sign-in, otherwise `null`; always `null` for Google

@@ -30,7 +30,7 @@ class AuthController(
     @ApiErrors(ErrorCode.VALIDATION_FAILED, ErrorCode.INVALID_PROVIDER_TOKEN)
     fun signIn(@RequestBody request: SignInRequestDto): TokenPairDto {
         requireValid(validateSignIn(request))
-        return auth.signIn(request.provider, request.idToken, request.nonce).toDto()
+        return auth.signIn(request.provider, request.idToken, request.nonce, request.name).toDto()
     }
 
     @PostMapping(AuthPaths.REFRESH)

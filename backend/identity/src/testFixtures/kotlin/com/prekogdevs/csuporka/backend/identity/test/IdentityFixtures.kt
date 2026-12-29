@@ -18,7 +18,7 @@ class IdentityFixtures(
     private val clock: Clock,
 ) {
 
-    /** A new user in a new personal household, with a random Google identity. */
+    /** A new user in a new personal household, with a random Google identity and no name or email. */
     fun user(): User = userIn(household(name = null))
 
     /** A new user in [household], with a random Google identity. */
@@ -29,6 +29,8 @@ class IdentityFixtures(
             providerUserId = Uuid.random().toString(),
             householdId = household.id,
             createdAt = clock.instant().toKotlinInstant(),
+            name = null,
+            email = null,
         ),
     )
 

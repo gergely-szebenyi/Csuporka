@@ -14,6 +14,7 @@ import com.prekogdevs.csuporka.backend.identity.test.TestProviderTokens.Companio
 import com.prekogdevs.csuporka.backend.probe.expectProblem
 import com.prekogdevs.csuporka.contract.auth.AuthPaths
 import com.prekogdevs.csuporka.contract.error.ErrorCode
+import com.prekogdevs.csuporka.contract.profile.ProfilePaths
 import com.prekogdevs.csuporka.contract.recipe.RecipePaths
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
@@ -163,13 +164,15 @@ class AuthEndToEndTest {
     }
 
     @Test
-    fun `no token and no email address reaches the log`(output: CapturedOutput) {
+    fun `no token, name or email address reaches the log`(output: CapturedOutput) {
         val idToken = provider.google(person)
         val first = tokensOf(signIn("GOOGLE", idToken))
+        signIn("APPLE", provider.apple(person), name = "Almás Aranka").expectStatus().isOk
+        client.get().uri(ProfilePaths.PROFILE).bearer(first.getValue("accessToken")).exchange().expectStatus().isOk
         val second = tokensOf(refresh(first.getValue("refreshToken")))
         refresh(first.getValue("refreshToken")).expectProblem(ErrorCode.INVALID_REFRESH_TOKEN)
 
-        (listOf(idToken, TestProviderTokens.EMAIL) + first.values + second.values).forEach {
+        (listOf(idToken, TestProviderTokens.EMAIL, TestProviderTokens.NAME, "Almás Aranka") + first.values + second.values).forEach {
             assertThat(output.all).doesNotContain(it)
         }
     }
@@ -179,11 +182,16 @@ class AuthEndToEndTest {
         idToken: String,
         nonce: String = NONCE,
         bearer: String? = null,
-    ) = post(AuthPaths.SIGN_IN, mapOf("provider" to providerName, "idToken" to idToken, "nonce" to nonce), bearer)
+        name: String? = null,
+    ) = post(
+        AuthPaths.SIGN_IN,
+        mapOf("provider" to providerName, "idToken" to idToken, "nonce" to nonce, "name" to name),
+        bearer,
+    )
 
     private fun refresh(refreshToken: String) = post(AuthPaths.REFRESH, mapOf("refreshToken" to refreshToken))
 
-    private fun post(path: String, body: Map<String, String>, bearer: String? = null): RestTestClient.ResponseSpec {
+    private fun post(path: String, body: Map<String, String?>, bearer: String? = null): RestTestClient.ResponseSpec {
         val request = client.post().uri(path)
         if (bearer != null) request.header("Authorization", "Bearer $bearer")
         return request.contentType(MediaType.APPLICATION_JSON).body(jsonMapper.writeValueAsString(body)).exchange()

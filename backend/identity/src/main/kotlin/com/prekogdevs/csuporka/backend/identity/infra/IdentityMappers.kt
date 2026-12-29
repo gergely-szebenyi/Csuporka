@@ -28,6 +28,8 @@ internal fun UserEntity.toDomain() = User(
     providerUserId = providerUserId,
     householdId = householdId.toKotlinUuid(),
     createdAt = createdAt.toKotlinInstant(),
+    name = name,
+    email = email,
 )
 
 internal fun User.toEntity() = UserEntity(
@@ -36,6 +38,8 @@ internal fun User.toEntity() = UserEntity(
     providerUserId = providerUserId,
     householdId = householdId.toJavaUuid(),
     createdAt = createdAt.toStoredInstant(),
+    name = name,
+    email = email,
 )
 
 internal fun SessionEntity.toDomain() = Session(

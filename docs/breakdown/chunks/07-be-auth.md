@@ -51,7 +51,7 @@ Google and Apple ID-token verification, user and personal household creation on 
 - ~~Google/Apple developer console setup (client IDs, Apple Services ID, keys) and who owns it~~ Answered: the user does it, before native sign-in is tried on a device in `app-auth-ui` (`be-auth`, Deferred)
 - ~~Signing key management and rotation~~ Answered: `be-common-security` D4; no rotation in v1
 - ~~Refresh token storage (hashed)~~ Answered: `be-auth` D7, D8; ~~reuse-detection policy~~ Answered: reuse of a rotated token ends its session (`openspec/specs/contract/api-auth-tokens`, "Reusing a rotated refresh token ends its session")
-- Apple: handling of hidden email / name only on first sign-in: in `be-profile`
+- ~~Apple: handling of hidden email / name only on first sign-in~~ Answered: the relay address is stored like any other; the app sends the name with the sign-in request (`be-profile` D3, D4, D6)
 - ~~Multiple devices per user~~ Answered: one session per device; logout ends the current one, account deletion ends all (`openspec/specs/contract/api-auth-tokens`, "Each device has its own session")
 - Provider token verification checks signature, issuer, audience (Csuporka's client IDs), expiry and a nonce that the app creates for each sign-in and sends with the sign-in request, so that an ID token taken from another sign-in cannot be replayed; at least one test signs tokens with a test key instead of mocking the verifier
 - If Sign in with Apple ships on Android (decided in `app-auth-ui`), its web-flow callback is its own backend change, and the callback must hand the result only to the Csuporka app (a verified App Link or an intent with an explicit package, never a bare custom scheme)

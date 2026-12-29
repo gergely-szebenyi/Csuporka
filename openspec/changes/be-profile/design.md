@@ -18,7 +18,7 @@ Sign-in (`be-auth`) reads only the user ID from the provider's token. `AuthServi
 
 **Verifier (D3).** `ProviderTokenVerifier.verify` returns `ProviderUser(id, name, email)` instead of the bare ID, still `null` for a rejected token. The claims are read as text only when they are text; any other type counts as missing. For Apple the verifier returns no name, and `AuthService` takes the request's, so the rule sits in one place.
 
-**Cleaning (D7).** A small pure function in `service` for each value, with unit tests. The name's limit is counted like the contract's, with `String.length`.
+**Cleaning (D7).** A small pure function in `service` for each value, with unit tests. The name's limit is counted like the contract's, with `String.length`. Half a surrogate pair, which PostgreSQL cannot store either, becomes `?`.
 
 **Storage (D2, D9).** Migration `V<time of writing>__add_user_name_and_email.sql` adds `name text null` with a check of 1–100 characters and `email text null` to `identity.users`. PostgreSQL counts an emoji as one character and Kotlin as two, so a cleaned name always passes the check.
 

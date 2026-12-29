@@ -115,3 +115,12 @@ Mit használunk a projektben, és miért, egy-egy mondatban, a breakdown hullám
 - **Unique szabály versenyhelyzetben:** két egyszerre érkező első belépésből az adatbázis csak egyet enged felhasználót létrehozni, a másik újrapróbálja.
 - **Ütemezett feladat (`@Scheduled`):** a szerver magától, naponta egyszer törli a lejárt munkameneteket.
 - **Gyorsítótár lejárattal (TTL):** a szolgáltató kulcsait 5 percig megjegyezzük, nem kérjük le minden belépéskor.
+
+### Backend (`be-profile`)
+
+- ⭐ **Claim:** az ID token egy-egy állítása a felhasználóról, például a neve vagy az e-mail-címe; hiányozhat is.
+- ⭐ **Személyes adat minimalizálása:** csak azt tároljuk, amit meg is mutatunk, és a naplóba név vagy e-mail sosem kerül.
+- ⭐ **Visszafelé nem kompatibilis (breaking) változás:** ha egy kérés új kötelező mezőt kap, a régi app nem tud vele beszélni; most még ingyen van, mert nincs kint app.
+- ⭐ **Elveszett frissítés (lost update):** ha két művelet az egész sort írja vissza, a későbbi eltünteti a korábbi módosítását; ezért csak a változott oszlopot írjuk.
+- **Táblamódosító migráció (`ALTER TABLE`):** a már kint lévő táblát új migráció bővíti, a régi fájlhoz nem nyúlunk.
+- **Karakterpár (surrogate pair):** az emoji a Kotlinban két karakter, ezért vágásnál figyelni kell, hogy ne maradjon belőle fél.

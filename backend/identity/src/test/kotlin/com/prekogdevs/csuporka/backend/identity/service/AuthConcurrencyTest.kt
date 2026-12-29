@@ -7,6 +7,8 @@ import assertk.assertions.isInstanceOf
 import com.nimbusds.jwt.SignedJWT
 import com.prekogdevs.csuporka.backend.common.error.RejectedTokenException
 import com.prekogdevs.csuporka.backend.identity.IdentityTestApplication
+import com.prekogdevs.csuporka.backend.identity.domain.UserRepository
+import com.prekogdevs.csuporka.backend.identity.test.IdentityFixtures
 import com.prekogdevs.csuporka.backend.identity.test.TestProviderTokens
 import com.prekogdevs.csuporka.backend.identity.test.TestProviderTokens.Companion.NONCE
 import com.prekogdevs.csuporka.contract.auth.AuthProvider
@@ -33,6 +35,8 @@ import kotlin.uuid.Uuid
 class AuthConcurrencyTest @Autowired constructor(
     private val auth: AuthService,
     private val provider: TestProviderTokens,
+    private val users: UserRepository,
+    private val identity: IdentityFixtures,
     private val transactions: TransactionTemplate,
     private val jdbc: JdbcTemplate,
 ) {
@@ -118,7 +122,41 @@ class AuthConcurrencyTest @Autowired constructor(
         assertThat(listOf("users", "households", "sessions").map(::countOf)).isEqualTo(listOf(1, 1, 2))
     }
 
-    private fun signIn(): TokenPair = auth.signIn(AuthProvider.GOOGLE, provider.google(), NONCE)
+    @Test
+    fun `a sign-in that waits for a household change does not undo it`() {
+        signIn()
+        val user = storedUser()
+        val joined = identity.household(name = "Közös")
+
+        val signIn = transactions.execute {
+            identity.move(user, joined)
+            start { signIn(name = "Új Név") }.also { awaitWaiting(1) }
+        }
+
+        assertThat(resultOf(signIn).isSuccess).isEqualTo(true)
+        assertThat(storedUser()).isEqualTo(user.copy(householdId = joined.id, name = "Új Név"))
+    }
+
+    @Test
+    fun `a household change that began before a sign-in keeps the new name`() {
+        signIn()
+        val user = storedUser()
+        val joined = identity.household(name = "Közös")
+
+        transactions.executeWithoutResult {
+            // Read inside the transaction, so Hibernate now holds the old name.
+            checkNotNull(users.findById(user.id))
+            assertThat(resultOf(start { signIn(name = "Új Név") }).isSuccess).isEqualTo(true)
+            identity.move(user, joined)
+        }
+
+        assertThat(storedUser()).isEqualTo(user.copy(householdId = joined.id, name = "Új Név"))
+    }
+
+    private fun storedUser() = checkNotNull(users.findByProviderIdentity(AuthProvider.GOOGLE, "google-user"))
+
+    private fun signIn(name: String = TestProviderTokens.NAME): TokenPair =
+        auth.signIn(AuthProvider.GOOGLE, provider.google(name = name), NONCE, appleName = null)
 
     private fun logout(tokens: TokenPair) =
         auth.logout(Uuid.parse(claim(tokens, "sub")), Uuid.parse(claim(tokens, "sid")))

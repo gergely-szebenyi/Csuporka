@@ -9,6 +9,7 @@ import com.nimbusds.jose.JWSAlgorithm
 import com.nimbusds.jwt.JWTClaimsSet
 import com.nimbusds.jwt.PlainJWT
 import com.prekogdevs.csuporka.backend.common.test.MutableClock
+import com.prekogdevs.csuporka.backend.identity.domain.ProviderUser
 import com.prekogdevs.csuporka.backend.identity.test.TestProviderTokens
 import com.prekogdevs.csuporka.backend.identity.test.TestProviderTokens.Companion.NONCE
 import com.prekogdevs.csuporka.contract.auth.AuthProvider.APPLE
@@ -36,8 +37,26 @@ class JwtProviderTokenVerifierTest {
 
     @Test
     fun `valid tokens give the provider's user ID`() {
-        assertThat(verifier.verify(GOOGLE, tokens.google(subject = "123"), NONCE)).isEqualTo("123")
-        assertThat(verifier.verify(APPLE, tokens.apple(subject = "001.abc"), NONCE)).isEqualTo("001.abc")
+        assertThat(verifier.verify(GOOGLE, tokens.google(subject = "123"), NONCE)?.id).isEqualTo("123")
+        assertThat(verifier.verify(APPLE, tokens.apple(subject = "001.abc"), NONCE)?.id).isEqualTo("001.abc")
+    }
+
+    @Test
+    fun `the name comes from Google's token only, the email from both`() {
+        assertThat(verifier.verify(GOOGLE, tokens.google(), NONCE))
+            .isEqualTo(ProviderUser("google-user", TestProviderTokens.NAME, TestProviderTokens.EMAIL))
+        assertThat(verifier.verify(APPLE, tokens.apple(name = "Valaki"), NONCE))
+            .isEqualTo(ProviderUser("apple-user", null, TestProviderTokens.EMAIL))
+    }
+
+    @Test
+    fun `a missing name or email, or one that is no text, does not reject the token`() {
+        listOf(null, 5, listOf("a")).forEach { value ->
+            assertThat(verifier.verify(GOOGLE, tokens.google(name = value, email = value), NONCE))
+                .isEqualTo(ProviderUser("google-user", null, null))
+            assertThat(verifier.verify(APPLE, tokens.apple(email = value), NONCE))
+                .isEqualTo(ProviderUser("apple-user", null, null))
+        }
     }
 
     @Test
@@ -115,7 +134,7 @@ class JwtProviderTokenVerifierTest {
     @Test
     fun `the token's nonce must be the hash of the sent one`() {
         val hashOfAbc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-        assertThat(verifier.verify(GOOGLE, tokens.google(nonce = hashOfAbc), "abc")).isEqualTo("google-user")
+        assertThat(verifier.verify(GOOGLE, tokens.google(nonce = hashOfAbc), "abc")?.id).isEqualTo("google-user")
         assertThat(verifier.verify(GOOGLE, tokens.google(nonce = hashOfAbc), "abd")).isNull()
         assertThat(verifier.verify(GOOGLE, tokens.google(nonce = "abc"), "abc")).isNull()
         assertThat(verifier.verify(GOOGLE, tokens.google(nonce = null), "abc")).isNull()
@@ -128,5 +147,5 @@ class JwtProviderTokenVerifierTest {
         assertFailure { google(tokens.google()) }.isInstanceOf<JwtException>()
     }
 
-    private fun google(token: String): String? = verifier.verify(GOOGLE, token, NONCE)
+    private fun google(token: String): String? = verifier.verify(GOOGLE, token, NONCE)?.id
 }

@@ -7,11 +7,12 @@ import kotlin.test.assertFailsWith
 import kotlinx.serialization.SerializationException
 
 class AuthDtoTest {
-    private val googleSignIn = SignInRequestDto(provider = AuthProvider.GOOGLE, idToken = "google-id-token", nonce = "abc")
-    private val googleSignInJson = """{"provider":"GOOGLE","idToken":"google-id-token","nonce":"abc"}"""
+    private val googleSignIn = SignInRequestDto(provider = AuthProvider.GOOGLE, idToken = "google-id-token", nonce = "abc", name = null)
+    private val googleSignInJson = """{"provider":"GOOGLE","idToken":"google-id-token","nonce":"abc","name":null}"""
 
-    private val appleSignIn = SignInRequestDto(provider = AuthProvider.APPLE, idToken = "apple-id-token", nonce = "n-1")
-    private val appleSignInJson = """{"provider":"APPLE","idToken":"apple-id-token","nonce":"n-1"}"""
+    private val appleSignIn =
+        SignInRequestDto(provider = AuthProvider.APPLE, idToken = "apple-id-token", nonce = "n-1", name = "Teszt Elek")
+    private val appleSignInJson = """{"provider":"APPLE","idToken":"apple-id-token","nonce":"n-1","name":"Teszt Elek"}"""
 
     private val refresh = RefreshRequestDto(refreshToken = "refresh-1")
     private val refreshJson = """{"refreshToken":"refresh-1"}"""
@@ -64,21 +65,28 @@ class AuthDtoTest {
     @Test
     fun unknownProviderFails() {
         assertFailsWith<SerializationException> {
-            readSignIn("""{"provider":"FACEBOOK","idToken":"t","nonce":"n"}""")
+            readSignIn("""{"provider":"FACEBOOK","idToken":"t","nonce":"n","name":null}""")
         }
     }
 
     @Test
     fun providerInAnotherLetterCaseFails() {
         assertFailsWith<SerializationException> {
-            readSignIn("""{"provider":"google","idToken":"t","nonce":"n"}""")
+            readSignIn("""{"provider":"google","idToken":"t","nonce":"n","name":null}""")
+        }
+    }
+
+    @Test
+    fun signInWithoutNameFails() {
+        assertFailsWith<SerializationException> {
+            readSignIn("""{"provider":"APPLE","idToken":"t","nonce":"n"}""")
         }
     }
 
     @Test
     fun signInWithoutNonceFails() {
         assertFailsWith<SerializationException> {
-            readSignIn("""{"provider":"GOOGLE","idToken":"t"}""")
+            readSignIn("""{"provider":"GOOGLE","idToken":"t","name":null}""")
         }
     }
 }

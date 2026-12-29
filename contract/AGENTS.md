@@ -25,7 +25,7 @@ context: `../docs/breakdown/OVERVIEW.md` and `../docs/breakdown/chunks/01-contra
 - Current state: the shared JSON configuration, the serializers for timestamps, calendar days,
   times of day and UUIDs, the error model, the fixed lists of categories and units, and the auth
   and recipe areas: the sign-in, refresh and logout types and paths (`.auth`), and the recipe
-  types, paths, limits and validator (`.recipe`). The other areas (plan, shopping list, household,
+  types, paths, limits and validator (`.recipe`), and the profile type and path (`.profile`). The other areas (plan, shopping list, household,
   notifications, account) are added by the `be-*` chunk that builds each feature, in its own
   change. Neither `backend/` nor `mobile/` includes this build yet; their scaffolding chunks
   (`be-scaffolding`, `app-scaffolding`) wire it in.
@@ -46,7 +46,7 @@ context: `../docs/breakdown/OVERVIEW.md` and `../docs/breakdown/chunks/01-contra
   (`.json`), unchanged. The backend uses its own Jackson, set up to write the same JSON.
 - One sub-package per area under `com.prekogdevs.csuporka.contract`: `.json` (configuration and
   serializers), `.error` (error model), `.auth` (sign-in, refresh, logout), `.recipe` (recipes,
-  categories, units). New areas follow the pattern, such as `.plan` and `.shopping`; each `be-*`
+  categories, units), `.profile` (the signed-in user's profile). New areas follow the pattern, such as `.plan` and `.shopping`; each `be-*`
   chunk adds its own area's types, paths, limits and validators the way the rules below describe.
 - Request and response types end in `Dto` (`ProblemDto`, later `RecipeDto`). Enums have no suffix.
 - No property has a default value: a missing field must fail when read, and code must fill every

@@ -178,6 +178,13 @@ class ApiSchemaEndToEndTest {
         assertThat(logout.codes("401")).containsExactly("UNAUTHENTICATED")
     }
 
+    @Test
+    fun `the profile endpoint documents its statuses and nullable fields`() {
+        assertThat(operation("get", "/api/profile")["responses"].propertyNames().toList())
+            .containsExactlyInAnyOrder("200", "401", "500")
+        assertThat(component("ProfileDto").requiredNames()).containsExactlyInAnyOrder("name", "email", "provider")
+    }
+
     private fun documentedEndpoints(): List<String> = schema["paths"].properties().flatMap { (path, item) ->
         item.propertyNames().filter { it in HTTP_METHODS }.map { "${it.uppercase()} $path" }
     }

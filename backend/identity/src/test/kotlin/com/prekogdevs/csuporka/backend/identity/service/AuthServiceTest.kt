@@ -68,17 +68,85 @@ class AuthServiceTest @Autowired constructor(
 
     @Test
     fun `the same person at Google and Apple has two accounts`() {
-        val google = auth.signIn(AuthProvider.GOOGLE, provider.google(subject = "same"), NONCE)
-        val apple = auth.signIn(AuthProvider.APPLE, provider.apple(subject = "same"), NONCE)
+        val google = auth.signIn(AuthProvider.GOOGLE, provider.google(subject = "same"), NONCE, appleName = null)
+        val apple = auth.signIn(AuthProvider.APPLE, provider.apple(subject = "same"), NONCE, appleName = null)
 
         assertThat(userOf(apple)).isNotEqualTo(userOf(google))
         assertCounts(users = 2, households = 2, sessions = 2, refreshTokens = 2)
     }
 
     @Test
+    fun `the first sign-in stores the name and email`() {
+        google()
+        apple(appleName = "Teszt Elek", email = "abc123@privaterelay.appleid.com")
+
+        assertProfile(AuthProvider.GOOGLE, TestProviderTokens.NAME, TestProviderTokens.EMAIL)
+        assertProfile(AuthProvider.APPLE, "Teszt Elek", "abc123@privaterelay.appleid.com")
+    }
+
+    @Test
+    fun `a sign-in without a name and email succeeds`() {
+        google(name = null, email = null)
+        apple(appleName = null, email = null)
+
+        assertProfile(AuthProvider.GOOGLE, null, null)
+        assertProfile(AuthProvider.APPLE, null, null)
+    }
+
+    @Test
+    fun `an account without a name and email gets them at the next sign-in`() {
+        google(name = null, email = null)
+        google()
+
+        assertProfile(AuthProvider.GOOGLE, TestProviderTokens.NAME, TestProviderTokens.EMAIL)
+        assertCounts(users = 1, households = 1, sessions = 2, refreshTokens = 2)
+    }
+
+    @Test
+    fun `values that arrive replace the stored ones, missing and blank ones do not`() {
+        google()
+        google(name = "Teszt Elek Jr.", email = null)
+        assertProfile(AuthProvider.GOOGLE, "Teszt Elek Jr.", TestProviderTokens.EMAIL)
+        google(name = "  ", email = "uj@example.com")
+        assertProfile(AuthProvider.GOOGLE, "Teszt Elek Jr.", "uj@example.com")
+    }
+
+    @Test
+    fun `the name Apple gave once is kept`() {
+        apple(appleName = "Teszt Elek")
+        apple(appleName = null)
+        apple(appleName = "   ")
+
+        assertProfile(AuthProvider.APPLE, "Teszt Elek", TestProviderTokens.EMAIL)
+    }
+
+    @Test
+    fun `a name sent with a Google sign-in is ignored`() {
+        google(appleName = "Valaki Más")
+        assertProfile(AuthProvider.GOOGLE, TestProviderTokens.NAME, TestProviderTokens.EMAIL)
+
+        google(name = null, appleName = "Valaki Más")
+        assertProfile(AuthProvider.GOOGLE, TestProviderTokens.NAME, TestProviderTokens.EMAIL)
+    }
+
+    @Test
+    fun `unusual names are cleaned and never stop a sign-in`() {
+        mapOf(
+            "a".repeat(150) to "a".repeat(100),
+            "a".repeat(99) + "🍲" to "a".repeat(99),
+            "🍲".repeat(60) to "🍲".repeat(50),
+            "Teszt\u0000 Elek" to "Teszt Elek",
+            "Elek\uD83C" to "Elek?",
+        ).forEach { (sent, stored) ->
+            apple(appleName = sent)
+            assertProfile(AuthProvider.APPLE, stored, TestProviderTokens.EMAIL)
+        }
+    }
+
+    @Test
     fun `a rejected provider token creates nothing`() {
         assertRejected(ErrorCode.INVALID_PROVIDER_TOKEN) {
-            auth.signIn(AuthProvider.GOOGLE, provider.google(audience = "other"), NONCE)
+            auth.signIn(AuthProvider.GOOGLE, provider.google(audience = "other"), NONCE, appleName = null)
         }
 
         assertCounts(users = 0, households = 0, sessions = 0, refreshTokens = 0)
@@ -247,7 +315,21 @@ class AuthServiceTest @Autowired constructor(
             .isInstanceOf<DataIntegrityViolationException>()
     }
 
-    private fun signIn(): TokenPair = auth.signIn(AuthProvider.GOOGLE, provider.google(), NONCE)
+    private fun signIn(): TokenPair = auth.signIn(AuthProvider.GOOGLE, provider.google(), NONCE, appleName = null)
+
+    private fun google(
+        name: String? = TestProviderTokens.NAME,
+        email: String? = TestProviderTokens.EMAIL,
+        appleName: String? = null,
+    ) = auth.signIn(AuthProvider.GOOGLE, provider.google(name = name, email = email), NONCE, appleName)
+
+    private fun apple(appleName: String?, email: String? = TestProviderTokens.EMAIL) =
+        auth.signIn(AuthProvider.APPLE, provider.apple(email = email), NONCE, appleName)
+
+    private fun assertProfile(provider: AuthProvider, name: String?, email: String?) {
+        val user = checkNotNull(users.findByProviderIdentity(provider, "${provider.name.lowercase()}-user"))
+        assertThat(user.name to user.email).isEqualTo(name to email)
+    }
 
     private fun assertRefreshRejected(refreshToken: String) =
         assertRejected(ErrorCode.INVALID_REFRESH_TOKEN) { auth.refresh(refreshToken) }
