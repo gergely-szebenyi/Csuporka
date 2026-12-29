@@ -31,16 +31,40 @@ internal class ApiClient(val httpClient: HttpClient, val baseUrl: String) {
         path: String,
         query: Map<String, String> = emptyMap(),
     ): Result<T, DataError> =
-        call(HttpMethod.Get, path, { query.forEach { (name, value) -> parameter(name, value) } }) { it.body() }
+        call(
+            method = HttpMethod.Get,
+            path = path,
+            configure = {
+                query.forEach { [name, value] ->
+                    parameter(name, value)
+                }
+            },
+            readBody = { response -> response.body() },
+        )
 
     suspend inline fun <reified T> post(path: String, body: Any? = null): Result<T, DataError> =
-        call(HttpMethod.Post, path, { jsonBody(body) }) { it.body() }
+        call(
+            method = HttpMethod.Post,
+            path = path,
+            configure = { jsonBody(body) },
+            readBody = { response -> response.body() },
+        )
 
     suspend inline fun <reified T> put(path: String, body: Any): Result<T, DataError> =
-        call(HttpMethod.Put, path, { jsonBody(body) }) { it.body() }
+        call(
+            method = HttpMethod.Put,
+            path = path,
+            configure = { jsonBody(body) },
+            readBody = { response -> response.body() },
+        )
 
     suspend inline fun <reified T> delete(path: String): Result<T, DataError> =
-        call(HttpMethod.Delete, path, {}) { it.body() }
+        call(
+            method = HttpMethod.Delete,
+            path = path,
+            configure = {},
+            readBody = { response -> response.body() },
+        )
 
     fun HttpRequestBuilder.jsonBody(body: Any?) {
         if (body == null) return
