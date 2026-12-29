@@ -1,0 +1,89 @@
+# Fogalmak és technológiák
+
+Mit használunk a projektben, és miért, egy-egy mondatban, a breakdown hullámai (wave) szerint. A ⭐ jelűeket mindenképp érdemes megtanulni: iparági standardok vagy alapfogalmak. A kvízkérdések és a kulcsválaszok a `quiz-topics.md` fájlban vannak.
+
+## Tanulási sorrend
+
+- [x] 1. Git
+- [ ] 2. HTTP, REST, JSON
+- [ ] 3. Dependency injection és rétegzés
+- [ ] 4. SQL, tranzakció, migráció
+- [ ] 5. Spring Boot
+- [ ] 6. Autentikáció, JWT
+- [ ] 7. Coroutine-ok, Compose, MVI
+- [ ] 8. Tesztelés, Docker, CI
+
+## Wave 1: alapok
+
+### Közös, architektúra
+
+- ⭐ **Git:** verziókezelő, amely visszakövethetővé teszi a változásokat.
+- ⭐ **Kliens–szerver, HTTP, REST:** az app HTTP-kérésekkel (GET, POST, PUT, DELETE) éri el a backendet, amely státuszkóddal válaszol.
+- ⭐ **JSON és szerializáció:** a Kotlin-objektumokat szöveggé alakítjuk és vissza (`kotlinx.serialization`), hogy átmenjenek a hálózaton.
+- ⭐ **API-szerződés, DTO:** a hálózaton utazó típusokat egy helyen írjuk le, hogy a két oldal ne csússzon szét.
+- ⭐ **Domain modell:** az üzleti fogalmak (recept, terv, háztartás) saját típusokat kapnak, a hálózattól és az adatbázistól függetlenül.
+- ⭐ **Rétegzés:** a domain, az adatelérés és a felület külön van, így külön cserélhető és tesztelhető.
+- ⭐ **Dependency injection:** az osztály kívülről kapja a függőségeit (backenden Spring, appban Koin), ezért könnyű tesztelni.
+- ⭐ **UTC és időzónák:** az időpont UTC-ben utazik, a naptári nap viszont budapesti idő szerint értendő.
+- **Spec-vezérelt fejlesztés (OpenSpec):** előbb a döntést és az elvárt viselkedést írjuk le, utána kódolunk.
+
+### Build, CI
+
+- ⭐ **Gradle:** lefordítja, teszteli és csomagolja a projektet, és kezeli a függőségeket.
+- **Version catalog:** minden verziószám egy fájlban van, így a három build ugyanazt használja.
+- **Composite build:** a három önálló build forrásból látja egymást, publikálás nélkül.
+- **Convention plugin:** a backend modulok közös buildbeállítása egy helyen van.
+- ⭐ **CI (GitHub Actions):** pushkor gépek buildelnek és tesztelnek, így a hiba hamar kiderül.
+
+### Backend
+
+- ⭐ **JVM, JDK, JRE:** a Kotlin bájtkódra fordul, amelyet a JVM futtat.
+- ⭐ **Spring Boot:** a backend keretrendszere, amely összerakja az objektumokat és kiszolgálja a kéréseket.
+- **Moduláris monolit:** egy alkalmazás, belül elválasztott modulokkal, mert ez egyszerűbb a mikroszolgáltatásoknál.
+- ⭐ **PostgreSQL, SQL:** relációs adatbázis, amely táblákban, szabályokkal védve tárolja az adatokat.
+- ⭐ **Flyway-migráció:** a séma változásai verziózott SQL-fájlok, így minden környezet ugyanoda jut.
+- ⭐ **Docker, Compose:** az alkalmazás a futtatókörnyezetével együtt egy image-be kerül, a Compose pedig a helyi adatbázist indítja.
+- ⭐ **Konfiguráció, profilok, titkok:** a környezetfüggő értékek és jelszavak kívülről jönnek, nem a kódból.
+- **Health check:** egy végpont, amely megmondja, hogy fut-e a backend.
+
+### Mobil
+
+- ⭐ **Kotlin Multiplatform:** egy Kotlin-kód fut Androidon és iOS-en, a platformfüggő részek `expect`/`actual` párok.
+- ⭐ **Compose:** deklaratív UI, ahol az állapotból következik a képernyő (Multiplatform változattal iOS-en is).
+- ⭐ **MVI, egyirányú adatfolyam:** az állapot lefelé, a felhasználói művelet felfelé megy; ezt a mintát választottuk, a valódi képernyők a wave 3-ban jönnek.
+- **Navigation Compose:** típusos útvonalakkal vált a képernyők között.
+- **String resource-ok:** a szövegek a kódon kívül vannak, így fordíthatók.
+- ⭐ **Típusos hibakezelés (`Result`, sealed típusok):** a hiba is visszatérési érték, ezért a fordító segít minden esetet kezelni.
+
+### Tesztelés
+
+- ⭐ **Unit, integrációs és UI-teszt:** külön ellenőrizzük a logikát, az együttműködést és a képernyőt.
+- ⭐ **Testcontainers:** az integrációs tesztek eldobható, valódi PostgreSQL-t kapnak.
+
+## Wave 2: közös működés
+
+### Backend (`be-common`)
+
+- ⭐ **JPA/Hibernate (ORM):** a táblasorokat Kotlin-objektumokra képezi le.
+- ⭐ **Repository minta:** a domain egy interfészt lát, az adatbázis részletei mögötte vannak.
+- ⭐ **Kulcsok, megszorítások, indexek:** a primary és foreign key, valamint a unique szabály az adatok helyességét védi, az index a keresést gyorsítja.
+- **UUID azonosító:** központi számláló nélkül is egyedi, és nem találgatható sorban.
+- ⭐ **Tranzakció, ACID:** az összetartozó írások vagy mind sikerülnek, vagy egyik sem.
+- ⭐ **Autentikáció és autorizáció:** az első azt dönti el, ki vagy, a második azt, mihez férsz hozzá.
+- ⭐ **JWT, access és refresh token:** az aláírt, 15 perces access token igazolja a felhasználót, a refresh token (`be-auth`, wave 3) kér majd újat.
+- ⭐ **Spring Security:** szűrőlánc, amely a controller előtt ellenőrzi a tokent.
+- ⭐ **Egységes hibaválasz (RFC 9457):** minden hiba azonos formájú és stabil kódot hordoz, így a kliens nem szövegből találgat.
+- **Globális exception handler:** egy helyen lesz a kivételekből HTTP-válasz.
+- ⭐ **OpenAPI:** az API géppel olvasható leírása, amelyet a kódból generálunk.
+
+### App (`app-design-system`, `app-api-client`)
+
+- ⭐ **Design system, tokenek:** a színek, betűk, térközök és közös komponensek egy helyen vannak, ezért egységes a felület.
+- **CompositionLocal:** a témát paraméterezés nélkül adja le a komponensfának.
+- ⭐ **State hoisting:** a komponens kívülről kapja az állapotát, ezért újrahasználható.
+- ⭐ **Akadálymentesség:** a nagy betű, az érintési méret és a csökkentett mozgás is számít.
+- ⭐ **Coroutine, `suspend`:** a hálózati várakozás nem blokkolja a szálat, és megszakítható.
+- **Ktor Client:** a közös HTTP-kliens, alatta Androidon OkHttp, iOS-en Darwin motorral.
+- ⭐ **Timeout, retry, idempotencia:** a létrehozást nem küldjük újra magunktól, mert duplázhatna.
+- ⭐ **HTTPS/TLS:** titkosítja a forgalmat, titkosítatlan HTTP csak helyi fejlesztéshez engedett.
+- **MockEngine:** hamis HTTP-válaszokkal teszteli a klienst, szerver nélkül.
