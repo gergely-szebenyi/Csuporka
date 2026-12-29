@@ -21,6 +21,8 @@ VPS provisioning, Docker runtime, reverse proxy with TLS, staging and production
 - Database backup approach
 - Documented manual deploy script (build, ship, migrate, restart, rollback)
 - The reverse proxy limits the size of request bodies, because the backend sets no limit (`api-conventions` D15)
+- Replace the app's `.invalid` staging and production base URLs with the chosen domains (`mobile/shared/src/commonMain/kotlin/com/prekogdevs/csuporka/mobile/network/BaseUrl.kt`, `app-api-client` D6)
+- The reverse proxy never sends `Retry-After: 0`: Android's HTTP engine may repeat a request by itself after a 503 that carries it (`app-api-client`, design "Risks")
 - The backend's port is reachable only through the proxy: bound to localhost or an internal Docker network, never published on the host's public interface
 
 ## Out of scope

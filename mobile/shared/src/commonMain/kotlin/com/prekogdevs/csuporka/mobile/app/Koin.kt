@@ -1,12 +1,14 @@
 package com.prekogdevs.csuporka.mobile.app
 
 import com.prekogdevs.csuporka.mobile.config.configModule
+import com.prekogdevs.csuporka.mobile.network.networkModule
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
 /** Every Koin module of the app. */
 val appModules = listOf(
     configModule,
+    networkModule,
 )
 
 /**

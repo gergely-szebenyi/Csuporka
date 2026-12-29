@@ -113,6 +113,21 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - `App()` draws the paper under the whole window, edge to edge; screens draw no background of
     their own. The Bottom Nav and the Nav Rail take their own system-bar insets, and
     `AppNavigation` pads the screens on the other edges.
+- **Decided in `app-api-client`** (decisions of that OpenSpec change):
+  - The HTTP pipeline is in `.network`: Ktor with OkHttp on Android and Darwin on iOS. Data sources
+    call `ApiClient` (`get`, `post`, `put`, `delete`) with a path from the contract's path objects
+    and get a `Result<T, DataError>`; they never see an exception, a status or a `ProblemDto`.
+  - The contract's error code decides the `DataError`, never the HTTP status; a body that is not a
+    readable problem is `Server` for a 5xx and `Unexpected` otherwise. Timeouts are `Timeout`, other
+    network failures `NoConnection`.
+  - Timeouts: 10 s to connect (Android only), 30 s between packets, 30 s for the whole request. No
+    retry plugin, no redirects, no HTTP logging. Don't add any of them.
+  - Base URLs are in `BaseUrl.kt`. `local` is `10.0.2.2:8080` on Android and `localhost:8080` on iOS;
+    `csuporka.localHost` replaces the host for a phone. `staging` and `production` are `.invalid`
+    placeholders until `infra-vps`.
+  - Plain HTTP is allowed only to local hosts: on Android in debug builds
+    (`androidApp/src/debug/res/xml/network_security_config.xml`), on iOS through
+    `NSAllowsLocalNetworking`.
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
   and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
   `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds
@@ -121,9 +136,9 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   `commonMain`, built from `../contract`. Modules refer to each other through typesafe accessors
   (`projects.shared`). The app shows the Figma Bottom Nav or Nav Rail with a placeholder screen per
   tab on the paper. `.designsystem` holds the theme, the icons and the shared components. Koin
-  provides only the `Environment`. `.domain` holds the `Result` and error types, the domain
-  models, the recipe check and the category and unit labels; no screen uses them yet. Ktor is not
-  added yet (`app-api-client`).
+  provides the `Environment`, the `HttpClient` and the `ApiClient`. `.domain` holds the `Result` and error types, the domain
+  models, the recipe check and the category and unit labels; no screen uses them yet. No
+  screen calls the backend yet.
 - **Known conflicts with the skills:** `kmp-module-structure` prescribes `:composeApp`, `core:*`
   and `feature:*` modules; `kmp-data-layer` and `kmp-integration-testing` use Room and
   offline-first. The breakdown says one shared module and no local database. `kmp-navigation` and
@@ -194,6 +209,8 @@ Run from `mobile/`:
 - `-Pcsuporka.environment=staging` on any of these – build for another environment (`local`,
   `staging` or `production`; default `local`). Xcode builds read `CSUPORKA_ENVIRONMENT` from
   `iosApp/Configuration/Config.xcconfig`; `xcodebuild … CSUPORKA_ENVIRONMENT=staging` overrides it.
+- `-Pcsuporka.localHost=my-mac.local` – host of the local backend for a build on a phone (see
+  `README.md`); Xcode builds read `CSUPORKA_LOCAL_HOST` from the same file
 - `xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -configuration Debug -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO build`
   – build the iOS app for the simulator from the command line
 - iOS app: open `iosApp/iosApp.xcodeproj` in Xcode and run it from there

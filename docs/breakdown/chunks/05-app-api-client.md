@@ -38,13 +38,13 @@ Ktor HTTP client on the shared contract types: serialization, mapping the contra
 - Tested with MockEngine only; it needs no running backend (decided 2026-12-17)
 
 ## Open questions for the deep-dive session
-- Timeouts (retries answered: no automatic resend of creates, sign-in or refresh at any layer, and one repeat after a refresh; `openspec/specs/contract/api-conventions`, "Creates are not resent automatically", and `openspec/specs/contract/api-auth-tokens`, "The app refreshes once after a 401")
+- ~~Timeouts~~ Answered: 10 s to connect, 30 s for the whole request (`app-api-client` D4) (retries answered: no automatic resend of creates, sign-in or refresh at any layer, and one repeat after a refresh; `openspec/specs/contract/api-conventions`, "Creates are not resent automatically", and `openspec/specs/contract/api-auth-tokens`, "The app refreshes once after a 401")
 
 ## Notes from `api-conventions`
 - Overrides of the `kmp-data-layer` skill: the OkHttp engine is created with `retryOnConnectionFailure(false)` and no `HttpRequestRetry` plugin is installed (`openspec/specs/contract/api-conventions`, "Creates are not resent automatically"); the Ktor `Logging` plugin never uses `LogLevel.ALL` or `BODY` on auth requests and sanitizes the `Authorization` header (`openspec/specs/contract/api-auth-tokens`, "Logs hold no tokens or personal data")
-- Cleartext HTTP to the local backend on Android/iOS dev builds
+- ~~Cleartext HTTP to the local backend on Android/iOS dev builds~~ Answered: local hosts only (`app-api-client` D11)
 - ~~How the environment is selected per build~~ Answered: the Gradle property `csuporka.environment` (`local`, `staging`, `production`, default `local`) becomes the `Environment` constant, which Koin provides; Xcode builds pass `CSUPORKA_ENVIRONMENT` (`app-scaffolding-shell` D6, D7). This chunk maps it to the base URLs
-- User-facing error messages
+- ~~User-facing error messages~~ Out of scope: the first UI chunk that shows an error adds them (`app-scaffolding-domain`)
 
 ## Notes from the bootcamp review (2026-12-28)
 Reference only, not decisions.

@@ -56,6 +56,21 @@ value fails the build.
   (`local`). Override it for one build on the command line:
   `xcodebuild … CSUPORKA_ENVIRONMENT=staging build`.
 
+### Local backend
+
+A `local` build calls the backend on port 8080 of this computer (`backend/README.md` tells how to
+start it). The emulator and the simulator find it without any setting. A phone needs the host:
+
+- Android phone on USB: run `adb reverse tcp:8080 tcp:8080` and build with
+  `-Pcsuporka.localHost=localhost`.
+- iPhone on the same Wi-Fi: set `CSUPORKA_LOCAL_HOST` in `Config.xcconfig` to the Mac's name, such as
+  `my-mac.local` (System Settings, General, Sharing), and allow the local network access iOS asks
+  for. Don't commit the value.
+
+The app logs no requests. If every request fails with "no connection", check that the backend runs,
+that the host is right, and that it is `10.0.2.2`, `localhost` or a `.local` name: plain HTTP to
+anything else is blocked.
+
 ## Run
 
 - Android: open `mobile/` in Android Studio and run the `androidApp` configuration on an emulator

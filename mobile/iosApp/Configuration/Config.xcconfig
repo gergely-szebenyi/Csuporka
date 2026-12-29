@@ -9,3 +9,7 @@ MARKETING_VERSION=1.0
 // Environment of the shared code: local, staging or production.
 // Override for one build with `xcodebuild ... CSUPORKA_ENVIRONMENT=staging`.
 CSUPORKA_ENVIRONMENT=local
+
+// Host of the local backend in a `local` build. Empty means localhost, which works on the simulator.
+// For a physical iPhone, set the Mac's Bonjour name, such as my-mac.local.
+CSUPORKA_LOCAL_HOST=

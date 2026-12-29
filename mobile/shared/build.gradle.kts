@@ -9,12 +9,16 @@ plugins {
 }
 
 /**
- * Writes `BuildEnvironment.kt`, which holds the [environment] this build belongs to.
- * The value comes from the Gradle property `csuporka.environment`.
+ * Writes `BuildEnvironment.kt`, which holds the [environment] this build belongs to and the
+ * [localHost] of its local backend. The values come from the Gradle properties
+ * `csuporka.environment` and `csuporka.localHost`; an empty host means the platform's default.
  */
 abstract class GenerateBuildEnvironment : DefaultTask() {
     @get:Input
     abstract val environment: Property<String>
+
+    @get:Input
+    abstract val localHost: Property<String>
 
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
@@ -28,6 +32,13 @@ abstract class GenerateBuildEnvironment : DefaultTask() {
                 "Unknown csuporka.environment '$value'. Allowed values: ${allowed.joinToString()}."
             )
         }
+        val host = localHost.get()
+        if (!host.matches(Regex("[A-Za-z0-9.-]*"))) {
+            throw GradleException(
+                "Invalid csuporka.localHost '$host'. Give only a host name, such as my-mac.local, " +
+                    "without http:// and without a port."
+            )
+        }
         val packageDirectory = outputDirectory.get().asFile.resolve("com/prekogdevs/csuporka/mobile/config")
         outputDirectory.get().asFile.deleteRecursively()
         packageDirectory.mkdirs()
@@ -37,6 +48,8 @@ abstract class GenerateBuildEnvironment : DefaultTask() {
             |package com.prekogdevs.csuporka.mobile.config
             |
             |internal val buildEnvironment: Environment = Environment.${value.uppercase()}
+            |
+            |internal const val buildLocalHost: String = "$host"
             |""".trimMargin()
         )
     }
@@ -44,6 +57,7 @@ abstract class GenerateBuildEnvironment : DefaultTask() {
 
 val generateBuildEnvironment = tasks.register<GenerateBuildEnvironment>("generateBuildEnvironment") {
     environment = providers.gradleProperty("csuporka.environment").orElse("local")
+    localHost = providers.gradleProperty("csuporka.localHost").orElse("")
     outputDirectory = layout.buildDirectory.dir("generated/csuporka/commonMain/kotlin")
 }
 
@@ -91,6 +105,10 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
+            implementation(libs.ktor.client.okhttp)
+        }
+        iosMain.dependencies {
+            implementation(libs.ktor.client.darwin)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -106,12 +124,17 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.contentNegotiation)
+            implementation(libs.ktor.serialization.kotlinxJson)
             implementation("com.prekogdevs.csuporka:contract")
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.compose.uiTest)
             implementation(libs.assertk)
+            implementation(libs.ktor.client.mock)
+            implementation(libs.kotlinx.coroutines.test)
         }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)
