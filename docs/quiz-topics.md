@@ -4,6 +4,25 @@ Alapkérdések, amiket egy valós interjún is feltehetnek. A lista a munka sor�
 
 Jelölés: `[x]` már volt kvízen (dátummal), `[ ]` még nem volt.
 
+## Git
+
+- [x] 2026-12-29: Mi a commit, a branch és a HEAD? Mit tárol valójában a Git?
+  - Commit: megváltoztathatatlan snapshot, hivatkozik a szülőjére. Branch: mozgatható mutató egy commitra. HEAD: ahol állsz; detached, ha közvetlenül commitra mutat.
+- [x] 2026-12-29: Working tree, staging area, helyi repó, remote: hogyan jut el egy változás a pushig?
+  - `add` → staging, `commit` → helyi repó (`.git`), `push` → remote. A staging miatt te döntöd el, mi kerül egy commitba.
+- [x] 2026-12-29: `fetch` vs. `pull`; miért utasíthat vissza a remote egy pusht?
+  - A fetch a `.git`-be tölt és az `origin/main`-t lépteti; a pull be is építi (merge vagy rebase). Non-fast-forward elutasítás: pull, teszt, push, nem `--force`.
+- [x] 2026-12-29: Merge vs. rebase; mi a fast-forward, és mikor ne rebase-elj?
+  - Merge: merge commit, valódi history. Rebase: új commitok, egyenes history; mások által használt branchet ne. Fast-forward: csak a mutató lép előre.
+- [x] 2026-12-29: Hogyan keletkezik és hogyan oldasz fel egy konfliktust?
+  - Ugyanazt a részt módosítja két ág. Helyes változat kialakítása, teszt, `add`, `commit` vagy `rebase --continue`; menekülés: `--abort`.
+- [x] 2026-12-29: Visszavonás: `restore`, `reset`, `revert`, `commit --amend`. Melyik biztonságos push után? Mire jó a `reflog`?
+  - Nem commitolt: `restore`. Helyi commit: `amend`, `reset --soft HEAD~1`. Pusholt: `revert`. A `reflog` visszahozza az elveszett commitot.
+- [x] 2026-12-29: `.gitignore` és titkok: mit teszel, ha egy jelszó bekerült egy pusholt commitba?
+  - Először rotáld a kulcsot; a history tisztítása önmagában kevés. A `.gitignore` csak a még nem követett fájlokra hat.
+- [x] 2026-12-29: Branch-stratégiák: trunk-based vs. feature branch + pull request; milyen a jó commit?
+  - Trunk-based: kis lépések a `main`-re, erős CI kell. Feature branch + PR: review a merge előtt. Jó commit: egy logikai változás, működő állapot, az üzenet a miértet is elmondja.
+
 ## Compose
 
 - [x] 2026-12-28: Mi a recomposition, mitől skippable egy composable, miért számít a stabilitás (`List` vs. `ImmutableList`)?
