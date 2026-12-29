@@ -44,6 +44,20 @@ jobs:
           working-directory: mobile
           script: ./gradlew :shared:connectedAndroidDeviceTest
 
+      # Gradle's log only says that a device test failed, not which one.
+      - name: Print the failed device tests
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+          for path in glob.glob("shared/build/outputs/androidTest-results/**/*.xml", recursive=True):
+              for case in ET.parse(path).iter("testcase"):
+                  for failure in case.findall("failure") + case.findall("error"):
+                      print(f"{case.get('classname')}.{case.get('name')}")
+                      print((failure.text or "")[:2000])
+          PY
+
   ios:
     name: Build and test the iOS app
     runs-on: macos-latest

@@ -5,15 +5,24 @@ import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MotionScheme
@@ -21,7 +30,10 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,14 +41,20 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaShadow
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
+import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
 import com.prekogdevs.csuporka.mobile.resources.Res
 import com.prekogdevs.csuporka.mobile.resources.designsystem_close
 import org.jetbrains.compose.resources.painterResource
@@ -52,17 +70,104 @@ private val SheetOpenEasing = CubicBezierEasing(0f, 0f, 0f, 1f)
 private val HandleWidth = 56.dp
 private val HandleHeight = 8.dp
 
+/** The sheet's width in a wide window (Figma `61:3654`). */
+private val SheetCardWidth = 520.dp
+
+/** From this window width a sheet is a card in the middle of the window. */
+private val SheetCardFromWidth = 600.dp
+
+/** Whether sheets are cards in this window. */
+@Composable
+internal fun areSheetsCards(): Boolean = LocalWindowInfo.current.containerDpSize.width >= SheetCardFromWidth
+
 /**
- * The modal bottom sheet (D22): the paper with its grid, the `sheet` radius at the top, Shadow/Sheet
- * and the Figma Sheet Handle. It slides up in 250 ms, at once under reduced motion. A tap outside,
- * the Android back button and a drag down close it like Material 3 does, and call
- * [onDismissRequest] (D24). Put an [AppSheetHeader] first in [content].
+ * A sheet over the screen: from the bottom on a phone, a card in the middle of a wide window. A tap
+ * outside and the Android back button close it, and so does dragging the bottom sheet down; each
+ * calls [onDismissRequest] (D24). Put an [AppSheetHeader] first in [content].
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    if (areSheetsCards()) {
+        SheetCardDialog(onDismissRequest, modifier, content)
+    } else {
+        BottomSheet(onDismissRequest, modifier, content)
+    }
+}
+
+/** The card with its window and scrim. It appears without moving. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SheetCardDialog(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
+    BasicAlertDialog(
+        onDismissRequest = onDismissRequest,
+        modifier = Modifier.fillMaxSize(),
+        properties = dialogPropertiesWithoutScrim(),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(CsuporkaTheme.colors.scrim)
+                .pointerInput(Unit) { detectTapGestures { currentOnDismissRequest() } }
+                // The keyboard is part of these, so the card stays above it.
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(CsuporkaTheme.spacing.space24),
+            contentAlignment = Alignment.Center,
+        ) {
+            SheetCard(onDismissRequest, modifier, content)
+        }
+    }
+}
+
+/** The card itself, without the window and the scrim. */
+@Composable
+private fun SheetCard(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val shape = RoundedCornerShape(CsuporkaTheme.radius.xl2)
+    val windowHeight = LocalWindowInfo.current.containerSize.height.toFloat()
+    CompositionLocalProvider(LocalContentColor provides CsuporkaTheme.colors.onSurface) {
+        Column(
+            modifier = modifier
+                .width(SheetCardWidth)
+                .csuporkaShadow(CsuporkaTheme.shadows.sheet, shape)
+                .clip(shape)
+                // Taps on the card must not reach the scrim, which would close it.
+                .pointerInput(Unit) { detectTapGestures { } },
+        ) {
+            SheetHandle(
+                paperHeight = windowHeight,
+                handleModifier = Modifier.semantics {
+                    role = Role.Button
+                    onClick { onDismissRequest(); true }
+                    dismiss { onDismissRequest(); true }
+                },
+            )
+            content()
+        }
+    }
+}
+
+/**
+ * The modal bottom sheet (D22): the paper with its grid, the `sheet` radius at the top, Shadow/Sheet
+ * and the Figma Sheet Handle. It slides up in 250 ms, at once under reduced motion, and closes like
+ * Material 3's.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BottomSheet(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CsuporkaTheme.colors
@@ -84,7 +189,8 @@ internal fun AppSheet(
         )
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
-            modifier = modifier.sheetShadow(CsuporkaTheme.shadows.sheet, shape, sheetState),
+            // A full-height sheet ends below the status bar.
+            modifier = modifier.windowInsetsPadding(WindowInsets.statusBars).sheetShadow(CsuporkaTheme.shadows.sheet, shape, sheetState),
             sheetState = sheetState,
             shape = shape,
             containerColor = colors.background,
@@ -146,12 +252,13 @@ private fun Modifier.sheetShadow(shadow: CsuporkaShadow, shape: Shape, state: Sh
     }
 
 /**
- * Decor/Sheet Handle, in Material 3's drag handle slot, which closes the sheet when activated.
+ * Decor/Sheet Handle. On a bottom sheet it is in Material 3's drag handle slot, which closes the
+ * sheet when activated; the card passes the same as [handleModifier].
  * It also draws the paper of the whole sheet, [paperHeight] pixels down from the sheet's top,
  * because the slot is the first thing inside the sheet; the sheet's shape clips it.
  */
 @Composable
-private fun SheetHandle(paperHeight: Float) {
+private fun SheetHandle(paperHeight: Float, handleModifier: Modifier = Modifier) {
     val colors = CsuporkaTheme.colors
     val spacing = CsuporkaTheme.spacing
     val closeLabel = stringResource(Res.string.designsystem_close)
@@ -168,6 +275,7 @@ private fun SheetHandle(paperHeight: Float) {
             contentDescription = null,
             modifier = Modifier
                 .size(HandleWidth, HandleHeight)
+                .then(handleModifier)
                 .semantics { contentDescription = closeLabel },
         )
     }
@@ -195,4 +303,24 @@ private fun SheetLightPreview() {
 @Composable
 private fun SheetDarkPreview() {
     CsuporkaPreview(darkTheme = true) { SheetPreviewFrame() }
+}
+
+@Composable
+private fun SheetCardSample() {
+    SheetCard(onDismissRequest = {}) {
+        AppSheetHeader(title = "Mit főzzünk?", date = "Szerda, december 9.")
+        Box(Modifier.size(393.dp, 120.dp))
+    }
+}
+
+@Preview(name = "Sheet as a card, light")
+@Composable
+private fun SheetCardLightPreview() {
+    CsuporkaPreview(darkTheme = false) { SheetCardSample() }
+}
+
+@Preview(name = "Sheet as a card, dark")
+@Composable
+private fun SheetCardDarkPreview() {
+    CsuporkaPreview(darkTheme = true) { SheetCardSample() }
 }

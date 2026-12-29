@@ -141,3 +141,10 @@ Mit használunk a projektben, és miért, egy-egy mondatban, a breakdown hullám
 - **Fókusz és `BringIntoViewRequester`:** kódból tesszük a kurzort egy mezőbe, vagy görgetünk egy elemhez.
 - **Vissza-kezelés (`NavigationBackHandler`):** a képernyő elkapja a vissza gombot és az iOS-es visszahúzást, ha előbb kérdeznie kell.
 - **`movableContentOf`:** a képernyő megtartja az állapotát akkor is, ha a kerete kicserélődik körülötte, például eltűnik az alsó sáv.
+
+### App (`app-recipes-picker`)
+
+- ⭐ **Adaptív felület:** ugyanaz a komponens az ablak szélességétől függően más formát vesz fel, telefonon alsó lap, tableten középső kártya.
+- **`WindowInsets` (ablakszegélyek):** a rendszersávok és a billentyűzet helye; amit egy külső elem már kihagyott, azt a belső nem hagyja ki még egyszer.
+- **Egyedi mérés (`Modifier.layout`):** mi döntjük el, mekkora legyen egy elem; így nem ugrál a kártya, amikor a keresés rövidíti a listát.
+- **Állapot kiemelése (state hoisting):** az állapotot feljebb tartjuk, így megmarad, ha alatta kicserélődik a felület.

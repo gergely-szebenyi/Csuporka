@@ -12,20 +12,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,7 +51,6 @@ import com.prekogdevs.csuporka.mobile.resources.recipes_empty_body
 import com.prekogdevs.csuporka.mobile.resources.recipes_empty_title
 import com.prekogdevs.csuporka.mobile.resources.recipes_load_failed
 import com.prekogdevs.csuporka.mobile.resources.recipes_loading
-import com.prekogdevs.csuporka.mobile.resources.recipes_nothing_found
 import com.prekogdevs.csuporka.mobile.resources.recipes_refresh_failed
 import com.prekogdevs.csuporka.mobile.resources.recipes_search
 import com.prekogdevs.csuporka.mobile.resources.recipes_title
@@ -193,28 +188,7 @@ private fun RecipeList(
                 modifier = Modifier.padding(start = contentInset, top = spacing.space14, end = spacing.space16),
             )
         }
-        if (found.isEmpty()) {
-            item(key = "nothing found") {
-                Text(
-                    text = stringResource(Res.string.recipes_nothing_found),
-                    modifier = Modifier
-                        .padding(start = contentInset, top = spacing.space28, end = spacing.space16)
-                        .semantics { heading() },
-                    style = CsuporkaTheme.typography.displaySheet,
-                    color = CsuporkaTheme.colors.onSurface,
-                )
-            }
-        }
-        // The ID as a string, because Android can save only simple keys.
-        itemsIndexed(found, key = { _, recipe -> recipe.id.value.toString() }) { index, recipe ->
-            val letter = recipeLetter(recipe.name)
-            val letterAbove = found.getOrNull(index - 1)?.let { recipeLetter(it.name) }
-            RecipeRow(
-                recipe = recipe,
-                letter = letter.takeIf { it != letterAbove },
-                onClick = { onRecipeClick(recipe.id) },
-            )
-        }
+        recipeRows(found, onRecipeClick = { onRecipeClick(it.id) })
     }
 }
 

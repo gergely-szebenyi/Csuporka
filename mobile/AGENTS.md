@@ -152,6 +152,12 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - The typed content is a class of its own (`RecipeFormFields`), with `TextFieldState`s, held by the
     ViewModel. It gets its rules from the contract's validator, and removes spaces around the texts.
   - A value from a fixed list is chosen on an `AppSheet`, never typed.
+- **Decided in `app-recipes-picker`** (decisions of that OpenSpec change):
+  - `AppSheet` is a bottom sheet below 600dp and a card in the middle of the window from 600dp;
+    `areSheetsCards()` tells which. A bottom sheet ends below the status bar.
+  - `RecipePickerSheet` asks what to cook on a day and gives the chosen recipe to its caller, which
+    closes it. It shares `recipeRows` and `RecipeListViewModel` with the collection.
+  - State that must survive the change between the two forms is remembered outside the sheet.
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
   and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
   `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds
@@ -164,7 +170,8 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   and ViewModels. `.domain`
   holds the `Result` and error types, the domain models, the recipe check and the category and unit
   labels. The Profil placeholder's row "Receptek" opens the recipe collection (`.recipes`): search,
-  details, links, adding, editing and deleting, on sample recipes in memory. No screen calls the backend yet.
+  details, links, adding, editing and deleting, on sample recipes in memory. Nothing opens
+  `RecipePickerSheet` until `app-assign-ui`. No screen calls the backend yet.
 - **Known conflicts with the skills:** `kmp-module-structure` prescribes `:composeApp`, `core:*`
   and `feature:*` modules; `kmp-data-layer` and `kmp-integration-testing` use Room and
   offline-first. The breakdown says one shared module and no local database. `kmp-navigation` and

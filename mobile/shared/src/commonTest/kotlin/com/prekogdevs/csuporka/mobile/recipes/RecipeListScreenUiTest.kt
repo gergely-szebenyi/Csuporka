@@ -64,7 +64,9 @@ class RecipeListScreenUiTest {
         onNodeWithText("14 recept a háztartásban").assertIsDisplayed()
         recipes.forEach { scrollTo(it.name) }
         val names = recipes.map { it.name }
+        // The list keeps a few rows that scrolled away, with the place they had last.
         val shown = onAllNodes(hasText("", substring = true)).fetchSemanticsNodes()
+            .filter { it.layoutInfo.isPlaced }
             .sortedBy { it.positionInRoot.y }
             .flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty().map { text -> text.text } }
             .filter { it in names }

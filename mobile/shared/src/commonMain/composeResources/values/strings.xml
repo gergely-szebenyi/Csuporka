@@ -39,6 +39,7 @@
     <string name="recipes_empty_title">Még nincsenek receptek</string>
     <string name="recipes_empty_body">Írd be a család kedvenceit, vagy ments el egy linket egy receptoldalról.</string>
     <string name="recipes_nothing_found">Nincs ilyen recept</string>
+    <string name="recipe_picker_title">Mit főzzünk?</string>
     <string name="recipes_load_failed">Most nem érjük el a recepteket</string>
     <string name="recipes_refresh_failed">Nem sikerült frissíteni a recepteket.</string>
 
