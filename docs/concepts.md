@@ -124,3 +124,12 @@ Mit használunk a projektben, és miért, egy-egy mondatban, a breakdown hullám
 - ⭐ **Elveszett frissítés (lost update):** ha két művelet az egész sort írja vissza, a későbbi eltünteti a korábbi módosítását; ezért csak a változott oszlopot írjuk.
 - **Táblamódosító migráció (`ALTER TABLE`):** a már kint lévő táblát új migráció bővíti, a régi fájlhoz nem nyúlunk.
 - **Karakterpár (surrogate pair):** az emoji a Kotlinban két karakter, ezért vágásnál figyelni kell, hogy ne maradjon belőle fél.
+
+### App (`app-recipes-ui`)
+
+- ⭐ **ViewModel és `StateFlow`:** a ViewModel tartja a képernyő állapotát, amely túléli az elforgatást, a felület pedig a `StateFlow` minden új értékére újrarajzolódik.
+- ⭐ **MVI (State, Action, Event):** a képernyő csak műveletet küld és állapotot kap, így az adat egy irányba folyik és könnyen tesztelhető.
+- ⭐ **Egyszeri esemény:** ami csak egyszer történhet meg, például a visszalépés törlés után, nem az állapotban van, hanem egy `Channel`-en érkezik.
+- ⭐ **Lazy lista (`LazyColumn`):** csak a látható sorokat építi fel, a stabil kulcs pedig megmondja, melyik sor melyik recept.
+- ⭐ **Navigáció paraméterrel:** az útvonal csak a recept azonosítóját viszi, a receptet a megnyitott képernyő tölti be.
+- ⭐ **Test double (fake):** a teszt valódi repository helyett egy irányítható másolatot kap, amely kérésre vár vagy hibázik.

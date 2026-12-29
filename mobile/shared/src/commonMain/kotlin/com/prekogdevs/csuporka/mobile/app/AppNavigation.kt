@@ -32,6 +32,8 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.NavPlacement
 import com.prekogdevs.csuporka.mobile.planner.PlannerGraph
 import com.prekogdevs.csuporka.mobile.planner.plannerGraph
 import com.prekogdevs.csuporka.mobile.profile.profileGraph
+import com.prekogdevs.csuporka.mobile.recipes.RecipeListRoute
+import com.prekogdevs.csuporka.mobile.recipes.recipesScreens
 import com.prekogdevs.csuporka.mobile.shopping.shoppingGraph
 import org.jetbrains.compose.resources.stringResource
 
@@ -63,7 +65,10 @@ internal fun AppNavigation(
             NavHost(navController = navController, startDestination = PlannerGraph, modifier = contentModifier) {
                 plannerGraph(extraDestinations)
                 shoppingGraph()
-                profileGraph()
+                profileGraph(
+                    onOpenRecipes = { navController.navigate(RecipeListRoute) { launchSingleTop = true } },
+                    extraDestinations = { recipesScreens(navController) },
+                )
             }
         }
     }

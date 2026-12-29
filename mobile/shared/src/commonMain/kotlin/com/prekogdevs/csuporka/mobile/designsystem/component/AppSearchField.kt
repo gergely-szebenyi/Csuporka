@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,7 +37,8 @@ import org.jetbrains.compose.resources.painterResource
 private val SearchIconSize = 19.dp
 
 /**
- * The pill-shaped, 44-point tall search input with the search icon (Figma "Search Field").
+ * The pill-shaped search input with the search icon (Figma "Search Field"): 44 points tall, and
+ * taller when a large system text size wraps the [placeholder].
  *
  * It edits [state], the query the feature holds, and shows [placeholder] while it is empty.
  * Figma draws no focus look for it, so focus changes only the cursor. Screen readers announce
@@ -60,7 +61,7 @@ internal fun AppSearchField(
         state = state,
         modifier = modifier
             .fillMaxWidth()
-            .height(CsuporkaTheme.layout.iconButton)
+            .heightIn(min = CsuporkaTheme.layout.iconButton)
             .semantics { contentDescription = placeholder },
         textStyle = typography.bodyItem.copy(color = colors.onSurface),
         lineLimits = TextFieldLineLimits.SingleLine,

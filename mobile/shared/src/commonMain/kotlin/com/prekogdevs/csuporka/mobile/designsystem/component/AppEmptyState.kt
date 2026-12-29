@@ -27,9 +27,9 @@ private val EmptyStateIllustrationSize = 110.dp
 
 /**
  * An empty state (Figma "Empty State"): an [illustration] from `CsuporkaIcons.Illustration`, the
- * [title], the [body] and an optional Honey button. The button is shown when [actionText] is
- * given; [actionIcon] goes before its text. It carries the 78 content inset itself, so give it
- * the full screen width.
+ * [title], the [body] and an optional button, Honey unless [actionVariant] says otherwise. The
+ * button is shown when [actionText] is given; [actionIcon] goes before its text. It carries the
+ * 78 content inset itself, so give it the full screen width.
  */
 @Composable
 internal fun AppEmptyState(
@@ -39,6 +39,7 @@ internal fun AppEmptyState(
     modifier: Modifier = Modifier,
     actionText: String? = null,
     actionIcon: DrawableResource? = null,
+    actionVariant: ButtonVariant = ButtonVariant.Honey,
     onActionClick: () -> Unit = {},
 ) {
     val spacing = CsuporkaTheme.spacing
@@ -71,7 +72,7 @@ internal fun AppEmptyState(
                 text = actionText,
                 onClick = onActionClick,
                 modifier = Modifier.padding(top = spacing.space8),
-                variant = ButtonVariant.Honey,
+                variant = actionVariant,
                 icon = actionIcon,
             )
         }

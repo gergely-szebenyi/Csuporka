@@ -30,4 +30,39 @@
     <string name="designsystem_back">Vissza</string>
     <string name="designsystem_close">Bezárás</string>
     <string name="designsystem_refreshing">Frissítés…</string>
+
+    <!-- Recipe collection. -->
+    <string name="recipes_title">Receptek</string>
+    <string name="recipes_count">%1$d recept a háztartásban</string>
+    <string name="recipes_search">Keresés a receptek között</string>
+    <string name="recipes_loading">Betöltjük a recepteket…</string>
+    <string name="recipes_empty_title">Még nincsenek receptek</string>
+    <string name="recipes_empty_body">Írd be a család kedvenceit, vagy ments el egy linket egy receptoldalról.</string>
+    <string name="recipes_nothing_found">Nincs ilyen recept</string>
+    <string name="recipes_load_failed">Most nem érjük el a recepteket</string>
+    <string name="recipes_refresh_failed">Nem sikerült frissíteni a recepteket.</string>
+
+    <!-- A recipe's details. -->
+    <string name="recipe_loading">Betöltjük a receptet…</string>
+    <string name="recipe_load_failed">Most nem érjük el a receptet</string>
+    <string name="recipe_gone_title">Ez a recept már nincs meg</string>
+    <string name="recipe_gone_body">Lehet, hogy valaki közben törölte.</string>
+    <string name="recipe_gone_back">Vissza a receptekhez</string>
+    <string name="recipe_ingredients">Hozzávalók</string>
+    <string name="recipe_link">Link a leírásból</string>
+    <string name="recipe_link_open">Megnyitás böngészőben</string>
+    <string name="recipe_link_only_note">Ehhez a recepthez nincs hozzávalólista, a bevásárlólistán a link jelenik meg.</string>
+    <string name="recipe_delete">Recept törlése</string>
+    <string name="recipe_delete_title">Törlöd a receptet?</string>
+    <!-- "A" before a name that starts with a consonant, "Az" before a vowel. -->
+    <string name="recipe_delete_body_consonant">A %1$s végleg kikerül a háztartás receptjei közül.</string>
+    <string name="recipe_delete_body_vowel">Az %1$s végleg kikerül a háztartás receptjei közül.</string>
+    <string name="recipe_delete_cancel">Mégse</string>
+    <string name="recipe_delete_confirm">Törlés</string>
+    <string name="recipe_delete_failed">Nem sikerült törölni a receptet. Próbáld újra.</string>
+
+    <!-- Why the recipes or a recipe could not be loaded. -->
+    <string name="recipes_retry">Újrapróbálás</string>
+    <string name="recipes_failed_connection">Úgy tűnik, nincs internetkapcsolat. Ha újra van, próbáld meg még egyszer.</string>
+    <string name="recipes_failed_other">Valami hiba történt. Próbáld meg egy kicsit később.</string>
 </resources>

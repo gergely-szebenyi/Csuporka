@@ -17,7 +17,7 @@ Profile screen with personal and household info, create household, generate invi
 - Create household
 - Generate invite QR code
 - Scan QR (camera permission, scanner on Android and iOS) and join with merge confirmation
-- Entry to the recipe collection
+- Entry to the recipe collection: the row "Receptek", which the Profil placeholder already has (`app-recipes-ui` D3). Keep it when the real profile screen replaces the placeholder, and add the recipe count that Figma 6.1 shows
 - Account deletion flow
 - Design components only this feature uses, from the Figma file's Design System page (`app-design-system` D2, D4): Avatar, Member, Profile Card, Dashed Box, QR Note
 

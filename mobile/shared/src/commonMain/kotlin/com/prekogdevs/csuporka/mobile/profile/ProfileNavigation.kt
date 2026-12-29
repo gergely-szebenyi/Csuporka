@@ -15,11 +15,15 @@ data object ProfileRoute
 
 /**
  * Adds the Profil tab's screens to the navigation graph.
- * [extraDestinations] are added inside the tab's graph; only tests pass them.
+ * [onOpenRecipes] opens the recipe collection. [extraDestinations] are added inside the tab's
+ * graph: the recipe screens, which are a feature of their own.
  */
-fun NavGraphBuilder.profileGraph(extraDestinations: NavGraphBuilder.() -> Unit = {}) {
+fun NavGraphBuilder.profileGraph(
+    onOpenRecipes: () -> Unit,
+    extraDestinations: NavGraphBuilder.() -> Unit = {},
+) {
     navigation<ProfileGraph>(startDestination = ProfileRoute) {
-        composable<ProfileRoute> { ProfilePlaceholderScreen() }
+        composable<ProfileRoute> { ProfilePlaceholderScreen(onOpenRecipes = onOpenRecipes) }
         extraDestinations()
     }
 }

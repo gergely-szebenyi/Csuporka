@@ -16,6 +16,7 @@ Real recipe data source and mapping; the recipe collection, detail and form wire
 - Real recipe repository with mapping from contract types
 - Collection, detail and form wired to the backend
 - Handling real failures (validation, not found, network)
+- Deleting `InMemoryRecipeRepository.kt`, `SampleRecipes.kt` and their test, and binding the real repository in `recipesModule` (`app-recipes-ui` D2). The screens' previews and the navigation test use the sample recipes and need their own data then
 
 ## Out of scope
 - Recipe picker data for assigning (`app-planner-connect` uses this repository)
@@ -36,4 +37,5 @@ Real recipe data source and mapping; the recipe collection, detail and form wire
 - No offline caching: every screen fetches from the backend and reloads on deliberate refresh
 
 ## Open questions for the deep-dive session
-- Reload strategy after a change (refetch vs. apply locally)
+- ~~Reload strategy after a change (refetch vs. apply locally)~~ Answered: the collection reloads every time it is shown (`app-recipes-ui` D8)
+- Whether the delete dialog also says that the recipe disappears from the plan and the shopping list (`openspec/specs/contract/domain-recipe`, "Deleting a recipe removes its uses"); Figma's text does not (`app-recipes-ui`, "Deferred")

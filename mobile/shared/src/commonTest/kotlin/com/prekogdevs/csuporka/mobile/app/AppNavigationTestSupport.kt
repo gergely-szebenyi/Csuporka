@@ -77,7 +77,7 @@ private fun NavGraphBuilder.testSubScreen() {
  * from `LocalWindowInfo`.
  */
 @Composable
-private fun WithWindowWidth(widthDp: Int, content: @Composable () -> Unit) {
+internal fun WithWindowWidth(widthDp: Int, content: @Composable () -> Unit) {
     val density = LocalDensity.current
     val windowInfo = object : WindowInfo {
         override val isWindowFocused = true

@@ -128,6 +128,22 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - Plain HTTP is allowed only to local hosts: on Android in debug builds
     (`androidApp/src/debug/res/xml/network_security_config.xml`), on iOS through
     `NSAllowsLocalNetworking`.
+- **Decided in `app-recipes-ui`** (decisions of that OpenSpec change), the first feature and the
+  pattern for the next ones:
+  - A feature is one package (`.recipes`) with its repository interface, Koin module, routes,
+    screens and ViewModels, all `internal`. Its screens join a tab's graph through a
+    `NavGraphBuilder` function (`recipesScreens`), which `AppNavigation` calls.
+  - A screen file holds the Root (ViewModel, events) and the Screen (state in, actions out). The
+    ViewModel's file holds State, Action and Event. The state keeps the `DataError` and the screen
+    picks the text; there is no `UiText`.
+  - ViewModels come from `koinViewModel()`. A route's argument reaches the ViewModel as a Koin
+    parameter (`parametersOf`), not through `SavedStateHandle`.
+  - A list loads every time it is shown and keeps the earlier list while it reloads. Details load
+    once, when they open.
+  - A failure blames the connection only for `NoConnection` and `Timeout`, in the text and in the
+    picture.
+  - Every feature screen sits in `AppPage`: the top bar, the margin line, at most 600dp wide.
+  - Lists come in the backend's order; the app does not sort them.
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
   and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
   `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds
@@ -136,9 +152,11 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   `commonMain`, built from `../contract`. Modules refer to each other through typesafe accessors
   (`projects.shared`). The app shows the Figma Bottom Nav or Nav Rail with a placeholder screen per
   tab on the paper. `.designsystem` holds the theme, the icons and the shared components. Koin
-  provides the `Environment`, the `HttpClient` and the `ApiClient`. `.domain` holds the `Result` and error types, the domain
-  models, the recipe check and the category and unit labels; no screen uses them yet. No
-  screen calls the backend yet.
+  provides the `Environment`, the `HttpClient`, the `ApiClient` and the recipe screens' repository
+  and ViewModels. `.domain`
+  holds the `Result` and error types, the domain models, the recipe check and the category and unit
+  labels. The Profil placeholder's row "Receptek" opens the recipe collection (`.recipes`): search,
+  details, links and deleting, on sample recipes in memory. No screen calls the backend yet.
 - **Known conflicts with the skills:** `kmp-module-structure` prescribes `:composeApp`, `core:*`
   and `feature:*` modules; `kmp-data-layer` and `kmp-integration-testing` use Room and
   offline-first. The breakdown says one shared module and no local database. `kmp-navigation` and
@@ -171,8 +189,9 @@ Figma file: https://www.figma.com/design/ZB9EzZ2wRAPHZXDgsdxIOK/Csuporka-designs
 
 - Networking uses **Ktor**. Request and response types come from `contract/`; don't redefine them
   in the app. App-only types (UI models, domain models) stay in the app.
-- There is **no fake API layer**. A feature's `app-*-ui` chunk builds its screens, ViewModels and
-  repository interface on the app's domain models (from `app-scaffolding`), tested with test
+- There is **no fake API layer**. The one exception to test doubles is `InMemoryRecipeRepository`,
+  which shows 14 sample recipes until `app-recipes-connect` deletes it (`app-recipes-ui` D2). A feature's
+  `app-*-ui` chunk builds its screens, ViewModels and repository interface on the app's domain models (from `app-scaffolding`), tested with test
   doubles. Its `app-*-connect` chunk adds the real data source on the contract types and is checked
   by hand against a local backend. `app-api-client` owns the Ktor pipeline.
 - Base URLs, environments, timeouts, retries, token storage and refresh behavior, error mapping and

@@ -2,6 +2,7 @@ package com.prekogdevs.csuporka.mobile.app
 
 import com.prekogdevs.csuporka.mobile.config.configModule
 import com.prekogdevs.csuporka.mobile.network.networkModule
+import com.prekogdevs.csuporka.mobile.recipes.recipesModule
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 
@@ -9,6 +10,7 @@ import org.koin.dsl.KoinAppDeclaration
 val appModules = listOf(
     configModule,
     networkModule,
+    recipesModule,
 )
 
 /**
