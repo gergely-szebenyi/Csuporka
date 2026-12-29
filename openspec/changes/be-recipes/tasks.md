@@ -22,7 +22,7 @@
 - [x] 4.1 Update `backend/AGENTS.md` §3 and §7, mark the chunk file's open questions answered, add a note to the `be-planner`, `be-shopping` and `be-households` chunks about removing recipes and their uses, and add the new concepts to `docs/concepts.md` under Wave 3; verify the text matches the code
 - [x] 4.2 Run `./gradlew build` in `backend/` and verify it passes
 - [ ] 4.3 Start the backend with the `local` profile against the compose database and verify that it migrates, that health is `UP`, and that `GET /api/recipes` without a token is 401
-- [ ] 4.4 After the user approves the commit and the push, verify with `gh run view` that the backend workflow's jobs pass
+- [x] 4.4 After the user approves the commit and the push, verify with `gh run view` that the backend workflow's jobs pass
 
 ## Workflow follow-up
 
