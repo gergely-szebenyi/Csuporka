@@ -71,7 +71,7 @@ A validator SHALL return its field errors in the order of the fields in the requ
 - **THEN** both results are equal, in the same order
 
 ### Requirement: Sign-in and refresh requests are checked only for empty values
-The sign-in validator SHALL return a `REQUIRED` field error for an ID token or nonce that is empty or holds only whitespace, and the refresh validator for such a refresh token. Neither SHALL limit the length of a token or a nonce; a token that is not empty but wrong SHALL be left to verification, which answers with 401 as `specs/contract/api-errors/spec.md` defines.
+The sign-in validator SHALL return a `REQUIRED` field error for an ID token or nonce that is empty or holds only whitespace, and the refresh validator for such a refresh token. Neither SHALL limit the length of a token or a nonce, and the sign-in validator SHALL NOT check the name; a token that is not empty but wrong SHALL be left to verification, which answers with 401 as `specs/contract/api-errors/spec.md` defines.
 
 #### Scenario: Refresh token of only spaces
 - **WHEN** a refresh request with a refresh token of three spaces is checked
@@ -84,3 +84,7 @@ The sign-in validator SHALL return a `REQUIRED` field error for an ID token or n
 #### Scenario: Very long ID token
 - **WHEN** a sign-in request with an ID token of 10000 characters and a nonce is checked
 - **THEN** the validator returns no field error
+
+#### Scenario: Any name
+- **WHEN** sign-in requests with an ID token, a nonce and the name `null`, `""` or a text of 1000 characters are checked
+- **THEN** the validator returns no field error for any of them

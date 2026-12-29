@@ -23,7 +23,7 @@
 
 - [x] 5.1 Update `backend/AGENTS.md` §3; close the Apple question in chunk 07; add notes to chunks 09 (scopes for name and email, keep Apple's name until a sign-in succeeds), 10 (name and email may be missing), 17 (the request's name) and 21 (members' names are stored); add the new concepts to `docs/concepts.md`; verify the text matches the code
 - [x] 5.2 Run `./gradlew build` in `backend/`, and `./gradlew :shared:testAndroidHostTest` in `mobile/`; verify both pass
-- [ ] 5.3 After the user approves the commit and the push, verify with `gh run view` that the contract, backend and mobile workflows pass
+- [x] 5.3 After the user approves the commit and the push, verify with `gh run view` that the contract, backend and mobile workflows pass
 
 ## Workflow follow-up
 
