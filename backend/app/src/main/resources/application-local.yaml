@@ -9,6 +9,11 @@ csuporka:
   security:
     # Development key, only for local runs; not a secret. Base64 of "csuporka-local-development-key!!".
     access-token-key: Y3N1cG9ya2EtbG9jYWwtZGV2ZWxvcG1lbnQta2V5ISE=
+  auth:
+    # A placeholder until the Google Cloud project exists: Google sign-in is rejected until then.
+    google-client-ids: google-client-id-not-set-yet
+    # The iOS app's bundle ID.
+    apple-client-ids: com.prekogdevs.csuporka
 
 # Serve the OpenAPI schema at GET /v3/api-docs.
 springdoc:

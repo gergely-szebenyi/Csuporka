@@ -52,14 +52,14 @@ arguments).
 
 The profile is required. Without one, the backend uses the server configuration, which reads
 `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` and `ACCESS_TOKEN_KEY` (the access-token signing key,
-Base64, at least 32 bytes: `openssl rand -base64 32`) from the environment, and it fails to start
-when any of them is missing. The `local` profile has its own development key. The profiles are:
+Base64, at least 32 bytes: `openssl rand -base64 32`) from the environment, plus `GOOGLE_CLIENT_IDS` and
+`APPLE_CLIENT_IDS` (comma-separated, not secret), and it fails to start when any of them is missing. The `local` profile has its own development key. The profiles are:
 
 | Profile | Used on | Database | Log format |
 |---|---|---|---|
 | `local` | a developer machine | the compose database above | plain text |
-| `staging` | the staging server | `DB_*` environment variables (plus `ACCESS_TOKEN_KEY`) | JSON (Logstash) |
-| `prod` | the production server | `DB_*` environment variables (plus `ACCESS_TOKEN_KEY`) | JSON (Logstash) |
+| `staging` | the staging server | `DB_*` environment variables (plus `ACCESS_TOKEN_KEY`, `GOOGLE_CLIENT_IDS`, `APPLE_CLIENT_IDS`) | JSON (Logstash) |
+| `prod` | the production server | `DB_*` environment variables (plus `ACCESS_TOKEN_KEY`, `GOOGLE_CLIENT_IDS`, `APPLE_CLIENT_IDS`) | JSON (Logstash) |
 
 The backend does not read a `.env` file.
 

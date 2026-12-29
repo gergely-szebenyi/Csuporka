@@ -18,6 +18,7 @@ VPS provisioning, Docker runtime, reverse proxy with TLS, staging and production
 - Staging and production environments side by side
 - Supabase projects/databases per environment, connection config
 - Secrets handling
+- Set `GOOGLE_CLIENT_IDS` and `APPLE_CLIENT_IDS` (comma-separated, not secret) on both servers; the backend does not start without them (`be-auth` D4)
 - Database backup approach
 - Documented manual deploy script (build, ship, migrate, restart, rollback)
 - The reverse proxy limits the size of request bodies, because the backend sets no limit (`api-conventions` D15)

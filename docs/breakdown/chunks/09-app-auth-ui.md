@@ -47,3 +47,8 @@ Login screen and auth gate, with native Google and Apple sign-in SDKs on Android
 ## Notes from the bootcamp review (2026-12-28)
 Reference only, not decisions.
 - Example of session state and an auth gate: `SessionManager`, `SessionState`, `SessionGate` and `AppViewModel` in https://github.com/philipplackner/cardigan-mobile/tree/11-auth-boardlist-boardview-ui
+
+## Notes from `be-auth`
+- The Google Cloud project (OAuth client IDs) and the Apple Developer setup must exist before native sign-in is tried on a device; the user does them, with step-by-step help
+- The provider gets the nonce's SHA-256, the backend the raw nonce (`openspec/specs/contract/api-auth-tokens`, "Sign-in is bound to a nonce")
+- Apple gives the user's name to the app only at the first sign-in; `be-profile` decides how it reaches the backend

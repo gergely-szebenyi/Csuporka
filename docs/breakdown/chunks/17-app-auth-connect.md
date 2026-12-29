@@ -52,3 +52,7 @@ Real sign-in on the contract types: exchange the provider ID token for JWTs, sto
 ## Notes from the bootcamp review (2026-12-28)
 Reference only, not decisions.
 - Example of a session-gated back stack, and of clearing in-memory data and dropping late responses on logout: `SessionManager`, `SessionState`, `SessionGate` and `AppViewModel` in https://github.com/philipplackner/cardigan-mobile/tree/11-auth-boardlist-boardview-ui, and `InMemoryBoardRepository`. Real token storage and refresh are not built on that branch
+
+## Notes from `be-auth`
+- `backend/app/src/main/resources/application-local.yaml` has a placeholder for the Google client IDs: replace it with the real ones, or every Google sign-in is 401 `INVALID_PROVIDER_TOKEN`
+- This chunk tries the first real Google and Apple tokens; the backend's tests sign their own

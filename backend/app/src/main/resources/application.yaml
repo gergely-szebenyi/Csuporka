@@ -55,3 +55,8 @@ csuporka:
     # The access-token signing key, Base64, at least 32 bytes (openssl rand -base64 32).
     # Servers set ACCESS_TOKEN_KEY; no default, so a missing key stops the app at startup.
     access-token-key: ${ACCESS_TOKEN_KEY}
+  auth:
+    # The client IDs a Google or Apple ID token may be issued for, comma-separated. Not secrets.
+    # Servers set both variables; no default, so a missing or empty list stops the app at startup.
+    google-client-ids: ${GOOGLE_CLIENT_IDS}
+    apple-client-ids: ${APPLE_CLIENT_IDS}

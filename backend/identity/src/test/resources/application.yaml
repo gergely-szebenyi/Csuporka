@@ -7,3 +7,16 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  datasource:
+    hikari:
+      # More than Hikari's default of 10: AuthConcurrencyTest needs eleven connections at once.
+      maximum-pool-size: 15
+
+csuporka:
+  security:
+    # Base64 of "csuporka-test-access-token-key!!" (32 bytes).
+    access-token-key: Y3N1cG9ya2EtdGVzdC1hY2Nlc3MtdG9rZW4ta2V5ISE=
+  auth:
+    # The client IDs of TestProviderTokens.
+    google-client-ids: test-google-android,test-google-ios
+    apple-client-ids: test-apple-ios

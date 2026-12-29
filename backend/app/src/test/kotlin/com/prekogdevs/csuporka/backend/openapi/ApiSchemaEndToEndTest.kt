@@ -164,6 +164,20 @@ class ApiSchemaEndToEndTest {
         assertThat(update.codes("404")).containsExactly("NOT_FOUND")
     }
 
+    @Test
+    fun `the auth endpoints document their success statuses and declared codes`() {
+        val signIn = operation("post", "/api/auth/sign-in")["responses"]
+        assertThat(signIn.propertyNames().toList()).containsExactlyInAnyOrder("200", "400", "401", "415", "500")
+        assertThat(signIn.codes("401")).containsExactly("INVALID_PROVIDER_TOKEN")
+        assertThat(signIn.codes("400")).containsExactly("MALFORMED_REQUEST", "VALIDATION_FAILED")
+        val refresh = operation("post", "/api/auth/refresh")["responses"]
+        assertThat(refresh.propertyNames().toList()).containsExactlyInAnyOrder("200", "400", "401", "415", "500")
+        assertThat(refresh.codes("401")).containsExactly("INVALID_REFRESH_TOKEN")
+        val logout = operation("post", "/api/auth/logout")["responses"]
+        assertThat(logout.propertyNames().toList()).containsExactlyInAnyOrder("204", "401", "500")
+        assertThat(logout.codes("401")).containsExactly("UNAUTHENTICATED")
+    }
+
     private fun documentedEndpoints(): List<String> = schema["paths"].properties().flatMap { (path, item) ->
         item.propertyNames().filter { it in HTTP_METHODS }.map { "${it.uppercase()} $path" }
     }

@@ -49,7 +49,15 @@ These rules come before everything else in this file and in every skill.
   `identity.infra` has the entities (assigned IDs, `Persistable`, the user's household as a plain
   UUID column), Spring Data interfaces and the `Jpa*Repository` adapters. A user is identified by
   provider and provider user ID (unique); a household without a name is personal. No email or name
-  is stored. Later identity work (`be-auth` sessions, `be-households`) goes into the same module.
+  is stored. Later identity work (`be-households`) goes into the same module.
+- **Sign-in (change `be-auth`):** `:identity` has the three endpoints of the contract's `AuthPaths`
+  (`AuthController`, `AuthService`). `infra.provider` checks Google and Apple ID tokens
+  (`JwtProviderTokenVerifier`: RS256, issuer, client ID, expiry, nonce) with the keys of
+  `ProviderKeySources`. `identity.sessions` holds one row per signed-in device and
+  `identity.refresh_tokens` only token hashes; ending a session deletes its row, and the database
+  deletes the tokens with it. Refresh first locks the session's row. A reused token ends the
+  session, so `AuthService` throws only after the commit. `ExpiredSessionCleanup` runs daily at
+  03:00 UTC.
 - **Recipes (change `be-recipes`):** `:recipes` owns them in schema `recipes` and has the five
   endpoints of the contract's `RecipePaths` (`RecipeController`). It is the example for later
   feature modules: the controller calls the contract validator, then one `RecipeService` method;
@@ -148,9 +156,8 @@ The clients are mobile apps, so the API must be type-safe end to end.
 
 - Our own auth with **Spring Security**, following **spring-security**: HMAC-signed JWT access tokens
   issued by the app, and opaque, hashed, rotating refresh tokens. **No Supabase Auth.**
-- **What exists (change `be-common-security`):** token checking, the current-user principal and
-  `AccessTokenIssuer`, which `be-auth` calls; sign-in, refresh, logout and sessions come with
-  `be-auth`. After logout an access token keeps working until it expires (no session check per
+- **What exists (changes `be-common-security`, `be-auth`):** token checking, the current-user
+  principal, `AccessTokenIssuer`, sign-in, refresh, logout and sessions (see §3). After logout an access token keeps working until it expires (no session check per
   request); a deleted user's tokens fail at once because the user is looked up on every request.
 - In v1, sign-in is Google and Apple only (see the `be-auth` chunk). The skill's password,
   email-verification and forgot-password parts are out of scope unless I bring them in.
@@ -212,9 +219,12 @@ Every kind of test is expected:
   `RecipePersistenceTest` (module application, each call in its own committed transaction),
   `RecipeConcurrencyTest` (two requests on one row; the first commits only after Postgres reports
   that the second one waits) and `RecipeEndToEndTest` in `:app`.
+- `:identity`'s sign-in tests never reach Google or Apple: `TestProviderTokens` (`:identity` test
+  fixtures) signs real ID tokens with its own keys and replaces `ProviderKeySources`.
+  `AuthConcurrencyTest` holds the session's row until Postgres reports that every request waits.
 - Every `:app` test class is annotated `@EndToEndTest` (the app on a random port, the shared
-  Postgres, the test signing key, `TestClockConfig`, `IdentityFixturesConfig` and
-  `FailingLookupConfig`), so all share one context. Protected endpoints are called with
+  Postgres, the test signing key, `TestClockConfig`, `IdentityFixturesConfig`,
+  `TestProviderTokensConfig` and `FailingLookupConfig`), so all share one context. Protected endpoints are called with
   `authenticatedClient(port, identity, tokens)` or `.bearer(token)`, with tokens from the real
   `AccessTokenIssuer` for users from `IdentityFixtures` (`:identity` test fixtures); never a
   hand-built security context. `MutableClock` (`:common` test fixtures) is the `Clock` in tests and
@@ -259,6 +269,10 @@ Step-by-step setup for a developer machine (OrbStack, IntelliJ run configuration
   `ACCESS_TOKEN_KEY` (Base64, at least 32 bytes, `openssl rand -base64 32`) with no default; the
   app does not start without it. `application-local.yaml` sets a fixed development key, which is
   not a secret. Tests set their own key in `@EndToEndTest`.
+- The client IDs that Google and Apple ID tokens may be issued for are `csuporka.auth.google-client-ids`
+  and `csuporka.auth.apple-client-ids`, comma-separated, read from `GOOGLE_CLIENT_IDS` and
+  `APPLE_CLIENT_IDS` with no default; the app does not start without them. They are not secrets.
+  `application-local.yaml` has the iOS bundle ID for Apple and a placeholder for Google.
 - `application-staging.yaml` and `application-prod.yaml` switch the console log to Logstash JSON.
   No profile turns on SQL statement, SQL parameter or request logging.
 - The app does not read a `.env` file. A leftover `.env` stays git-ignored: **never read, print or

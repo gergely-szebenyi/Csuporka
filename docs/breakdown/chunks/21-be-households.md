@@ -50,3 +50,7 @@ Create household, QR invite tokens, join with merge of recipes, plan and shoppin
 
 ## Notes from `be-recipes`
 - `recipes.recipes.household_id` has no foreign key to the household, so nothing removes or moves recipes by itself: merging a household moves its recipes, and deleting a household must delete its recipes too
+
+## Notes from `be-auth`
+- Deleting the user's row ends every session: the database deletes the sessions and refresh tokens with it
+- To check in Apple's rules: whether account deletion must also revoke Apple's own token, which would need an authorization code from the app

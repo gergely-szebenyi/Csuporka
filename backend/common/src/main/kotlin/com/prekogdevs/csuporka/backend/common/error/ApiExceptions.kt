@@ -23,3 +23,15 @@ class ConflictException(val code: ErrorCode = ErrorCode.CONFLICT) : RuntimeExcep
         require(ErrorCatalog.entry(code).status == HttpStatus.CONFLICT) { "$code is not a conflict code" }
     }
 }
+
+/**
+ * The provider token of a sign-in or the refresh token of a refresh was rejected: 401 with [code].
+ * It never says why.
+ */
+class RejectedTokenException(val code: ErrorCode) : RuntimeException("Rejected: $code") {
+    init {
+        require(code == ErrorCode.INVALID_PROVIDER_TOKEN || code == ErrorCode.INVALID_REFRESH_TOKEN) {
+            "$code is not a code for a rejected token"
+        }
+    }
+}

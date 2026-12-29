@@ -101,3 +101,17 @@ Mit használunk a projektben, és miért, egy-egy mondatban, a breakdown hullám
 - **Collation (rendezési szabály):** ez mondja meg az adatbázisnak a magyar ábécérendet, például hogy a `cs` a `c` után jön.
 - ⭐ **Adatok elkülönítése háztartásonként:** minden lekérdezés a háztartásra is szűr, ezért más receptje 404, mintha nem is létezne.
 - **HTTP message converter:** a Spring ezzel alakítja a JSON-t objektummá; ha több is van, számít, melyik jut szóhoz.
+
+### Backend (`be-auth`)
+
+- ⭐ **OpenID Connect, ID token:** a Google vagy az Apple aláírt tokennel igazolja, ki lépett be, így nekünk nem kell jelszót tárolni.
+- ⭐ **Nyilvános kulcsú aláírás (RS256), JWKS:** a szolgáltató titkos kulccsal ír alá, mi a közzétett nyilvános kulcsával ellenőrzünk.
+- ⭐ **`iss`, `aud`, `exp` ellenőrzése:** az aláírás kevés; azt is nézzük, ki adta ki a tokent, a mi appunknak szól-e, és nem járt-e le.
+- ⭐ **Nonce:** egyszer használt véletlen érték, amely miatt egy ellopott ID tokennel nem lehet máshol belépni.
+- ⭐ **Refresh token rotáció, újrahasználat felismerése:** minden frissítés új tokent ad; ha a régi újra felbukkan, valaki ellophatta, ezért a munkamenet véget ér.
+- ⭐ **Hashelés:** az adatbázisban csak a token lenyomata van, ezért egy kiszivárgott adatbázissal nem lehet belépni.
+- **Munkamenet (session) eszközönként:** a telefonos kijelentkezés nem lépteti ki a tabletet.
+- **Tranzakció és kivétel:** a tranzakcióban dobott kivétel mindent visszavon, ezért a hibát néha csak a mentés után szabad eldobni.
+- **Unique szabály versenyhelyzetben:** két egyszerre érkező első belépésből az adatbázis csak egyet enged felhasználót létrehozni, a másik újrapróbálja.
+- **Ütemezett feladat (`@Scheduled`):** a szerver magától, naponta egyszer törli a lejárt munkameneteket.
+- **Gyorsítótár lejárattal (TTL):** a szolgáltató kulcsait 5 percig megjegyezzük, nem kérjük le minden belépéskor.

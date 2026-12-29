@@ -5,5 +5,10 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.security)
+    implementation(libs.spring.boot.starter.security.oauth2.resource.server)
+
     testFixturesImplementation(projects.common)
+    testFixturesImplementation(libs.spring.boot.starter.security.oauth2.resource.server)
 }

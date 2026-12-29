@@ -5,6 +5,8 @@ import com.prekogdevs.csuporka.backend.common.test.PostgresTestConfig
 import com.prekogdevs.csuporka.backend.common.test.TestClockConfig
 import com.prekogdevs.csuporka.backend.identity.test.IdentityFixtures
 import com.prekogdevs.csuporka.backend.identity.test.IdentityFixturesConfig
+import com.prekogdevs.csuporka.backend.identity.test.TestProviderTokens
+import com.prekogdevs.csuporka.backend.identity.test.TestProviderTokensConfig
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.Import
 import org.springframework.http.HttpHeaders
@@ -22,9 +24,17 @@ import kotlin.uuid.Uuid
     properties = [
         "csuporka.security.access-token-key=$TEST_ACCESS_TOKEN_KEY",
         "springdoc.api-docs.enabled=true",
+        "csuporka.auth.google-client-ids=${TestProviderTokens.GOOGLE_CLIENT_ID},${TestProviderTokens.OTHER_GOOGLE_CLIENT_ID}",
+        "csuporka.auth.apple-client-ids=${TestProviderTokens.APPLE_CLIENT_ID}",
     ],
 )
-@Import(PostgresTestConfig::class, TestClockConfig::class, IdentityFixturesConfig::class, FailingLookupConfig::class)
+@Import(
+    PostgresTestConfig::class,
+    TestClockConfig::class,
+    IdentityFixturesConfig::class,
+    TestProviderTokensConfig::class,
+    FailingLookupConfig::class,
+)
 annotation class EndToEndTest
 
 /** Base64 of "csuporka-test-access-token-key!!" (32 bytes). */

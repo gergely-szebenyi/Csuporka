@@ -43,15 +43,19 @@ Google and Apple ID-token verification, user and personal household creation on 
 - Every user belongs to exactly one household (a personal one when solo), created at first sign-in
 - Users table and JWT verification live in `be-common`, so this chunk runs in parallel with `be-recipes` (decided 2026-12-17)
 
+## Changes
+1. `be-auth`: sign-in, refresh, logout, sessions
+2. `be-profile`: the user's name and email for the Profile screen, their types in `contract/` and the profile endpoint
+
 ## Open questions for the deep-dive session
-- Google/Apple developer console setup (client IDs, Apple Services ID, keys) and who owns it
-- Signing key management and rotation (HMAC, `backend/CLAUDE.md`; verification lives in `be-common`)
-- Refresh token storage (hashed); ~~reuse-detection policy~~ Answered: reuse of a rotated token ends its session (`openspec/specs/contract/api-auth-tokens`, "Reusing a rotated refresh token ends its session")
-- Apple: handling of hidden email / name only on first sign-in
+- ~~Google/Apple developer console setup (client IDs, Apple Services ID, keys) and who owns it~~ Answered: the user does it, before native sign-in is tried on a device in `app-auth-ui` (`be-auth`, Deferred)
+- ~~Signing key management and rotation~~ Answered: `be-common-security` D4; no rotation in v1
+- ~~Refresh token storage (hashed)~~ Answered: `be-auth` D7, D8; ~~reuse-detection policy~~ Answered: reuse of a rotated token ends its session (`openspec/specs/contract/api-auth-tokens`, "Reusing a rotated refresh token ends its session")
+- Apple: handling of hidden email / name only on first sign-in: in `be-profile`
 - ~~Multiple devices per user~~ Answered: one session per device; logout ends the current one, account deletion ends all (`openspec/specs/contract/api-auth-tokens`, "Each device has its own session")
 - Provider token verification checks signature, issuer, audience (Csuporka's client IDs), expiry and a nonce that the app creates for each sign-in and sends with the sign-in request, so that an ID token taken from another sign-in cannot be replayed; at least one test signs tokens with a test key instead of mocking the verifier
-- If Sign in with Apple ships on Android, its web-flow callback belongs to this chunk's In scope, and the callback must hand the result only to the Csuporka app (a verified App Link or an intent with an explicit package, never a bare custom scheme)
-- Whether a scheduled job deletes ended and expired sessions, and how often
+- If Sign in with Apple ships on Android (decided in `app-auth-ui`), its web-flow callback is its own backend change, and the callback must hand the result only to the Csuporka app (a verified App Link or an intent with an explicit package, never a bare custom scheme)
+- ~~Whether a scheduled job deletes ended and expired sessions, and how often~~ Answered: ended ones at once, expired ones daily (`be-auth` D7, D10)
 
 ## Notes from `api-conventions`
 - Rotated refresh tokens are kept with their session until it ends, not deleted (overrides the `spring-security` skill), so that reuse can be recognized (`openspec/specs/contract/api-auth-tokens`)

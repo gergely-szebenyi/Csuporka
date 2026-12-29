@@ -27,7 +27,7 @@ import kotlin.uuid.Uuid
  * The users and households tables on a real Postgres with the real migration. Not transactional:
  * every write commits, so a constraint failure is seen exactly as the app sees it.
  */
-@SpringBootTest(classes = [IdentityTestApplication::class])
+@SpringBootTest(classes = [IdentityTestApplication::class], webEnvironment = SpringBootTest.WebEnvironment.NONE)
 class IdentityPersistenceTest @Autowired constructor(
     private val households: HouseholdRepository,
     private val users: UserRepository,
@@ -38,7 +38,7 @@ class IdentityPersistenceTest @Autowired constructor(
 
     @BeforeEach
     fun cleanTables() {
-        jdbc.execute("TRUNCATE identity.users, identity.households")
+        jdbc.execute("TRUNCATE identity.users, identity.households CASCADE")
     }
 
     @Test

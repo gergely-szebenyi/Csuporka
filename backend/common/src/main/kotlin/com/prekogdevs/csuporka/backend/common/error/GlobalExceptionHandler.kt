@@ -62,6 +62,10 @@ class GlobalExceptionHandler(
     fun conflict(e: ConflictException, response: HttpServletResponse) =
         writer.write(response, e.code)
 
+    @ExceptionHandler(RejectedTokenException::class)
+    fun rejectedToken(e: RejectedTokenException, response: HttpServletResponse) =
+        writer.write(response, e.code)
+
     @ExceptionHandler(Exception::class)
     fun unexpected(e: Exception, response: HttpServletResponse) {
         log.error("Unexpected failure", e)
