@@ -28,7 +28,7 @@
 ## 6. Final checks
 
 - [x] 6.1 Verify that `./gradlew build` passes in `mobile/`, that the app launches on the Android emulator and the iOS simulator, and that `openspec validate app-api-client --strict` passes.
-- [ ] 6.2 After the user approves the commits and the push, verify with `gh run view` that the mobile workflow's `android` and `ios` jobs pass.
+- [x] 6.2 After the user approves the commits and the push, verify with `gh run view` that the mobile workflow's `android` and `ios` jobs pass.
 
 ## Workflow follow-up
 

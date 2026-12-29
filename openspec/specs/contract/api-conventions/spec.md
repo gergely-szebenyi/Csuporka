@@ -183,7 +183,7 @@ A list SHALL be returned whole, without pagination, in the order its feature spe
 - **THEN** one response contains all 120 recipes
 
 ### Requirement: Creates are not resent automatically
-The app SHALL NOT resend a create request on its own, including after a timeout or a lost response. It SHALL report the failure to the user, who decides what to do after reloading. This applies to every layer of the app, including the HTTP engine's own connection retries and any retry plugin, and equally to sign-in and token refresh requests. The app's HTTP engines SHALL have their own retries turned off.
+The app SHALL NOT resend a create request on its own, including after a timeout or a lost response. It SHALL report the failure to the user, who decides what to do after reloading. This applies to every layer of the app, including the HTTP engine's own connection retries and any retry plugin, and equally to sign-in and token refresh requests. The HTTP engines' own retries SHALL be off or SHALL never resend these requests.
 
 #### Scenario: Lost response
 - **WHEN** the app sends a create request and gets no response
