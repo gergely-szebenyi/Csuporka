@@ -8,9 +8,11 @@ import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import org.springframework.boot.http.converter.autoconfigure.ServerHttpMessageConvertersCustomizer
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.http.converter.json.KotlinSerializationJsonHttpMessageConverter
 import tools.jackson.databind.DeserializationFeature
 import tools.jackson.databind.JacksonModule
 import tools.jackson.databind.MapperFeature
@@ -72,6 +74,18 @@ class JacksonConfig {
         override fun setupModule(context: SetupContext) {
             super.setupModule(context)
             context.insertAnnotationIntrospector(RequiredCreatorParameters)
+        }
+    }
+
+    /**
+     * Leaves Jackson as the only JSON reader and writer. Spring would otherwise handle the
+     * contract's `@Serializable` types with its own kotlinx.serialization converter, which knows
+     * none of the settings above and rejects unknown fields.
+     */
+    @Bean
+    fun jacksonOnlyCustomizer(): ServerHttpMessageConvertersCustomizer = ServerHttpMessageConvertersCustomizer { builder ->
+        builder.configureMessageConvertersList { converters ->
+            converters.removeIf { it is KotlinSerializationJsonHttpMessageConverter }
         }
     }
 

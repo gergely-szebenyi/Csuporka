@@ -10,6 +10,7 @@ dependencies {
     implementation(libs.springdoc.openapi.starter.webmvc.api)
     implementation(libs.spring.boot.starter.actuator)
     implementation(projects.identity)
+    implementation(projects.recipes)
 
     testImplementation(testFixtures(projects.identity))
 }

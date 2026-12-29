@@ -35,10 +35,10 @@ Recipe CRUD scoped to the user's household: one kind of recipe (a link goes in t
 - Recipes belong to the household, not the individual user
 
 ## Open questions for the deep-dive session
-- Ingredient structure (free text lines vs. name/quantity/unit)
-- Delete semantics when a recipe is used in the plan
-- Category assignment UX: manual multi-select?
-- Recipe images (likely out of scope)
+- ~~Ingredient structure (free text lines vs. name/quantity/unit)~~ Answered: quantity, unit and name (`openspec/specs/contract/domain-recipe`, "Ingredient lines")
+- ~~Delete semantics when a recipe is used in the plan~~ Answered: its plan entries and shopping list items are deleted with it (`openspec/specs/contract/domain-recipe`, "Deleting a recipe removes its uses"); `be-planner` and `be-shopping` build that
+- ~~Category assignment UX: manual multi-select?~~ Not a backend question: moved to the app's recipe screens; the backend stores up to six distinct categories
+- ~~Recipe images (likely out of scope)~~ Answered: out of scope
 
 ## Notes from `contract-auth-recipe-api`
 - The recipe types, paths, limits and validator come from `contract/` (`.recipe`): `RecipeRequestDto` for create and update, `RecipeDto`, `RecipeListDto` of `RecipeSummaryDto`, `RecipePaths`, `RecipeLimits`. The controllers call `validateRecipe` and answer its field errors unchanged with 400 `VALIDATION_FAILED`, never checking the same rules a second way (`openspec/specs/contract/contract-validation`)

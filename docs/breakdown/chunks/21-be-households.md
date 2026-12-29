@@ -47,3 +47,6 @@ Create household, QR invite tokens, join with merge of recipes, plan and shoppin
 
 ## Notes from `contract-auth-recipe-api`
 - This chunk adds its own request and response types, paths, limits and validators to `contract/` in its own change, following `contract/AGENTS.md` §4 (`<Area>Paths`, `<Area>Limits`, `validate<Request>()`), and settles their open questions in the same interview (`openspec/changes/archive/2026-12-19-contract-auth-recipe-api/decisions.md` D2)
+
+## Notes from `be-recipes`
+- `recipes.recipes.household_id` has no foreign key to the household, so nothing removes or moves recipes by itself: merging a household moves its recipes, and deleting a household must delete its recipes too

@@ -61,6 +61,15 @@ class JsonEndToEndTest {
     }
 
     @Test
+    fun `an unknown field is ignored in a contract type too`() {
+        client.post().uri("/api/probe/recipes")
+            .contentType(MediaType.APPLICATION_JSON)
+            .body("""{"name":"Lecsó","description":"","ingredients":[],"categories":[],"color":"red"}""")
+            .exchange()
+            .expectStatus().isNoContent
+    }
+
+    @Test
     fun `a missing field is malformed`() {
         expectMalformed(validBody().replace(""""count":3,""", ""))
     }

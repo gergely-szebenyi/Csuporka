@@ -1,0 +1,9 @@
+# The same Flyway and JPA settings as :app's application.yaml, for the module's own tests.
+spring:
+  flyway:
+    default-schema: flyway
+    create-schemas: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false

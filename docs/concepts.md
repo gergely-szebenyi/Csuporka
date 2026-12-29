@@ -87,3 +87,17 @@ Mit használunk a projektben, és miért, egy-egy mondatban, a breakdown hullám
 - ⭐ **Timeout, retry, idempotencia:** a létrehozást nem küldjük újra magunktól, mert duplázhatna.
 - ⭐ **HTTPS/TLS:** titkosítja a forgalmat, titkosítatlan HTTP csak helyi fejlesztéshez engedett.
 - **MockEngine:** hamis HTTP-válaszokkal teszteli a klienst, szerver nélkül.
+
+## Wave 3: funkciók
+
+### Backend (`be-recipes`)
+
+- ⭐ **CRUD végpont rétegei:** a controller fogadja a kérést, a service dönt és tranzakciót nyit, a repository az adatbázissal beszél.
+- ⭐ **Egy-a-többhöz kapcsolat, `ON DELETE CASCADE`:** a hozzávalók külön táblában a receptre mutatnak, és vele együtt törlődnek.
+- ⭐ **Versenyhelyzet és sorzár (`SELECT ... FOR UPDATE`):** ha ketten egyszerre módosítják ugyanazt a receptet, a második megvárja az elsőt.
+- **Optimista és pesszimista zárolás:** az első utólag veszi észre az ütközést, a második előre lefoglalja a sort; itt a másodikat használjuk.
+- ⭐ **N+1 lekérdezés, `JOIN FETCH`:** a recepteket a kategóriáikkal egy lekérdezés hozza, nem receptenként egy újabb.
+- **Lazy loading:** a Hibernate a kapcsolt sorokat csak akkor tölti be, amikor hozzájuk nyúlunk.
+- **Collation (rendezési szabály):** ez mondja meg az adatbázisnak a magyar ábécérendet, például hogy a `cs` a `c` után jön.
+- ⭐ **Adatok elkülönítése háztartásonként:** minden lekérdezés a háztartásra is szűr, ezért más receptje 404, mintha nem is létezne.
+- **HTTP message converter:** a Spring ezzel alakítja a JSON-t objektummá; ha több is van, számít, melyik jut szóhoz.

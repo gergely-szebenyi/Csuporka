@@ -149,6 +149,21 @@ class ApiSchemaEndToEndTest {
         assertThat(responses["409"]["description"].asString()).isEqualTo("Error codes: CONFLICT, DAY_ALREADY_PLANNED")
     }
 
+    @Test
+    fun `the recipe endpoints document their success statuses and declared codes`() {
+        val recipes = "/api/recipes"
+        val recipe = "/api/recipes/{recipeId}"
+        assertThat(operation("get", recipes)["responses"].propertyNames().toList())
+            .containsExactlyInAnyOrder("200", "401", "500")
+        assertThat(operation("post", recipes)["responses"].propertyNames().toList())
+            .containsExactlyInAnyOrder("201", "400", "401", "415", "500")
+        assertThat(operation("delete", recipe)["responses"].propertyNames().toList())
+            .containsExactlyInAnyOrder("204", "400", "401", "404", "500")
+        val update = operation("put", recipe)["responses"]
+        assertThat(update.codes("400")).containsExactly("MALFORMED_REQUEST", "VALIDATION_FAILED")
+        assertThat(update.codes("404")).containsExactly("NOT_FOUND")
+    }
+
     private fun documentedEndpoints(): List<String> = schema["paths"].properties().flatMap { (path, item) ->
         item.propertyNames().filter { it in HTTP_METHODS }.map { "${it.uppercase()} $path" }
     }

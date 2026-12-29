@@ -40,8 +40,8 @@ These rules come before everything else in this file and in every skill.
   the shared kernel, and there is one Gradle module per business capability. Each module has
   `api` / `service` / `domain` / `infra` packages, its own Postgres schema, and its own Flyway
   migrations.
-- **Current state:** three modules on Spring Data JPA: `:app`, `:common` (change
-  `be-scaffolding-build`) and the first business module `:identity` (change `be-common-users`).
+- **Current state:** four modules: `:app`, `:common` (change `be-scaffolding-build`) and the
+  business modules `:identity` (change `be-common-users`) and `:recipes` (change `be-recipes`).
   Each later `be-*` chunk adds its own module when it needs one. `:common` depends on the contract
   as an `api` dependency.
 - **Users and households (change `be-common-users`):** `:identity` owns them in schema `identity`:
@@ -50,6 +50,14 @@ These rules come before everything else in this file and in every skill.
   UUID column), Spring Data interfaces and the `Jpa*Repository` adapters. A user is identified by
   provider and provider user ID (unique); a household without a name is personal. No email or name
   is stored. Later identity work (`be-auth` sessions, `be-households`) goes into the same module.
+- **Recipes (change `be-recipes`):** `:recipes` owns them in schema `recipes` and has the five
+  endpoints of the contract's `RecipePaths` (`RecipeController`). It is the example for later
+  feature modules: the controller calls the contract validator, then one `RecipeService` method;
+  the service holds the transactions and gets the household ID as a parameter; every repository
+  lookup names the household, so another household's item is simply not found. `household_id` is a
+  plain column without a foreign key, because modules never reference each other's schema. The
+  `name` column's collation `hu-x-icu` gives the Hungarian order. Update and delete first lock the
+  recipe's row (`findForChange`), so simultaneous changes run one after the other.
 - **Schema and migration convention (change `be-common-users`):** each module has one schema
   named after the module (never `public`, which Supabase's Data API serves), and keeps its
   migrations in `<module>/src/main/resources/db/migration/<module>/` as
@@ -82,6 +90,8 @@ These rules come before everything else in this file and in every skill.
   Jackson read and write `Uuid`, `Instant`, `LocalDate` and `LocalTime` with the contract's
   serializers and reads strictly: no scalar coercion, no float-to-int, `null` only in nullable
   fields, every constructor parameter required (also nullable ones), unknown fields ignored.
+  Jackson is the only JSON converter: Spring's own kotlinx.serialization converter, which would
+  take the contract's `@Serializable` types without these settings, is removed (`be-recipes`).
   `common.web` converts UUID and calendar-day path variables and query parameters the same way.
   `common.error` writes every error as the contract's `ProblemDto` (`application/problem+json`,
   whatever `Accept` says) through `ProblemResponseWriter`, with the fixed text in `ErrorCatalog`;
@@ -198,6 +208,10 @@ Every kind of test is expected:
   `:app`'s Flyway and JPA settings. `IdentityPersistenceTest` is not transactional: it truncates
   the module's tables before each test, so a constraint failure is seen as the app sees it.
   `SchemaPlacementTest` in `:app` checks that no table is in `public`.
+- `:recipes` shows the levels for a feature module: `RecipeServiceTest` (unit, fake repository),
+  `RecipePersistenceTest` (module application, each call in its own committed transaction),
+  `RecipeConcurrencyTest` (two requests on one row; the first commits only after Postgres reports
+  that the second one waits) and `RecipeEndToEndTest` in `:app`.
 - Every `:app` test class is annotated `@EndToEndTest` (the app on a random port, the shared
   Postgres, the test signing key, `TestClockConfig`, `IdentityFixturesConfig` and
   `FailingLookupConfig`), so all share one context. Protected endpoints are called with

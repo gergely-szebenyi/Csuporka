@@ -47,3 +47,7 @@ Household meal plan: day assignments, assigning a recipe to N consecutive days, 
 
 ## Notes from `contract-auth-recipe-api`
 - This chunk adds its own request and response types, paths, limits and validators to `contract/` in its own change, following `contract/AGENTS.md` §4 (`<Area>Paths`, `<Area>Limits`, `validate<Request>()`), and settles their open questions in the same interview (`openspec/changes/archive/2026-12-19-contract-auth-recipe-api/decisions.md` D2)
+
+## Notes from `be-recipes`
+- Deleting a recipe must also delete its plan entries, on past and future days (`openspec/specs/contract/domain-recipe`, "Deleting a recipe removes its uses"). `:recipes` deletes only its own rows and publishes no event; this chunk chooses the mechanism. Modules do not reference each other's schema, so a foreign key with cascade is not an option
+- `:recipes` offers no interface to other modules yet; this chunk adds what it needs to read recipes
