@@ -34,7 +34,7 @@ internal class ApiClient(val httpClient: HttpClient, val baseUrl: String) {
         call(
             method = HttpMethod.Get,
             path = path,
-            configure = {
+            configureRequest = {
                 query.forEach { [name, value] ->
                     parameter(name, value)
                 }
@@ -46,7 +46,7 @@ internal class ApiClient(val httpClient: HttpClient, val baseUrl: String) {
         call(
             method = HttpMethod.Post,
             path = path,
-            configure = { jsonBody(body) },
+            configureRequest = { setJsonBody(body) },
             readBody = { response -> response.body() },
         )
 
@@ -54,7 +54,7 @@ internal class ApiClient(val httpClient: HttpClient, val baseUrl: String) {
         call(
             method = HttpMethod.Put,
             path = path,
-            configure = { jsonBody(body) },
+            configureRequest = { setJsonBody(body) },
             readBody = { response -> response.body() },
         )
 
@@ -62,11 +62,11 @@ internal class ApiClient(val httpClient: HttpClient, val baseUrl: String) {
         call(
             method = HttpMethod.Delete,
             path = path,
-            configure = {},
+            configureRequest = {},
             readBody = { response -> response.body() },
         )
 
-    fun HttpRequestBuilder.jsonBody(body: Any?) {
+    fun HttpRequestBuilder.setJsonBody(body: Any?) {
         if (body == null) return
         contentType(ContentType.Application.Json)
         setBody(body, TypeInfo(body::class))
@@ -75,13 +75,13 @@ internal class ApiClient(val httpClient: HttpClient, val baseUrl: String) {
     suspend fun <T> call(
         method: HttpMethod,
         path: String,
-        configure: HttpRequestBuilder.() -> Unit,
+        configureRequest: HttpRequestBuilder.() -> Unit,
         readBody: suspend (HttpResponse) -> T,
     ): Result<T, DataError> =
         try {
             val response = httpClient.request(baseUrl + path) {
                 this.method = method
-                configure()
+                configureRequest()
             }
             if (response.status.isSuccess()) {
                 Result.Success(readBody(response))
