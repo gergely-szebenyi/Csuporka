@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines how the user moves between the app's top-level areas: the tabs and their order, the start tab, the bottom bar and the rail, how each tab keeps its place, how back works, and what a tab shows before its feature exists.
+Defines how the user moves between the app's top-level areas: the tabs and their order, the start tab, the bottom bar and the rail, how each tab keeps its place, and how back works.
 
 ## Requirements
 
@@ -99,18 +99,6 @@ On Android, pressing back at the first screen of the Bevásárlás or Profil tab
 - **GIVEN** the Tervező tab is selected and shows its first screen
 - **WHEN** the user presses the Android back button
 - **THEN** the app is left
-
-### Requirement: Tabs without a feature show a placeholder
-
-Until a feature chunk replaces it, each tab's screen SHALL show the Figma paper background with only the tab's own label in the middle of the screen. The Profil tab's placeholder SHALL also show, below its label, the row "Receptek", which opens the recipe collection.
-
-#### Scenario: Placeholder of the Bevásárlás tab
-- **WHEN** the user selects the Bevásárlás tab
-- **THEN** the screen shows the paper background with the text "Bevásárlás" in its middle and nothing else
-
-#### Scenario: Placeholder of the Profil tab
-- **WHEN** the user selects the Profil tab
-- **THEN** the screen shows the paper background with the text "Profil" in its middle, the row "Receptek" below it, and nothing else
 
 ### Requirement: The selected tab survives a configuration change
 
