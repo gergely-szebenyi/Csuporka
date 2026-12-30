@@ -38,10 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaColors
-import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaShadow
-import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaShadows
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
-import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.material3.Button
@@ -84,7 +81,7 @@ internal fun AppButton(
     val colors = CsuporkaTheme.colors
     val spacing = CsuporkaTheme.spacing
     val radius = CsuporkaTheme.radius
-    val look = buttonLook(variant, enabled, colors, CsuporkaTheme.shadows)
+    val look = buttonLook(variant, enabled, colors)
     val shape = RoundedCornerShape(
         topStart = radius.md,
         topEnd = radius.lg,
@@ -100,8 +97,8 @@ internal fun AppButton(
     val height = if (size == ButtonSize.Default) CsuporkaTheme.layout.touchTarget else SmallHeight
     val border = if (look.hasBorder) BorderStroke(CsuporkaTheme.strokes.default, colors.onSurface) else null
 
-    // The 48-point touch slot is taken here, outside the drawn button, so that the shadow and the
-    // underline follow the drawn shape of the 40-point Small button and not the slot.
+    // The 48-point touch slot is taken here, outside the drawn button, so that the
+    // underline follows the drawn shape of the 40-point Small button and not the slot.
     Box(
         modifier = modifier.minimumInteractiveComponentSize(),
         contentAlignment = Alignment.Center,
@@ -112,7 +109,6 @@ internal fun AppButton(
                 onClick = { if (!isLoading) onClick() },
                 modifier = Modifier
                     .then(if (isLoading) Modifier.alpha(LoadingAlpha).semantics { disabled() } else Modifier)
-                    .then(if (look.shadow != null) Modifier.csuporkaShadow(look.shadow, shape) else Modifier)
                     .then(if (look.underline != null) Modifier.underline(look.underline, inset = spacing.space8) else Modifier)
                     .heightIn(min = height),
                 enabled = enabled,
@@ -170,28 +166,21 @@ private fun LoadingRing(modifier: Modifier) {
 private class ButtonLook(
     val container: Color,
     val content: Color,
-    val shadow: CsuporkaShadow? = null,
     val hasBorder: Boolean = false,
     val underline: Color? = null,
 )
 
-private fun buttonLook(
-    variant: ButtonVariant,
-    enabled: Boolean,
-    colors: CsuporkaColors,
-    shadows: CsuporkaShadows,
-): ButtonLook {
+private fun buttonLook(variant: ButtonVariant, enabled: Boolean, colors: CsuporkaColors): ButtonLook {
     if (!enabled) return ButtonLook(container = colors.surfaceVariant, content = colors.onSurfaceFaint)
     return when (variant) {
-        ButtonVariant.Primary -> ButtonLook(colors.primary, colors.onPrimary, shadows.button)
-        ButtonVariant.Secondary -> ButtonLook(colors.background, colors.onSurface, shadows.buttonHoney, hasBorder = true)
-        ButtonVariant.Honey -> ButtonLook(colors.honey, colors.onHoney, shadows.button)
-        ButtonVariant.Danger -> ButtonLook(colors.rust, colors.onRust, shadows.button)
+        ButtonVariant.Primary -> ButtonLook(colors.primary, colors.onPrimary)
+        ButtonVariant.Secondary -> ButtonLook(colors.background, colors.onSurface, hasBorder = true)
+        ButtonVariant.Honey -> ButtonLook(colors.honey, colors.onHoney)
+        ButtonVariant.Danger -> ButtonLook(colors.rust, colors.onRust)
         ButtonVariant.Text -> ButtonLook(Color.Transparent, colors.onSurface, underline = colors.honey)
         ButtonVariant.TextDanger -> ButtonLook(Color.Transparent, colors.rust, underline = colors.rust)
-        ButtonVariant.Google ->
-            ButtonLook(colors.googleButton, colors.onGoogleButton, shadows.buttonHoney, hasBorder = true)
-        ButtonVariant.Apple -> ButtonLook(colors.appleButton, colors.onAppleButton, shadows.buttonHoney)
+        ButtonVariant.Google -> ButtonLook(colors.googleButton, colors.onGoogleButton, hasBorder = true)
+        ButtonVariant.Apple -> ButtonLook(colors.appleButton, colors.onAppleButton)
     }
 }
 

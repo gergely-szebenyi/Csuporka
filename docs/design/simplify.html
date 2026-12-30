@@ -442,8 +442,6 @@ table.tt{width:100%;border-collapse:collapse}
 .savebar{position:sticky;bottom:0;margin-top:auto;padding:14px 24px 30px;background:var(--bg)}
 .sheet>.savebar{position:sticky;z-index:2}
 .v3 .lrow .li:empty{display:none}
-.old>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:14px;color:#6B4A36;text-decoration:underline;text-underline-offset:4px}
-.old>.cols{padding-top:16px}
 .vhead{font:600 17px/1.2 "Baloo 2",sans-serif;margin-bottom:8px}
 .vcols{display:grid;grid-template-columns:repeat(6,1fr);margin:0 -4px}
 .vcols div{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:800;font-size:12px;line-height:1.3}
@@ -654,9 +652,9 @@ const bsheet=(inner,cls='')=>`<div class="ov"><div class="bsheet paper ${cls}"><
 const dialog=(h,p,acts)=>`<div class="ov center"><div class="dialog paper"><h2>${h}</h2><p>${p}</p><div class="acts">${acts}</div></div></div>`;
 const toast=(txt,act='')=>`<div class="toast">${txt}${act?`<span class="ta">${act}</span>`:''}</div>`;
 
-/* ===== variants: 0 = now, 1 = less text, 2 = clean, 3 = minimal ===== */
-const NAMES=['Most','1. változat','2. változat','3. változat'];
-const SUBS=['','Kevesebb szöveg','Letisztult','Az eredeti minimál'];
+/* ===== variants: 3 = the original minimal, from 4 on = made from the feedback; 0-2 (the old look) are gone ===== */
+const NAMES=['','','','3. változat'];
+const SUBS=['','','','Az eredeti minimál'];
 const plusBtn=t=>`<span class="btn honey sm">${I.plus()}${t}</span>`;
 const plusIcon=`<span class="iconbtn">${I.plus(24)}</span>`;
 const bar=(act='',logo=true)=>`<div class="topbar">${logo?wordmark():''}${act?`<span class="act">${act}</span>`:''}</div>`;
@@ -675,11 +673,6 @@ const cleanRow=(d,v)=>{
  return `${brk}<div class="row${d.cont?' cont':''}">${dm}<div class="rb"><div class="rn">${d.r}</div></div></div>`;
 };
 const planner=v=>{
- if(v===0)return plannerBody();
- if(v===1)return brandBar()+sheet(ttl({date:'Szombat, december 5.',h:'Ez a hét'})+missing+
-  `<div class="earlier hand">↑ korábbi napok</div><div class="rows">${WEEK.map(d=>dayRow(d)).join('').replace('<div class="lab hand">mai ebéd</div>','')}</div>`);
- if(v===2)return bar()+sheet(ttl({date:'Szombat, december 5.',h:'Ez a hét'})+missing+
-  `<div class="rows" style="margin-top:14px">${WEEK.map(d=>cleanRow(d,2)).join('')}</div>`);
  return sheet(ttl({h:'Ez a hét'})+`<div class="rows" style="margin-top:18px">${WEEK.map(d=>cleanRow(d,3)).join('')}</div>`);
 };
 
@@ -690,11 +683,6 @@ const grp=(days,r,inner)=>`<div class="grp"><div class="gh"><span class="dm">${d
 const url=u=>`<a href="#" onclick="return false">${I.link()}${u}</a>`;
 const doneRow=n=>`<div class="donerow">${I.chev(18)}Kipipálva (${n})</div>`;
 const shop=v=>{
- const own=grp('','Saját tételek',OWN.map(item).join(''));
- if(v<2)return bar(plusBtn('Új tétel'))+sheet(ttl({date:v?'dec. 5–11.':'dec. 5–11., a tervből',h:'Bevásárlólista'})+own+
-  SHOP.map(s=>grp(s.days,s.r,s.link?`<div class="lk"><span class="clip">${I.clip()}</span><div>${v?'':s.link.desc+'<br>'}${url(s.link.url)}</div></div>`:s.items.map(item).join(''))).join(''));
- if(v===2)return bar(plusBtn('Új tétel'))+sheet(ttl({h:'Bevásárlólista'})+own+
-  SHOP.map(s=>grp('',s.r,s.link?`<div class="lk"><div>${url(s.link.url)}</div></div>`:s.items.filter(i=>!i[2]).map(item).join(''))).join('')+doneRow(3));
  const flat=[['Burgonya','1,5 kg'],['Csirkecomb','1 kg'],['Darált sertéshús','500 g'],['Kolbász','1 szál'],['Liszt','300 g'],['Tejföl','400 g + 400 g'],['Tojás','6 db'],['Vöröshagyma','2 db'],['Zsemle','1 db'],['2 csomag WC-papír','']];
  return sheet(`<div class="ttlrow">${ttl({h:'Bevásárlólista'})}${plusIcon}</div>`+`<div style="margin-top:14px">${flat.map(item).join('')}</div>`+
   `<div class="lk" style="padding-top:14px"><div>Rántott hal krumplipürével<br>${url('streetkitchen.hu/rantott-hal')}</div></div>`+doneRow(3));
@@ -705,7 +693,6 @@ const recipes=v=>{
  const search=`<div class="blockpad" style="padding-top:14px;padding-right:16px"><div class="search">${I.search()}Keresés a receptek között</div></div>`;
  const rows=RECIPES.map(([l,rs])=>rs.map(([n,c],i)=>`<div class="rrow"><span class="dm">${i||v===3?'':l}</span><span class="rbx">${v<2?`<span class="doo">${ico(c,24,1.6)}</span>`:''}<span class="rn">${n}</span></span></div>`).join('')).join('');
  if(v===3)return backBar('',`<span class="iconbtn">${I.search(22)}</span>${plusIcon}`)+sheet(ttl({h:'Receptek'})+`<div style="margin-top:14px">${rows}</div>`);
- return backBar('',plusBtn('Új recept'))+sheet(ttl({h:'Receptek',p:v?'':'14 recept a háztartásban'})+search+`<div style="margin-top:8px">${rows}</div>`);
 };
 
 /* ---- one recipe ---- */
@@ -752,22 +739,19 @@ const profile=v=>{
 const clock=`<span style="font:600 20px 'Baloo 2';color:var(--ink)">10:00</span>`;
 const settings=v=>{
  if(v===0)return backBar()+sheet(ttl({h:'Értesítések',md:true,p:'Naponta egyszer szólunk, ha a héten még van üres nap.'})+gap(14)+lrow(I.bell(),'Emlékeztető üres napokra',tog(1))+lrow(I.clock(),'Időpont',clock,{go:1,sub:'Minden nap'})+`<div class="endnote hand" style="padding-top:18px">csak akkor jön, ha tényleg van üres nap</div>`);
- if(v===1)return backBar()+sheet(ttl({h:'Értesítések',md:true,p:'Naponta egyszer szólunk, ha a héten még van üres nap.'})+gap(14)+lrow(I.bell(),'Emlékeztető',tog(1))+lrow(I.clock(),'Időpont',clock,{go:1}));
- if(v===2)return backBar()+sheet(ttl({h:'Beállítások',md:true})+gap(14)+lrow(I.bell(),'Emlékeztető üres napokra',tog(1))+lrow(I.clock(),'Időpont',clock,{go:1})+lrow(I.book(),'Kategóriák a Tervezőben',tog(0))+gap(26)+
-  lrow(I.out(),'Kijelentkezés','',{sub:'teszt.elek@example.com'})+lrow(I.trash(22),'Fiók törlése','',{danger:1}));
  return backBar()+sheet(ttl({h:'Beállítások',md:true})+gap(14)+lrow('','Emlékeztető',clock+'&nbsp;'+tog(1))+lrow('','Hiányzó kategóriák',tog(0))+gap(26)+lrow('','Kijelentkezés')+lrow('','Fiók törlése','',{danger:1}));
 };
 I.gear=ln('<circle cx="12" cy="12" r="3.2"/><path d="M12 3.6v2.6M12 17.8v2.6M3.6 12h2.6M17.8 12h2.6M6.1 6.1l1.8 1.8M16.1 16.1l1.8 1.8M17.9 6.1l-1.8 1.8M7.9 16.1l-1.8 1.8"/>',22,1.8);
 
 const SCREENS=[
- ['Tervező',planner,'home',['Hat kategória, feliratok, ikonok, díszített cetli.','A kategóriák helyett egy sor: mi hiányzik. Eltűnt a „mai ebéd” és az alsó megjegyzés.','Nincs ikon, ragasztószalag, kiemelő. Üres napon csak egy +. A korábbi napok felfelé görgetve jönnek.','Csak a napok és az ételek. A hiányzó kategória a beállításokban kapcsolható be.']],
- ['Bevásárlás',shop,'shop',['Receptenként, a napokkal, a kipipáltak a helyükön.','Rövidebb dátum, a linkes receptnél csak a link.','A kipipáltak alulra kerülnek, összecsukva. Nincsenek napok. (Új működés.)','Egyetlen közös lista, az azonos tételek egy sorban. Nem látszik, mi melyik recepthez kell. (Új működés, a legtöbb munka.)']],
- ['Receptek',recipes,'prof',['Darabszám, kereső, betűk, ikonok.','Eltűnt a darabszám.','Eltűntek az ikonok is.','Csak a nevek. A keresés és az új recept egy-egy ikon felül.']],
- ['Egy recept',recipe,'prof',['Címkék, leírás, hozzávalók, törlés.','A törlés átkerült a szerkesztésbe.','Eltűntek a kategóriacímkék is.','Elöl a hozzávalók vonalak nélkül, utána a leírás.']],
- ['Recept linkkel',linkRecipe,'prof',['A link kétszer látszik, és van egy magyarázat.','A link csak a kártyán, magyarázat nélkül.','A link csak a leírásban, kártya nélkül.','Mint a 2., sima háttérrel.']],
- ['Recept szerkesztése',form,null,['Minden mező súgóval és feliratokkal.','Eltűnt a leírás alatti súgó. Itt lehet törölni.','Nincs „nem kötelező”, oszlopfelirat és ikon.','Név és hozzávalók. A leírás és a kategóriák egy koppintásra vannak.']],
- ['Profil',profile,'prof',['Minden egy helyen: fiók, háztartás, értesítések, kijelentkezés, törlés.','Eltűnt a fióktípus, a taglétszám és a receptek száma.','A ritkán kellő dolgok egy új Beállítások képernyőre kerültek.','Három sor. A tagok és a meghívás a háztartás sora mögött.']],
- ['Értesítések / Beállítások',settings,'prof',['Csak az értesítések, három hasonló magyarázattal.','Egy magyarázat maradt.','Új Beállítások képernyő: értesítés, kategóriák, fiók.','Ugyanez ikonok nélkül, az emlékeztető egy sorban.']],
+ ['Tervező',planner,'home',['','','','Csak a napok és az ételek. A hiányzó kategória a beállításokban kapcsolható be.']],
+ ['Bevásárlás',shop,'shop',['','','','Egyetlen közös lista, az azonos tételek egy sorban. Nem látszik, mi melyik recepthez kell. (Új működés, a legtöbb munka.)']],
+ ['Receptek',recipes,'prof',['','','','Csak a nevek. A keresés és az új recept egy-egy ikon felül.']],
+ ['Egy recept',recipe,'prof',['','','','Elöl a hozzávalók vonalak nélkül, utána a leírás.']],
+ ['Recept linkkel',linkRecipe,'prof',['','','','A link csak a leírásban, kategóriák nélkül.']],
+ ['Recept szerkesztése',form,null,['','','','Név és hozzávalók. A leírás és a kategóriák egy koppintásra vannak.']],
+ ['Profil',profile,'prof',['','','','Három sor. A tagok és a meghívás a háztartás sora mögött.']],
+ ['Értesítések / Beállítások',settings,'prof',['','','','Ugyanez ikonok nélkül, az emlékeztető egy sorban.']],
 ];
 /* ===== 4 and 5: from the feedback, all on the plain page ===== */
 const ICONROW={date:'Szombat, december 5.',h:'Ez a hét'};
@@ -827,16 +811,16 @@ const NEW=[
  [()=>settings(0),['A mostani képernyő, sima háttérrel.']],
 ];
 NEW.forEach((n,i)=>{if(!n)return;const [,old,,notes]=SCREENS[i];SCREENS[i][1]=v=>v>3?n[0](v):old(v);notes.push(...n[1])});
-const plain=notes=>[7,8,6,4,5,3].filter(v=>v<notes.length),older=[0,1,2];
+const plain=notes=>[7,8,6,4,5,3].filter(v=>v<notes.length);
 
-const st={theme:'light',big:false,pick:{0:7,5:6,1:4,2:4,3:4,4:4,6:4,7:4},open:{}};
+const st={theme:'light',big:false,pick:{0:7,5:6,1:4,2:4,3:4,4:4,6:4,7:4}};
 const esc=s=>s.replace(/"/g,'&quot;');
 function draw(){
  const sc=st.big?1:.74;
- document.getElementById('app').innerHTML=SCREENS.map(([name,fn,navKey,notes],i)=>`<section class="cmp"><h2>${name}</h2>${[plain(notes),older].map((list,part)=>{const cols=`<div class="cols">${list.map(v=>{
+ document.getElementById('app').innerHTML=SCREENS.map(([name,fn,navKey,notes],i)=>`<section class="cmp"><h2>${name}</h2><div class="cols">${plain(notes).map(v=>{
   const html=device({nav:navKey,body:()=>fn(v)},'lg',st.theme==='dark').replace('class="dev ',`class="dev v${v}${v>3?' v3 v4':''} `);
   const on=st.pick[i]===v;
-  return `<figure class="${on?'on':''}"><div class="hd"><b>${v===8?'7. koppintás után':v>3?v+'. változat':NAMES[v]}</b>${v>3?(i===0&&v>6?'<em>Új</em>':''):`<span>${SUBS[v]}</span>`}</div>${scaled(html,'lg',sc)}<figcaption style="width:${Math.round(393*sc)}px">${notes[v]}</figcaption><button class="pick"${v===8?' hidden':''} data-i="${i}" data-v="${v}" aria-pressed="${on}" aria-label="${esc(name+': '+NAMES[v])}">${on?'✓ Ezt választottam':v?'Ezt választom':'Maradjon így'}</button></figure>`}).join('')}</div>`;return part?`<details class="old" data-o="${i}"${st.open[i]?' open':''}><summary>A mostani képernyő és a korábbi, füzetes hátterű változatok (Most, 1., 2.)</summary>${cols}</details>`:cols}).join('')}</section>`).join('');
+  return `<figure class="${on?'on':''}"><div class="hd"><b>${v===8?'7. koppintás után':v>3?v+'. változat':NAMES[v]}</b>${v>3?(i===0&&v>6?'<em>Új</em>':''):`<span>${SUBS[v]}</span>`}</div>${scaled(html,'lg',sc)}<figcaption style="width:${Math.round(393*sc)}px">${notes[v]}</figcaption><button class="pick"${v===8?' hidden':''} data-i="${i}" data-v="${v}" aria-pressed="${on}" aria-label="${esc(name+': '+NAMES[v])}">${on?'✓ Ezt választottam':v?'Ezt választom':'Maradjon így'}</button></figure>`}).join('')}</div></section>`).join('');
  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.theme));
  document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.b==='1')===st.big));
  sum();
@@ -850,7 +834,6 @@ document.getElementById('app').addEventListener('click',e=>{const b=e.target.clo
  b.closest('.cmp').querySelectorAll('figure').forEach(f=>{const p=f.querySelector('.pick'),w=+p.dataset.v,on=st.pick[i]===w;f.classList.toggle('on',on);p.setAttribute('aria-pressed',on);p.textContent=on?'✓ Ezt választottam':w?'Ezt választom':'Maradjon így'});sum()});
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.theme=b.dataset.t;draw()});
 document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{st.big=b.dataset.b==='1';draw()});
-document.getElementById('app').addEventListener('toggle',e=>{if(e.target.matches('.old'))st.open[e.target.dataset.o]=e.target.open},true);
 if(new URLSearchParams(location.search).get('theme')==='dark')st.theme='dark';
 draw();
 </script></body></html>

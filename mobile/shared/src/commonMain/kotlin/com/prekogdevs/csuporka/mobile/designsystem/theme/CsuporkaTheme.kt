@@ -20,7 +20,6 @@ internal val LocalCsuporkaSpacing = staticCompositionLocalOf { CsuporkaSpacing()
 internal val LocalCsuporkaRadius = staticCompositionLocalOf { CsuporkaRadius() }
 internal val LocalCsuporkaStrokes = staticCompositionLocalOf { CsuporkaStrokes() }
 internal val LocalCsuporkaLayout = staticCompositionLocalOf { CsuporkaLayout() }
-internal val LocalCsuporkaShadows = staticCompositionLocalOf { csuporkaShadows(LightColors) }
 
 /** Which phone sizes the components use; set by [CsuporkaTheme] from the window width (D10). */
 internal val LocalSizeVariant = staticCompositionLocalOf { SizeVariant.Default }
@@ -41,7 +40,6 @@ internal fun CsuporkaTheme(
     val colors = if (darkTheme) DarkColors else LightColors
     val fonts = csuporkaFontFamilies()
     val typography = remember(fonts) { csuporkaTypography(fonts) }
-    val shadows = remember(colors) { csuporkaShadows(colors) }
     val colorScheme = remember(colors, darkTheme) { colors.toMaterialColorScheme(darkTheme) }
     val materialTypography = remember(typography) { typography.toMaterialTypography() }
     val sizeVariant = sizeVariantFor(LocalWindowInfo.current.containerDpSize.width)
@@ -51,7 +49,6 @@ internal fun CsuporkaTheme(
         LocalCsuporkaIsDark provides darkTheme,
         LocalCsuporkaColors provides colors,
         LocalCsuporkaTypography provides typography,
-        LocalCsuporkaShadows provides shadows,
         LocalSizeVariant provides sizeVariant,
         LocalReducedMotion provides reducedMotion,
     ) {
@@ -81,9 +78,6 @@ internal object CsuporkaTheme {
 
     val layout: CsuporkaLayout
         @Composable @ReadOnlyComposable get() = LocalCsuporkaLayout.current
-
-    val shadows: CsuporkaShadows
-        @Composable @ReadOnlyComposable get() = LocalCsuporkaShadows.current
 
     val sizeVariant: SizeVariant
         @Composable @ReadOnlyComposable get() = LocalSizeVariant.current

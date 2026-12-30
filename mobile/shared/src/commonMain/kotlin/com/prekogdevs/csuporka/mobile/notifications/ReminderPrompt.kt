@@ -30,7 +30,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppEmptyState
-import com.prekogdevs.csuporka.mobile.designsystem.component.AppMarginLine
 import com.prekogdevs.csuporka.mobile.designsystem.component.ButtonVariant
 import com.prekogdevs.csuporka.mobile.designsystem.component.CsuporkaPreview
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
@@ -44,10 +43,9 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Figma 7.1: the space above the picture, above the buttons and above the margin line. */
+/** Figma 7.1: the space above the picture and above the buttons. */
 private val PictureTop = 84.dp
 private val ButtonsTop = 30.dp
-private val MarginLineTop = 240.dp
 private val PromptMaxWidth = 600.dp
 
 /**
@@ -95,9 +93,6 @@ internal fun ReminderPromptScreen(onTurnOnClick: () -> Unit, onNotNowClick: () -
                 .fillMaxWidth()
                 .heightIn(min = minHeight),
         ) {
-            Box(Modifier.matchParentSize()) {
-                AppMarginLine(Modifier.padding(start = CsuporkaTheme.layout.marginLine, top = MarginLineTop))
-            }
             Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
                 AppEmptyState(
                     illustration = CsuporkaIcons.Illustration.bell,

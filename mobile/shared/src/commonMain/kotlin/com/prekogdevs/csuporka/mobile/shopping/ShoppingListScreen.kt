@@ -33,7 +33,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.prekogdevs.csuporka.mobile.designsystem.component.AppBrandTopBar
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppIconButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppEmptyState
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppGroupHeader
@@ -46,7 +46,6 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.AppPageTitle
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppPullToRefresh
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppShoppingItem
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppToastHost
-import com.prekogdevs.csuporka.mobile.designsystem.component.ButtonSize
 import com.prekogdevs.csuporka.mobile.designsystem.component.ButtonVariant
 import com.prekogdevs.csuporka.mobile.designsystem.component.CsuporkaPreview
 import com.prekogdevs.csuporka.mobile.designsystem.component.NoteTone
@@ -119,7 +118,7 @@ internal fun ShoppingListRoot(
 
 /**
  * The household's shopping list (Figma 5.1-5.3): the manual items, then each planned recipe with
- * its ingredients, or with its description and links when it has none. As a pane it has no top bar.
+ * its ingredients, or with its description and links when it has none. As a pane it has no button for a new item.
  */
 @Composable
 internal fun ShoppingListScreen(
@@ -132,16 +131,14 @@ internal fun ShoppingListScreen(
     // Remembered here, so that the list keeps its place while another state is shown.
     val listState = rememberLazyListState()
     val addButton: @Composable () -> Unit = {
-        AppButton(
-            text = stringResource(Res.string.shopping_manual_new),
-            onClick = { onAction(ShoppingListAction.OnAddClick) },
-            variant = ButtonVariant.Honey,
-            size = ButtonSize.Small,
+        AppIconButton(
             icon = CsuporkaIcons.plus,
+            contentDescription = stringResource(Res.string.shopping_manual_new),
+            onClick = { onAction(ShoppingListAction.OnAddClick) },
         )
     }
     Box(Modifier.fillMaxSize()) {
-        AppPage(topBar = { if (!isPane) AppBrandTopBar(action = addButton.takeIf { state.list != null }) }) {
+        AppPage {
             if (state.list == null) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     AppPageTitle(title = stringResource(Res.string.shopping_title))
@@ -167,6 +164,7 @@ internal fun ShoppingListScreen(
                         listState = listState,
                         onAction = onAction,
                         onOpenPlanner = onOpenPlanner,
+                        titleAction = addButton.takeUnless { isPane },
                     )
                 }
             }
@@ -195,6 +193,7 @@ private fun Items(
     listState: LazyListState,
     onAction: (ShoppingListAction) -> Unit,
     onOpenPlanner: () -> Unit,
+    titleAction: (@Composable () -> Unit)?,
 ) {
     val spacing = CsuporkaTheme.spacing
     val manual = remember(list) { list.items.filterIsInstance<ShoppingItem.Manual>() }
@@ -209,10 +208,14 @@ private fun Items(
         LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
             item(key = "title") {
                 val dates = dateRange(list.from, list.to)
-                AppPageTitle(
-                    title = stringResource(Res.string.shopping_title),
-                    date = if (list.recipes.isEmpty()) dates else stringResource(Res.string.shopping_dates, dates),
-                )
+                Row(verticalAlignment = Alignment.Bottom) {
+                    AppPageTitle(
+                        title = stringResource(Res.string.shopping_title),
+                        modifier = Modifier.weight(1f),
+                        date = if (list.recipes.isEmpty()) dates else stringResource(Res.string.shopping_dates, dates),
+                    )
+                    if (titleAction != null) Box(Modifier.padding(end = spacing.space16)) { titleAction() }
+                }
             }
             if (hasRefreshFailed) {
                 item(key = "refresh failed") {

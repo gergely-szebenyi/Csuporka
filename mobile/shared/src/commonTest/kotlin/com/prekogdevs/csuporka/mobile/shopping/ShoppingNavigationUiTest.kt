@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -39,7 +40,7 @@ class ShoppingNavigationUiTest {
     fun checkMarksAndManualItems_surviveLeavingTheTab() = runComposeUiTest {
         startKoin { modules(appModules) }
         showShoppingTab()
-        onNodeWithText("Új tétel").performClick()
+        onNodeWithContentDescription("Új tétel").performClick()
         onNode(hasSetTextAction()).performTextInput("Tej")
         onNodeWithText("Hozzáadás").performScrollTo().performClick()
         onNodeWithText("Tej").assertIsOff().performClick()

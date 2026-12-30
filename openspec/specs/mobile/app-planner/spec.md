@@ -22,15 +22,15 @@ The Tervező tab SHALL show seven days (Figma `23:248`), from the today that cam
 
 ### Requirement: Today stands out
 
-Today SHALL be the first day and SHALL be shown on a sticky note with the text "mai ebéd" and the planned recipe, or "Recept hozzáadása" when it has none.
+Today SHALL be the first day. Its row SHALL look like the other days' rows, but it SHALL be marked "ma" instead of the weekday and be shown in the brand color, with the planned recipe, or "Recept hozzáadása" when it has none.
 
 #### Scenario: Today has a recipe
 - **WHEN** "Lencsefőzelék fasírttal" is planned for today
-- **THEN** the note shows "mai ebéd" and "Lencsefőzelék fasírttal"
+- **THEN** today's row shows "ma" and "Lencsefőzelék fasírttal" in the brand color
 
 #### Scenario: Today is empty
 - **WHEN** nothing is planned for today
-- **THEN** the note shows "mai ebéd" and "Recept hozzáadása"
+- **THEN** today's row shows "ma" and "Recept hozzáadása"
 
 ### Requirement: A day shows its recipe or that it is empty
 

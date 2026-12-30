@@ -163,7 +163,7 @@ class PanesNavigationUiTest {
         showShell()
         firstScreen(TopLevelTab.PLANNER).assertIsDisplayed()
         firstScreen(TopLevelTab.SHOPPING).assertIsDisplayed()
-        onNodeWithText("Új tétel").assertDoesNotExist()
+        onNodeWithContentDescription("Új tétel").assertDoesNotExist()
 
         // The planner's list is the first of the two. In a low window the recipe is below its edge.
         val planned = hasContentDescription("Rakott krumpli", substring = true)

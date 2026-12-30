@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.prekogdevs.csuporka.mobile.designsystem.component.AppBrandTopBar
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppDialog
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppListRow
@@ -135,7 +134,7 @@ internal fun ProfileScreen(
     // Remembered here, so that the screen keeps its place while another state is shown.
     val scroll = rememberScrollState()
     Box(Modifier.fillMaxSize()) {
-        AppPage(topBar = { AppBrandTopBar() }) {
+        AppPage {
             if (content == null) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     AppPageTitle(title = stringResource(Res.string.tab_profile))

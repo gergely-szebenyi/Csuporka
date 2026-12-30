@@ -55,7 +55,7 @@ internal fun InviteScreen(state: InviteState, onAction: (InviteAction) -> Unit, 
             when {
                 state.invite != null -> Box(
                     modifier = Modifier.fillMaxWidth().padding(
-                        start = CsuporkaTheme.layout.marginLine,
+                        start = CsuporkaTheme.layout.marginColumn,
                         top = NoteTop,
                         end = CsuporkaTheme.layout.screenEdge,
                         bottom = CsuporkaTheme.spacing.space32,

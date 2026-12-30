@@ -17,6 +17,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -25,7 +27,6 @@ import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.designsystem.theme.LocalSizeVariant
 import com.prekogdevs.csuporka.mobile.designsystem.theme.SizeVariant
-import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
 import org.jetbrains.compose.resources.painterResource
 
 /**
@@ -45,9 +46,15 @@ private val RailPot = PotSize(roomWidth = 62.dp, roomHeight = 62.dp, circle = 62
 
 private val PotLogoSize = 34.dp
 
+/** How far the ring reaches around the circle. */
+private val PotRingWidth = 5.dp
+
+private fun Modifier.ring(color: Color): Modifier =
+    drawBehind { drawCircle(color, radius = size.minDimension / 2 + PotRingWidth.toPx()) }
+
 /**
  * The Tervező tab (Figma "Nav Pot Item"): the pot logo in a dark circle above the [label].
- * In the bar the circle rises above the bar's top line, with a ring of paper around it (Figma's
+ * In the bar the circle rises above the bar's top line, with a ring in the background color around it (Figma's
  * Large and Small sizes, by `CsuporkaTheme.sizeVariant`); in the rail it sits inside the item.
  * Selected and unselected differ only in the label's color and the underline, as in [AppNavItem].
  *
@@ -77,7 +84,7 @@ internal fun AppNavPotItem(
                     .size(size.circle)
                     .then(
                         if (size.ring) {
-                            Modifier.csuporkaShadow(CsuporkaTheme.shadows.potRing, CircleShape)
+                            Modifier.ring(CsuporkaTheme.colors.background)
                         } else {
                             Modifier
                         }

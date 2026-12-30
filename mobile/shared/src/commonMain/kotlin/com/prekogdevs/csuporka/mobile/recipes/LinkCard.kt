@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppButton
@@ -18,22 +17,19 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.ButtonVariant
 import com.prekogdevs.csuporka.mobile.designsystem.component.CsuporkaPreview
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
-import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
 import com.prekogdevs.csuporka.mobile.resources.Res
 import com.prekogdevs.csuporka.mobile.resources.recipe_link
 import com.prekogdevs.csuporka.mobile.resources.recipe_link_open
 import org.jetbrains.compose.resources.stringResource
 
-/** Figma "Link Card": tilted by 1 degree, 8 around it, and corners of 4 and 6 without a token. */
-private const val CardRotation = -1f
+/** Figma "Link Card": corners of 4 and 6 without a token. */
 private val TopStartCorner = 4.dp
 private val TopEndCorner = 16.dp
 private val BottomEndCorner = 6.dp
 
 /**
- * A link of a recipe's description (Figma "Link Card"): a slip of paper with the [label] of the
- * link and the button that opens it. The paper is light in both color modes. It takes the width it
- * is given and keeps Figma's 8 around it for the tilt.
+ * A link of a recipe's description (Figma "Link Card"): the [label] of the link and the button that
+ * opens it. The card is light in both color modes and takes the width it is given.
  */
 @Composable
 internal fun LinkCard(label: String, onOpenClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -47,9 +43,6 @@ internal fun LinkCard(label: String, onOpenClick: () -> Unit, modifier: Modifier
     )
     Column(
         modifier = modifier
-            .padding(spacing.space8)
-            .rotate(CardRotation)
-            .csuporkaShadow(CsuporkaTheme.shadows.noteCard, shape)
             .background(colors.qrBackground, shape)
             .fillMaxWidth()
             .padding(start = spacing.space16, top = spacing.space16, end = spacing.space16, bottom = spacing.space14),

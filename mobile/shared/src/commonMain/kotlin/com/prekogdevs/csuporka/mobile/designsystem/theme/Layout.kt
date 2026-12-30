@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.dp
 @Immutable
 internal data class CsuporkaLayout(
     /** layout/screen-edge */ val screenEdge: Dp = 20.dp,
-    /** layout/margin-line */ val marginLine: Dp = 64.dp,
+    /** The column left of the content, with the day, the letter or the box of a row. */ val marginColumn: Dp = 64.dp,
     /** layout/content-inset */ val contentInset: Dp = 78.dp,
     /** layout/touch-target */ val touchTarget: Dp = 48.dp,
     /** layout/row-min */ val rowMin: Dp = 56.dp,

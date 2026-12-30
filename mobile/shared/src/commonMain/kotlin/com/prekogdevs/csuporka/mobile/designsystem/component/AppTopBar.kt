@@ -1,6 +1,5 @@
 package com.prekogdevs.csuporka.mobile.designsystem.component
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,22 +18,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.resources.Res
 import com.prekogdevs.csuporka.mobile.resources.designsystem_back
 import com.prekogdevs.csuporka.mobile.resources.designsystem_close
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-/**
- * The top bar of the main tabs (Figma "Top Bar", Type=Brand): the wordmark, and an optional
- * [action] on the right, such as an [AppIconButton] or a Small [AppButton].
- */
-@Composable
-internal fun AppBrandTopBar(
-    modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null,
-) {
-    TopBarLayout(startPadding = CsuporkaTheme.spacing.space18, action = action, modifier = modifier) {
-        Image(painter = painterResource(CsuporkaIcons.wordmark), contentDescription = null)
-    }
-}
 
 /**
  * The top bar of a sub-page (Figma "Top Bar", Type=Back): the back arrow, announced as "Vissza",
@@ -99,8 +83,6 @@ private fun TopBarLayout(
 @Composable
 private fun TopBarSamples() {
     Column(Modifier.width(393.dp)) {
-        AppBrandTopBar()
-        AppBrandTopBar(action = { AppIconButton(icon = CsuporkaIcons.bell, contentDescription = "Értesítések", onClick = {}) })
         AppBackTopBar(onBackClick = {})
         AppBackTopBar(
             onBackClick = {},

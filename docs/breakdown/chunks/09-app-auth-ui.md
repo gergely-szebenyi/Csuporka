@@ -42,7 +42,7 @@ Login screen and auth gate, with native Google and Apple sign-in SDKs on Android
 - ~~Sign in with Apple on Android: required for v1?~~ Answered: not in this chunk; Android offers only Google until the backend has the callback (`app-auth-ui` D2)
 - ~~Libraries/SDKs for each provider on each platform~~ Answered: Credential Manager, GoogleSignIn, AuthenticationServices (`app-auth-ui` D3)
 - Console setup shared with `be-auth`
-- ~~What the app shows while the stored session is being restored at app start~~ Answered: only the paper (`app-auth-ui` D5)
+- ~~What the app shows while the stored session is being restored at app start~~ Answered: only the plain background (`app-auth-ui` D5)
 
 ## Notes from the bootcamp review (2026-12-28)
 Reference only, not decisions.

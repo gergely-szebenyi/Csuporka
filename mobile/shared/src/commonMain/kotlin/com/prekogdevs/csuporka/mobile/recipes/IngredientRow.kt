@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import com.prekogdevs.csuporka.mobile.designsystem.component.CsuporkaPreview
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
-import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
 import com.prekogdevs.csuporka.mobile.domain.recipe.IngredientLine
 import com.prekogdevs.csuporka.mobile.domain.recipe.MeasurementUnit
 import com.prekogdevs.csuporka.mobile.domain.recipe.label
@@ -263,10 +262,8 @@ private fun CellBox(
         isFocused -> colors.onSurface
         else -> colors.outline
     }
-    val shadow = if (isFocused && !isError) CsuporkaTheme.shadows.buttonHoney else null
     Box(
         modifier = modifier
-            .then(if (shadow != null) Modifier.csuporkaShadow(shadow, shape) else Modifier)
             .background(colors.textFieldContainer, shape)
             .border(CsuporkaTheme.strokes.default, border, shape)
             .heightIn(min = CellMinHeight)

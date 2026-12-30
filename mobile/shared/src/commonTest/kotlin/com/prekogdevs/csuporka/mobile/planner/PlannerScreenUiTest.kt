@@ -64,7 +64,7 @@ class PlannerScreenUiTest {
 
         onNodeWithText("Szombat, december 5.").assertIsDisplayed()
         listOf(
-            "Szombat, december 5. mai ebéd nincs recept",
+            "Szombat, december 5. nincs recept",
             "Vasárnap, december 6. nincs recept",
             "Hétfő, december 7. nincs recept",
             "Kedd, december 8. nincs recept",
@@ -83,7 +83,7 @@ class PlannerScreenUiTest {
         val row = day("Csütörtök, december 10. Rakott krumpli").assertHasClickAction()
         assertThat(row.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Role)).isEqualTo(Role.Button)
         row.performClick()
-        day("Szombat, december 5. mai ebéd Lencsefőzelék fasírttal").performClick()
+        day("Szombat, december 5. Lencsefőzelék fasírttal").performClick()
 
         assertThat(opened).containsExactly(potatoes.id, lentils.id)
     }
@@ -92,7 +92,7 @@ class PlannerScreenUiTest {
     fun emptyDay_isNotAButton() = runComposeUiTest {
         show(PlannerState(plan(SATURDAY)))
 
-        day("Szombat, december 5. mai ebéd nincs recept").assertHasNoClickAction()
+        day("Szombat, december 5. nincs recept").assertHasNoClickAction()
         day("Vasárnap, december 6. nincs recept").assertHasNoClickAction()
     }
 
@@ -237,7 +237,8 @@ class PlannerScreenUiTest {
         onNodeWithText("Szombat, december 5.").assertIsDisplayed()
         // The earlier days load below the header of this week, as in the app.
         state = withPast
-        for (step in 0..12) {
+        // On a higher box nearly the whole list fits, so scrolling to its start is also its end.
+        for (step in 0..10) {
             height = 600.dp + 50.dp * step
             onNode(hasScrollToNodeAction()).performScrollToIndex(1)
             // A box higher than the device's screen has its header outside it.

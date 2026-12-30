@@ -10,8 +10,6 @@ import com.prekogdevs.csuporka.mobile.resources.box_mark_missing
 import com.prekogdevs.csuporka.mobile.resources.decor_avatar_ring
 import com.prekogdevs.csuporka.mobile.resources.decor_nav_underline
 import com.prekogdevs.csuporka.mobile.resources.decor_sheet_handle
-import com.prekogdevs.csuporka.mobile.resources.decor_squiggle
-import com.prekogdevs.csuporka.mobile.resources.decor_tape
 import com.prekogdevs.csuporka.mobile.resources.icon_apple
 import com.prekogdevs.csuporka.mobile.resources.icon_back
 import com.prekogdevs.csuporka.mobile.resources.icon_bell
@@ -58,8 +56,6 @@ import com.prekogdevs.csuporka.mobile.resources.illustration_pot_fill
 import com.prekogdevs.csuporka.mobile.resources.illustration_pot_fill_dark
 import com.prekogdevs.csuporka.mobile.resources.logo_pot
 import com.prekogdevs.csuporka.mobile.resources.logo_pot_dark
-import com.prekogdevs.csuporka.mobile.resources.wordmark
-import com.prekogdevs.csuporka.mobile.resources.wordmark_dark
 import com.prekogdevs.csuporka.mobile.resources.wordmark_large
 import com.prekogdevs.csuporka.mobile.resources.wordmark_large_dark
 import org.jetbrains.compose.resources.DrawableResource
@@ -69,7 +65,7 @@ import org.jetbrains.compose.resources.DrawableResource
  * `cart` is Icon/cart, `Category.fozelek` is Icon/Category/fozelek. Draw them with `painterResource`.
  *
  * The icons, the category icons, the Box Mark states and the Decor symbols have one color and take
- * the caller's `tint`. The illustrations, the logo and the wordmarks have several colors and are
+ * the caller's `tint`. The illustrations, the logo and the wordmark have several colors and are
  * drawn untinted; their getters pick the dark file under the dark theme. "Icon/trashh" is a
  * duplicate of Icon/trash and is not exported (D27).
  */
@@ -115,16 +111,12 @@ internal object CsuporkaIcons {
 
     /** Decor/…: the hand-drawn lines. */
     object Decor {
-        /** Decor/Squiggle */
-        val squiggle: DrawableResource = Res.drawable.decor_squiggle
         /** Decor/Nav Underline */
         val navUnderline: DrawableResource = Res.drawable.decor_nav_underline
         /** Decor/Avatar Ring */
         val avatarRing: DrawableResource = Res.drawable.decor_avatar_ring
         /** Decor/Sheet Handle */
         val sheetHandle: DrawableResource = Res.drawable.decor_sheet_handle
-        /** The tape of the Today Row's sticky note; draw it in the tape color. */
-        val tape: DrawableResource = Res.drawable.decor_tape
     }
 
     /** The states of the Box Mark component. */
@@ -159,10 +151,6 @@ internal object CsuporkaIcons {
     /** Logo/Pot */
     val logoPot: DrawableResource
         @Composable @ReadOnlyComposable get() = themed(Res.drawable.logo_pot, Res.drawable.logo_pot_dark)
-
-    /** Wordmark */
-    val wordmark: DrawableResource
-        @Composable @ReadOnlyComposable get() = themed(Res.drawable.wordmark, Res.drawable.wordmark_dark)
 
     /** Wordmark Large */
     val wordmarkLarge: DrawableResource

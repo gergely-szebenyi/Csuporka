@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.sp
 
 /**
  * The Figma text styles, except Display/Wordmark and Display/Wordmark XL: the app draws the
- * wordmarks as images (D9, D29). `displayHero` is Display/Hero, `labelChipLink` is Label/Chip Link.
+ * wordmark as an image (D9, D29). `displayHero` is Display/Hero, `labelChipLink` is Label/Chip Link.
  * Sizes are in `sp`, so every style follows the system text size (D11).
  */
 @Immutable

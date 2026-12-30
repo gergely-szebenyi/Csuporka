@@ -94,7 +94,7 @@ private fun MarginLetter(letter: String) {
     val style = CsuporkaTheme.typography.displayDialog
     Text(
         text = letter,
-        modifier = Modifier.width(CsuporkaTheme.layout.marginLine).padding(end = LetterEndPadding),
+        modifier = Modifier.width(CsuporkaTheme.layout.marginColumn).padding(end = LetterEndPadding),
         style = style,
         color = CsuporkaTheme.colors.brand,
         textAlign = TextAlign.End,

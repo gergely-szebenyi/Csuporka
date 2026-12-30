@@ -18,13 +18,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 
-/** Figma "Group Header": at least 28 high, the days 11 from the margin line (no tokens). */
+/** Figma "Group Header": at least 28 high, the days 11 from the end of their column (no tokens). */
 private val GroupHeaderMinHeight = 28.dp
 private val GroupHeaderDaysEndPadding = 11.dp
 
 /**
- * A shopping list group's header (Figma "Group Header"): the [days] in the margin, right-aligned
- * to the margin line, and the [title] on the line, on one baseline. Days that do not fit the margin
+ * A shopping list group's header (Figma "Group Header"): the [days] in the column on the left,
+ * right-aligned, and the [title] beside them, on one baseline. Days that do not fit the margin
  * wrap. Screen readers read [daysDescription] instead of the short days. It takes the full width
  * and leaves 16 points free at its end (D35).
  */
@@ -46,7 +46,7 @@ internal fun AppGroupHeader(
         Text(
             text = days,
             modifier = Modifier
-                .width(layout.marginLine)
+                .width(layout.marginColumn)
                 .padding(end = GroupHeaderDaysEndPadding)
                 .alignByBaseline()
                 .clearAndSetSemantics { contentDescription = daysDescription },

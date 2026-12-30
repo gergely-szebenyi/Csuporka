@@ -2,7 +2,7 @@
 
 ## Context
 
-`App` draws the paper and `AppNavigation`. The features have the pattern: repository interface, in-memory repository, ViewModel, Root and Screen. Behavior is in the specs of this change.
+`App` draws the background and `AppNavigation`. The features have the pattern: repository interface, in-memory repository, ViewModel, Root and Screen. Behavior is in the specs of this change.
 
 ## Goals / Non-Goals
 

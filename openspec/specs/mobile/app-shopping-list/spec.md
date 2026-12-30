@@ -102,7 +102,7 @@ When the page is at least 560dp wide at the text scale, the shopping list SHALL 
 
 ### Requirement: The list beside the planner only shows and marks
 
-Beside the planner the shopping list SHALL have its title but neither the wordmark nor the button for a new item. Marking items SHALL work as on the tab.
+Beside the planner the shopping list SHALL have its title but no button for a new item. Marking items SHALL work as on the tab.
 
 #### Scenario: Mark beside the planner
 - **WHEN** the user marks "Tejföl" beside the planner and opens the tab Bevásárlás

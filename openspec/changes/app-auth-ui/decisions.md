@@ -44,7 +44,7 @@ The app opens on a sign-in screen until the user signs in with Google or, on an 
 ### D5: While the session is being restored
 
 - **Question**: What does the app show at start, before it knows whether the user is signed in?
-- **Decision**: Only the paper background.
+- **Decision**: Only the plain background.
 - **Alternatives**: The pot as a splash screen; the sign-in screen at once.
 - **Why**: It takes a moment only, and the sign-in must not flash up for a signed-in user.
 - **Depends on**: none
@@ -91,7 +91,7 @@ The app opens on a sign-in screen until the user signs in with Google or, on an 
 
 ## Facts
 
-- Texts and states: `docs/design/design.html`, screens 1.1-1.3 and 6.1. Figma: 1.1 `34:248`, 1.2 `34:309`, 1.3 `34:366`, dark `34:294`, `34:351`, `34:416` (`docs/design/figma-build-state.json`). The frames themselves were not opened for this plan.
+- Texts and states: the Figma pages 1 and 6, screens 1.1-1.3 and 6.1. Frames: 1.1 `34:248`, 1.2 `34:309`, 1.3 `34:366`, dark `34:294`, `34:351`, `34:416` (`docs/design/figma-build-state.json`). The frames themselves were not opened for this plan.
 - Nonce: `openspec/specs/contract/api-auth-tokens/spec.md`, "Sign-in is bound to a nonce".
 - `androidx.credentials` 1.6.0 is the latest stable version (developer.android.com, 2026-12-30); `googleid` 1.2.1 is listed in Google's release notes. GoogleSignIn for iOS takes a nonce since 9.0.0 and fixes one of its bugs in 10.0.0.
 - The iOS app's deployment target is 17.0, and the Xcode project has no Swift packages yet.

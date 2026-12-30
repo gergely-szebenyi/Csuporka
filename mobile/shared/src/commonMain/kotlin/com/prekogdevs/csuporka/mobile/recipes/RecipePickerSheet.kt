@@ -25,9 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppEmptyState
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoadFailed
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoading
-import com.prekogdevs.csuporka.mobile.designsystem.component.AppMarginLine
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppNote
-import com.prekogdevs.csuporka.mobile.designsystem.component.AppPaperBackground
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppSearchField
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppSheet
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppSheetHeader
@@ -102,9 +100,6 @@ internal fun RecipePickerContent(
             )
         }
         Box(Modifier.weight(1f, fill = !isCard).fillMaxWidth().keepTallest()) {
-            Box(Modifier.matchParentSize()) {
-                AppMarginLine(Modifier.padding(start = CsuporkaTheme.layout.marginLine))
-            }
             if (state.recipes.isNullOrEmpty()) {
                 PickerWithoutRecipes(state, onRetryClick)
             } else {
@@ -176,7 +171,7 @@ private fun Modifier.keepTallest(): Modifier {
 @Composable
 private fun PickerPreview(state: RecipeListState, darkTheme: Boolean, query: String = "") {
     CsuporkaPreview(darkTheme = darkTheme) {
-        AppPaperBackground(Modifier.width(393.dp).height(780.dp)) {
+        Box(Modifier.width(393.dp).height(780.dp)) {
             RecipePickerContent(
                 state = state,
                 date = "Szerda, december 9.",

@@ -99,7 +99,7 @@ After the first sign-in the app explains the daily reminder and asks for the per
 
 ## Facts
 
-- Texts and states: `docs/design/design.html`, screens 7.1-7.5. The Figma frames have to be read before the screens are built.
+- Texts and states: the Figma page 7, screens 7.1-7.5. The frames have to be read before the screens are built.
 - The app stores nothing on the device yet. D2 needs one flag: a file that is not backed up on Android, `NSUserDefaults` on iOS, without a library.
 - `POST_NOTIFICATIONS` is asked for from Android 13 (API 33); the app's minimum is API 28.
 

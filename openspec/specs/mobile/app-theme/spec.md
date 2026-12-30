@@ -22,7 +22,7 @@ The app SHALL show its light theme when the device is set to light mode and its 
 
 ### Requirement: The app's look comes from the Figma design system
 
-The app's colors, text styles, spacing, corner radii, shadows and strokes SHALL be the ones defined on the Figma page "🍯 Design System" (section "Alapok", node `66:440`), in both modes. A screen SHALL NOT use a color, size or font that the design system does not define.
+The app's colors, text styles, spacing, corner radii and strokes SHALL be the ones defined on the Figma page "🍯 Design System" (section "Alapok", node `66:440`), in both modes. A screen SHALL NOT use a color, size or font that the design system does not define.
 
 #### Scenario: A color on screen
 - **WHEN** any color on any of the app's screens is compared with the design system
@@ -69,7 +69,7 @@ When the window is narrower than 380dp, the app SHALL use the design system's sm
 
 On Android and iOS, the app's background SHALL reach behind the status bar and the system navigation bar or home indicator. The app's content and controls SHALL stay clear of these bars and of display cutouts.
 
-#### Scenario: Status bar over the paper
+#### Scenario: Status bar over the background
 - **WHEN** a tab's screen is shown
 - **THEN** the screen's background is visible behind the status bar, and no text or control lies under it
 

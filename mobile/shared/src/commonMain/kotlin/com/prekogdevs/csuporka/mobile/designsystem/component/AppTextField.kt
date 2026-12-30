@@ -41,7 +41,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
-import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
 import org.jetbrains.compose.resources.painterResource
 
 /** Sizes Figma draws without a variable: the minimum heights and the warn icon. */
@@ -53,7 +52,7 @@ private val ErrorIconSize = 15.dp
  * A labeled text input with the hand-drawn corners 10/13/10/12 (Figma "Field").
  *
  * The [label] sits above the input. The input edits [state], the text the feature holds, and
- * shows [placeholder] while it is empty. Focus gives it the ink border and the honey shadow.
+ * shows [placeholder] while it is empty. Focus gives it the ink border.
  * When [isError] is set, the border turns rust and [errorMessage], if given, appears below with
  * the warn icon. An optional [hint] sits below everything. [multiline] gives the 92-point tall
  * input that wraps. A [labelNote], such as "(nem kötelező)", follows the label in a lighter look.
@@ -134,13 +133,6 @@ internal fun AppTextField(
                     Box(
                         Modifier
                             .fillMaxSize()
-                            .then(
-                                if (focused && !isError) {
-                                    Modifier.csuporkaShadow(CsuporkaTheme.shadows.buttonHoney, shape)
-                                } else {
-                                    Modifier
-                                },
-                            )
                             .background(colors.textFieldContainer, shape)
                             .border(CsuporkaTheme.strokes.default, borderColor, shape),
                     )

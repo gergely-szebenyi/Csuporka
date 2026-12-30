@@ -7,24 +7,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.component.CsuporkaPreview
-import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
-import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
 import com.prekogdevs.csuporka.mobile.resources.Res
 import com.prekogdevs.csuporka.mobile.resources.invite_qr_description
 import com.prekogdevs.csuporka.mobile.resources.logo_pot_dark
@@ -44,14 +39,9 @@ private val LogoCorner = 8.dp
 private val CornerTopStart = 4.dp
 private val CornerTopEnd = 16.dp
 private val CornerBottomEnd = 6.dp
-private val TapeWidth = 96.dp
-private val TapeHeight = 24.dp
-private val TapeRise = 14.dp
-private const val NoteRotation = 1.4f
-private const val TapeRotation = -3f
 
 /**
- * The invite's QR code with the household's name on a taped note (Figma "QR Note"). It is dark on
+ * The invite's QR code with the household's name on a card (Figma "QR Note"). It is dark on
  * light in both themes, because not every camera reads a light code on dark. The code is drawn with
  * high error correction, so the pot in its middle does not make it unreadable.
  */
@@ -60,10 +50,9 @@ internal fun QrNote(qrText: String, caption: String, modifier: Modifier = Modifi
     val colors = CsuporkaTheme.colors
     val spacing = CsuporkaTheme.spacing
     val shape = RoundedCornerShape(CornerTopStart, CornerTopEnd, CornerBottomEnd, CsuporkaTheme.radius.md)
-    Box(modifier.rotate(NoteRotation)) {
+    Box(modifier) {
         Column(
             modifier = Modifier
-                .csuporkaShadow(CsuporkaTheme.shadows.noteCard, shape)
                 .background(colors.qrBackground, shape)
                 .padding(start = spacing.space22, top = spacing.space22, end = spacing.space22, bottom = spacing.space18),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -95,16 +84,6 @@ internal fun QrNote(qrText: String, caption: String, modifier: Modifier = Modifi
                 textAlign = TextAlign.Center,
             )
         }
-        Icon(
-            painter = painterResource(CsuporkaIcons.Decor.tape),
-            contentDescription = null,
-            tint = colors.tape,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .offset(y = -TapeRise)
-                .rotate(TapeRotation)
-                .size(TapeWidth, TapeHeight),
-        )
     }
 }
 

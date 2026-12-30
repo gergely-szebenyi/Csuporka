@@ -22,7 +22,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
-import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
 
 /** The widest the dialog gets (Figma "Dialog": "max 345 wide inside a 24px-padded scrim"). */
 private val DialogMaxWidth = 345.dp
@@ -98,7 +97,6 @@ private fun DialogCard(
         modifier = modifier
             .widthIn(max = DialogMaxWidth)
             .fillMaxWidth()
-            .csuporkaShadow(CsuporkaTheme.shadows.dialog, shape)
             .background(colors.background, shape)
             // Taps on the card must not reach the scrim, which would cancel.
             .pointerInput(Unit) { detectTapGestures { } }

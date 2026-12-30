@@ -26,7 +26,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -37,10 +36,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
@@ -52,9 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
-import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaShadow
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
-import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
 import com.prekogdevs.csuporka.mobile.resources.Res
 import com.prekogdevs.csuporka.mobile.resources.designsystem_close
 import org.jetbrains.compose.resources.painterResource
@@ -135,18 +128,16 @@ private fun SheetCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(CsuporkaTheme.radius.xl2)
-    val windowHeight = LocalWindowInfo.current.containerSize.height.toFloat()
     CompositionLocalProvider(LocalContentColor provides CsuporkaTheme.colors.onSurface) {
         Column(
             modifier = modifier
                 .width(SheetCardWidth)
-                .csuporkaShadow(CsuporkaTheme.shadows.sheet, shape)
                 .clip(shape)
+                .background(CsuporkaTheme.colors.background)
                 // Taps on the card must not reach the scrim, which would close it.
                 .pointerInput(Unit) { detectTapGestures { } },
         ) {
             SheetHandle(
-                paperHeight = windowHeight,
                 handleModifier = Modifier.semantics {
                     role = Role.Button
                     onClick { onDismissRequest(); true }
@@ -159,8 +150,8 @@ private fun SheetCard(
 }
 
 /**
- * The modal bottom sheet (D22): the paper with its grid, the `sheet` radius at the top, Shadow/Sheet
- * and the Figma Sheet Handle. It slides up in 250 ms, at once under reduced motion, and closes like
+ * The modal bottom sheet (D22): the background color, the `sheet` radius at the top and
+ * the Figma Sheet Handle. It slides up in 250 ms, at once under reduced motion, and closes like
  * Material 3's.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -178,7 +169,6 @@ private fun BottomSheet(
     val sheetMotion = remember(contentMotion, reducedMotion) {
         SheetMotionScheme(contentMotion, reducedMotion)
     }
-    val windowHeight = LocalWindowInfo.current.containerSize.height.toFloat()
 
     // Material 3 reads the sheet's opening animation from the motion scheme (defaultSpatialSpec).
     MaterialTheme(motionScheme = sheetMotion) {
@@ -190,13 +180,13 @@ private fun BottomSheet(
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             // A full-height sheet ends below the status bar.
-            modifier = modifier.windowInsetsPadding(WindowInsets.statusBars).sheetShadow(CsuporkaTheme.shadows.sheet, shape, sheetState),
+            modifier = modifier.windowInsetsPadding(WindowInsets.statusBars),
             sheetState = sheetState,
             shape = shape,
             containerColor = colors.background,
             contentColor = colors.onSurface,
             scrimColor = colors.scrim,
-            dragHandle = { SheetHandle(paperHeight = windowHeight) },
+            dragHandle = { SheetHandle() },
         ) {
             // The content keeps the app's own motion scheme.
             MaterialTheme(motionScheme = contentMotion) { content() }
@@ -232,40 +222,16 @@ private class SheetMotionScheme(
 }
 
 /**
- * Draws [shadow] behind the sheet. Material 3 moves the sheet inside the node this modifier sits
- * on, so the shadow follows the sheet's offset, read in the draw phase.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-private fun Modifier.sheetShadow(shadow: CsuporkaShadow, shape: Shape, state: SheetState): Modifier =
-    shadow.layers.fold(this) { modifier, layer ->
-        modifier.dropShadow(shape) {
-            val sheetOffset = runCatching { state.requireOffset() }.getOrNull()
-            if (sheetOffset == null) {
-                alpha = 0f
-            } else {
-                radius = layer.radius.toPx()
-                spread = layer.spread.toPx()
-                color = layer.color
-                offset = Offset(layer.offset.x.toPx(), layer.offset.y.toPx() + sheetOffset)
-            }
-        }
-    }
-
-/**
  * Decor/Sheet Handle. On a bottom sheet it is in Material 3's drag handle slot, which closes the
  * sheet when activated; the card passes the same as [handleModifier].
- * It also draws the paper of the whole sheet, [paperHeight] pixels down from the sheet's top,
- * because the slot is the first thing inside the sheet; the sheet's shape clips it.
  */
 @Composable
-private fun SheetHandle(paperHeight: Float, handleModifier: Modifier = Modifier) {
-    val colors = CsuporkaTheme.colors
+private fun SheetHandle(handleModifier: Modifier = Modifier) {
     val spacing = CsuporkaTheme.spacing
     val closeLabel = stringResource(Res.string.designsystem_close)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .drawBehind { drawPaper(colors.background, colors.backgroundGrid, height = paperHeight) }
             // Figma: the sheet's top padding, then the handle's own 6 and the header's gap of 2.
             .padding(top = spacing.space10, bottom = spacing.space6 + spacing.space2),
         contentAlignment = Alignment.Center,
@@ -287,7 +253,7 @@ private fun SheetPreviewFrame() {
     val sheetRadius = CsuporkaTheme.radius.sheet
     val shape = RoundedCornerShape(topStart = sheetRadius, topEnd = sheetRadius)
     Column(Modifier.width(393.dp).clip(shape)) {
-        SheetHandle(paperHeight = 2000f)
+        SheetHandle()
         AppSheetHeader(title = "Mit főzzünk?", date = "Szerda, december 9.")
         Box(Modifier.size(393.dp, 120.dp))
     }

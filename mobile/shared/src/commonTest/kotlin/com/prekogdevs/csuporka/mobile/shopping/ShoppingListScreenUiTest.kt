@@ -117,7 +117,7 @@ class ShoppingListScreenUiTest {
     fun beforeTheFirstList_nothingCanBeAdded() = runComposeUiTest {
         show(null)
         onNodeWithText("Betöltjük a listát…").assertIsDisplayed()
-        onNodeWithText("Új tétel").assertDoesNotExist()
+        onNodeWithContentDescription("Új tétel").assertDoesNotExist()
 
         state = ShoppingListState(error = DataError.NoConnection)
         onNodeWithText("Most nem érjük el a bevásárlólistát").assertIsDisplayed()
@@ -138,7 +138,7 @@ class ShoppingListScreenUiTest {
     @Test
     fun newItem_canBeAddedOnlyWithATextOfAtMost100Characters() = runComposeUiTest {
         show(shoppingList())
-        onNodeWithText("Új tétel").performClick()
+        onNodeWithContentDescription("Új tétel").performClick()
         assertThat(actions).containsExactly(ShoppingListAction.OnAddClick)
         actions.clear()
 
@@ -206,7 +206,7 @@ class ShoppingListScreenUiTest {
             }
         }
         onNodeWithText("dec. 5–11., a tervből").assertIsDisplayed()
-        onNodeWithText("Új tétel").assertDoesNotExist()
+        onNodeWithContentDescription("Új tétel").assertDoesNotExist()
         item("Lencse").performClick()
         assertThat(actions).containsExactly(ShoppingListAction.OnCheckedChange(shoppingItemId(1), true))
     }

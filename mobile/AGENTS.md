@@ -110,7 +110,7 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
     otherwise it is built in its feature chunk. Components are shown only through `@Preview`s in
     light and dark; there is no showcase screen. Interactive behavior has `*UiTest`s; there are
     no screenshot tests.
-  - `App()` draws the paper under the whole window, edge to edge; screens draw no background of
+  - `App()` draws the background under the whole window, edge to edge; screens draw no background of
     their own. The Bottom Nav and the Nav Rail take their own system-bar insets, and
     `AppNavigation` pads the screens on the other edges.
 - **Decided in `app-api-client`** (decisions of that OpenSpec change):
@@ -142,7 +142,8 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
     reloads.
   - A failure blames the connection only for `NoConnection` and `Timeout`, in the text and in the
     picture.
-  - Every feature screen sits in `AppPage`: the top bar, the margin line, at most 600dp wide.
+  - Every feature screen sits in `AppPage`: the plain background, the top bar when it has one, at most 600dp wide.
+    No grid, margin line, shadow, tilt or logo; the logo is only on the sign-in.
   - Lists come in the backend's order; the app does not sort them.
 - **Decided in `app-recipes-form`** (decisions of that OpenSpec change), the pattern for forms:
   - A form is a task: `AppNavigation` hides the bottom bar and the rail for its route. The X and back
@@ -171,7 +172,7 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - Asking for the shopping list brings it up to date with the plan; there is no button for it.
   - A tap that should feel instant is shown before it is saved and taken back with a toast when
     saving fails (`ShoppingListViewModel`). A load never overwrites a mark that is being saved.
-  - Manual items have no Figma design: a sheet from the top bar adds them.
+  - The plus beside the title opens a sheet that adds a manual item. The sheet has no Figma design.
 - **Decided in `app-household-ui`** (decisions of that OpenSpec change):
   - QRose draws the invite's QR code. CameraX and ML Kit's bundled model read it on Android,
     AVFoundation on iOS. The code holds `csuporka://invite/<invite code>` (`InviteLink.kt`).
@@ -230,7 +231,7 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   `:shared` as the framework `Shared`. Versions come from `../gradle/libs.versions.toml`; there is
   no catalog inside `mobile/`. `:shared` depends on `com.prekogdevs.csuporka:contract` in
   `commonMain`, built from `../contract`. Modules refer to each other through typesafe accessors
-  (`projects.shared`). The app shows the Figma Bottom Nav or Nav Rail on the paper. `.designsystem` holds the theme, the icons and the shared components. Koin
+  (`projects.shared`). The app shows the Figma Bottom Nav or Nav Rail. `.designsystem` holds the theme, the icons and the shared components. Koin
   provides the `Environment`, the `HttpClient`, the `ApiClient` and the repositories and
   ViewModels of the sign-in, the recipes, the planner, the shopping list, the profile and the notifications. The app opens on the sign-in (`.auth`), whose session is in memory, so every start asks again. Tervező shows the coming seven days (`.planner`) from a
   sample week in memory, and past days seven at a time; planning is not built yet. Bevásárlás
@@ -257,7 +258,7 @@ Figma file: https://www.figma.com/design/ZB9EzZ2wRAPHZXDgsdxIOK/Csuporka-designs
 - **Figma is read-only for you.** Never create, edit or delete anything in the Figma file.
 - Use the Figma variables (`color/*`, `space/*`, `radius/*`) and text styles as the source of the
   theme tokens. Don't hardcode values that have a token, and don't invent colors, sizes, spacing,
-  fonts, radii, shadows or icons.
+  fonts, radii or icons. The design has no shadows.
 - Screens exist for a large phone (393 × 852), a small phone (360 × 780) and a tablet
   (820 × 1180), each in light and dark. Match the size and mode you're working on.
 - Use the copy from Figma exactly, as Hungarian string resources (§3).

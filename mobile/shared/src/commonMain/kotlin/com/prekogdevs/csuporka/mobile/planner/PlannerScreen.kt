@@ -25,7 +25,6 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.prekogdevs.csuporka.mobile.designsystem.component.AppBrandTopBar
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppEndNote
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoadFailed
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoading
@@ -85,7 +84,7 @@ internal fun PlannerScreen(
 ) {
     // Remembered here, so that the list keeps its place while another state is shown.
     val listState = rememberLazyListState()
-    AppPage(topBar = { AppBrandTopBar() }) {
+    AppPage {
         if (state.plan == null) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                 AppPageTitle(title = stringResource(Res.string.planner_title))
@@ -140,11 +139,7 @@ private fun Days(
             items(days, key = { it.date.toString() }) { day ->
                 Column {
                     weekBreaks[day.date]?.let { WeekBreak(day.date, it) }
-                    if (day.date == today) {
-                        TodayRow(day, onRecipeClick = { onRecipeClick(it.id) })
-                    } else {
-                        DayRow(day, isNewHousehold, onRecipeClick = { onRecipeClick(it.id) })
-                    }
+                    DayRow(day, isToday = day.date == today, isNewHousehold, onRecipeClick = { onRecipeClick(it.id) })
                 }
             }
             item(key = "window end") {

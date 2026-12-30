@@ -24,7 +24,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
-import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
 
 /** Figma "Toast": "Place absolutely 16px from the screen sides, 100px above the bottom." */
 private val ToastBottomOffset = 100.dp
@@ -82,7 +81,6 @@ internal fun AppToast(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .csuporkaShadow(CsuporkaTheme.shadows.toast, shape)
             .background(colors.inverseSurface, shape)
             .semantics { liveRegion = LiveRegionMode.Polite }
             .padding(horizontal = spacing.space16),
