@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.waitUntilExactlyOneExists
 import com.prekogdevs.csuporka.mobile.app.NARROW_WIDTH_DP
 import com.prekogdevs.csuporka.mobile.app.ShellContent
 import com.prekogdevs.csuporka.mobile.app.TABLET_WIDTH_DP
@@ -115,6 +116,8 @@ class RecipesNavigationUiTest {
         field("Név").performTextInput("Almás pite")
         onNodeWithContentDescription("Mentés").performClick()
 
+        // Until the form closes, its field has the same text.
+        waitUntilExactlyOneExists(hasContentDescription("Új recept"), timeoutMillis = 5_000)
         onNodeWithText("Almás pite").assertIsDisplayed()
         tab(TopLevelTab.PROFILE).assertIsSelected()
     }
@@ -128,8 +131,9 @@ class RecipesNavigationUiTest {
         field("Név").performTextReplacement("Babgulyás")
         onNodeWithContentDescription("Mentés").performClick()
 
+        // Until the form closes, its field has the same text.
+        waitUntilExactlyOneExists(hasContentDescription(EDIT), timeoutMillis = 5_000)
         onNodeWithText("Babgulyás").assertIsDisplayed()
-        onNodeWithContentDescription(EDIT).assertIsDisplayed()
         back()
         onNodeWithContentDescription(SEARCH).assertIsDisplayed()
         onNodeWithText("Babgulyás").assertIsDisplayed()

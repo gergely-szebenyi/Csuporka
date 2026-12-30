@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.waitUntilExactlyOneExists
 import androidx.navigation.NavHostController
 import assertk.assertThat
 import assertk.assertions.isEqualTo
@@ -54,6 +55,8 @@ class ProfileNavigationUiTest {
         onNodeWithText("Háztartás létrehozása").performScrollTo().performClick()
         onNode(hasSetTextAction()).performTextInput("Teszt család")
         onNodeWithText("Létrehozás").performScrollTo().performClick()
+        // The name alone would not do: until the form closes, its field has the same text.
+        waitUntilExactlyOneExists(hasText("Meghívás QR-kóddal"), timeoutMillis = 5_000)
         onNodeWithText("Teszt család").assertIsDisplayed()
         onNodeWithText("Meghívás QR-kóddal").performScrollTo().performClick()
         onNodeWithContentDescription("Meghívó QR-kód: Teszt család").assertExists()
