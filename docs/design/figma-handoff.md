@@ -2,6 +2,16 @@
 
 Status as of 2026-12-06 (session 10: foundations documentation, see below). **Done: Foundations, Design System, Step B (all seven feature pages, 39 light + 39 dark screens with captions), Step C QA, and the small-phone (360 × 780) and tablet (820 × 1180) layouts of every screen (light + dark), and the foundations documentation section on the DS page.** The build is complete as scoped. What is still open is listed under "Out of scope so far"; intentional deviations from the HTML are in gotcha 9 and the session 7 summary.
 
+## Session 11: the simplified screens (2026-12-30)
+
+The user chose simpler screens in `simplify.html`. They are built in place on the large phone (393 × 852), light and dark: **2.1, 2.2, 4.1, 4.3, 4.4, 5.1, 6.2, 7.2** and the new **4.9 Recept szerkesztése**. Restore point in the version history: "Egyszerűsítés előtt".
+
+- Plain page: no Paper Background, no Margin Line, no wordmark on top, content 24 from both edges, no button shadow.
+- New DS section `Egyszerű nézet` `108:440` with the `Simple …` components and the icons `history` and `check` (ids in the ledger).
+- Page Title, Section Header, Profile Card and Shopping Item are the old components with the left padding overridden in the instance.
+- **Not changed yet:** the other states of these pages, pages 1 and 3, and every small phone and tablet frame. They still show the squared page.
+- Gotcha: after tinting icons inside a frame that is already in Dark mode, they keep the Light color. Set the frame's Color mode to Light and back to Dark.
+
 ## Session 10: foundations documentation (section `Alapok`)
 
 New Section **`Alapok`** `66:813` at the top of the DS page (x 0, y 0, 1764 × 2660); every other section moved down by 2780 and keeps the 120px gap. It holds one vertical auto layout frame `Alapok · dokumentáció` `66:440` (1636 wide, gap 40) with four rows, built from the HTML `designSystem()` board:

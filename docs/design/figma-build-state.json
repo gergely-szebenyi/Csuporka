@@ -1,7 +1,7 @@
 {
  "fileKey": "ZB9EzZ2wRAPHZXDgsdxIOK",
- "lastSessionId": "3745c6ad-7b22-43d9-bfc3-b9f7315a42ce",
- "step": "Session 10 done: foundations documentation section \"Alapok\" added at the top of the DS page.",
+ "lastSessionId": "eee0dd4a-eaec-438d-8f77-76677ce2188b",
+ "step": "Session 11 done: the eight simplified screens (docs/design/simplify.html) are built on the large phone, light and dark.",
  "pages": {
   "ds": "0:1",
   "auth": "3:2",
@@ -34,7 +34,8 @@
   "Feedback": "5:9",
   "Navigation": "5:10",
   "Overlays": "5:11",
-  "Device": "5:12"
+  "Device": "5:12",
+  "Egyszerű nézet": "108:440"
  },
  "icons": {
   "cart": "5:17",
@@ -65,7 +66,9 @@
   "plusc": "5:110",
   "spinner": "5:113",
   "google": "5:119",
-  "apple": "5:122"
+  "apple": "5:122",
+  "history": "108:445",
+  "check": "108:448"
  },
  "categoryIcons": {
   "fozelek": "5:127",
@@ -141,7 +144,15 @@
   "Home Indicator": "20:273",
   "Paper Background": "20:274",
   "Margin Line": "20:276",
-  "Nav Rail": "54:554"
+  "Nav Rail": "54:554",
+  "Simple Variety Item": "108:463",
+  "Simple Day Row": "108:523",
+  "Simple Week Label": "108:524",
+  "Simple Fold Row": "108:539",
+  "Simple Category Label": "108:540",
+  "Simple Recipe Row": "108:546",
+  "Simple Ingredient Line": "108:567",
+  "Simple List Row": "108:592"
  },
  "sectionLayout": "Stacked vertically, x=0, 120px gaps, paper fill. Session 10: Alapok (docs) on top at y=0 (1764 x 2660); all other sections shifted down by 2780.",
  "variables": {
@@ -239,7 +250,9 @@
   "1.2 Bejelentkezés folyamatban": "34:309",
   "1.2 Bejelentkezés folyamatban · Dark": "34:351",
   "1.3 Sikertelen bejelentkezés": "34:366",
-  "1.3 Sikertelen bejelentkezés · Dark": "34:416"
+  "1.3 Sikertelen bejelentkezés · Dark": "34:416",
+  "4.9 Recept szerkesztése": "110:5281",
+  "4.9 Recept szerkesztése · Dark": "110:5311"
  },
  "logoExploration": {
   "board": "44:296",
