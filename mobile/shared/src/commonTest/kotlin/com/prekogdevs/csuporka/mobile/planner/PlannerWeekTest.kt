@@ -31,36 +31,6 @@ class PlannerWeekTest {
     }
 
     @Test
-    fun recipeOnTwoDaysInARow_isContinuedOnTheSecond() {
-        val days = plan(
-            SATURDAY,
-            SATURDAY to lentils,
-            LocalDate(2026, 12, 6) to fish,
-            LocalDate(2026, 12, 7) to fish,
-        ).plannerDays()
-
-        assertThat(days.filter { it.isContinued }.map { it.date }).containsExactly(LocalDate(2026, 12, 7))
-    }
-
-    @Test
-    fun todaysRecipeAgainTomorrow_isContinuedTomorrow() {
-        val days = plan(SATURDAY, SATURDAY to fish, LocalDate(2026, 12, 6) to fish).plannerDays()
-
-        assertThat(days.map { it.isContinued }.take(3)).containsExactly(false, true, false)
-    }
-
-    @Test
-    fun sameRecipeWithAnEmptyDayBetween_isNotContinued() {
-        val days = plan(
-            SATURDAY,
-            LocalDate(2026, 12, 7) to fish,
-            LocalDate(2026, 12, 9) to fish,
-        ).plannerDays()
-
-        assertThat(days.none { it.isContinued }).isEqualTo(true)
-    }
-
-    @Test
     fun nextWeek_startsOnTheMondayInTheList() {
         assertThat(plan(SATURDAY).plannerDays().weekBreaks(SATURDAY)).isEqualTo(mapOf(LocalDate(2026, 12, 7) to WeekName.NEXT))
         val sunday = LocalDate(2026, 12, 6)

@@ -21,13 +21,11 @@ internal const val EARLIER_DAYS = 7
  * A day as the planner lists it.
  *
  * @property recipe the planned recipe; `null` on an empty day.
- * @property isContinued whether the day before it in the list has the same recipe.
  * @property isPast whether it is before today, so it can only be read.
  */
 internal data class PlannerDay(
     val date: LocalDate,
     val recipe: RecipeSummary?,
-    val isContinued: Boolean,
     val isPast: Boolean = false,
 )
 
@@ -43,12 +41,9 @@ internal enum class VarietyMark { COVERED, MISSING, NOT_PLANNED }
  */
 internal fun Plan.plannerDays(from: LocalDate = today, past: List<PlanEntry> = emptyList()): List<PlannerDay> {
     val recipes = (past.filter { it.date < today } + entries).associate { it.date to it.recipe }
-    var previous: RecipeSummary? = null
     return List(from.daysUntil(today) + PLANNING_WINDOW_DAYS) { index ->
         val date = from.plus(index, DateTimeUnit.DAY)
-        val recipe = recipes[date]
-        PlannerDay(date, recipe, isContinued = recipe != null && recipe.id == previous?.id, isPast = date < today)
-            .also { previous = recipe }
+        PlannerDay(date, recipes[date], isPast = date < today)
     }
 }
 

@@ -58,9 +58,9 @@ private val DayIconSize = 26.dp
 private val DayColumnMinFontSize = 9.sp
 
 /**
- * A day (Figma "Day Row"): its weekday, or "ma" for today, and its date on the left, and its recipe, muted
- * when it continues the day before. Today is in the brand color. An empty day invites to add a
- * recipe. A past day is faint and invites to nothing. It is a button only when it has a recipe.
+ * A day (Figma "Day Row"): its weekday, or "ma" for today, and its date on the left, and its recipe.
+ * Today is in the brand color. An empty day invites to add a recipe. A past day is faint and
+ * invites to nothing. It is a button only when it has a recipe.
  */
 @Composable
 internal fun DayRow(
@@ -118,7 +118,6 @@ internal fun DayRow(
                 val color = when {
                     day.isPast -> colors.onSurfaceFaint
                     isToday -> colors.brand
-                    day.isContinued -> colors.onSurfaceVariant
                     else -> colors.onSurface
                 }
                 RecipeIcon(day.recipe, DayIconSize, color)
@@ -126,11 +125,7 @@ internal fun DayRow(
                     text = day.recipe.name,
                     modifier = Modifier.weight(1f),
                     color = color,
-                    style = when {
-                        day.isPast -> typography.bodyItem
-                        day.isContinued -> typography.bodyRegular
-                        else -> typography.bodyStrong
-                    },
+                    style = if (day.isPast) typography.bodyItem else typography.bodyStrong,
                 )
             }
         }
@@ -225,10 +220,9 @@ internal fun WeekBreak(monday: LocalDate, name: WeekName, modifier: Modifier = M
     }
 }
 
-private fun previewDay(day: Int, name: String?, category: Category? = null, isContinued: Boolean = false) = PlannerDay(
+private fun previewDay(day: Int, name: String?, category: Category? = null) = PlannerDay(
     date = LocalDate(2026, 12, day),
     recipe = name?.let { RecipeSummary(RecipeId(Uuid.NIL), it, setOfNotNull(category)) },
-    isContinued = isContinued,
 )
 
 @Composable
@@ -242,7 +236,7 @@ private fun PlannerRowsSamples() {
         DayRow(previewDay(5, null), isToday = true, onRecipeClick = {})
         DayRow(previewDay(6, "Rántott hal krumplipürével", Category.FISH), isToday = false, onRecipeClick = {})
         WeekBreak(LocalDate(2026, 12, 7), WeekName.NEXT)
-        DayRow(previewDay(7, "Rántott hal krumplipürével", Category.FISH, isContinued = true), isToday = false, onRecipeClick = {})
+        DayRow(previewDay(7, "Rántott hal krumplipürével", Category.FISH), isToday = false, onRecipeClick = {})
         DayRow(previewDay(9, null), isToday = false, onRecipeClick = {})
         DayRow(previewDay(11, "Rakott krumpli kolbásszal és tejföllel, ahogy nagymama csinálta"), isToday = false, onRecipeClick = {})
     }

@@ -34,17 +34,12 @@ Today SHALL be the first day. Its row SHALL look like the other days' rows, but 
 
 ### Requirement: A day shows its recipe or that it is empty
 
-Each day after today SHALL show its recipe's name, or "Recept hozzáadása" when it has none. A day whose recipe is the same as the day before SHALL be shown muted, as the continuation of that day.
+Each day after today SHALL show its recipe's name, or "Recept hozzáadása" when it has none. The names of the recipes on these days SHALL all look the same, also when a recipe is on two days in a row.
 
 #### Scenario: One recipe on two days
 - **GIVEN** "Rántott hal krumplipürével" is planned for Sunday and Monday, and another recipe for Saturday
 - **WHEN** the planner is shown
-- **THEN** both days show the name, and only Monday is muted
-
-#### Scenario: Same recipe with a day between
-- **GIVEN** the same recipe is planned for Monday and Wednesday, and nothing for Tuesday
-- **WHEN** the planner is shown
-- **THEN** neither day is muted
+- **THEN** both days show the name, and the two names look the same
 
 ### Requirement: The next week is separated
 

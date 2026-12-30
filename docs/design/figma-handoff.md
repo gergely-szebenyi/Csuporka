@@ -67,3 +67,4 @@ Rows on a feature page: large phone light y 0, captions 872, dark 1052; small ph
 21. A layer that was cloned out of a horizontal parent keeps `layoutGrow = 1`; in a vertical parent that makes it fill the height (the first Nav Rail draft spread its items over 780px). Reset `layoutGrow = 0` after moving layers between axes.
 22. After tinting icons inside a frame that is already in Dark mode, or cloning Light layers into it, they keep the Light color. Set the frame's Color mode to Light (`3:1`) and back to Dark (`3:2`).
 23. The title font is Baloo 2 SemiBold; only the logo is Fredoka. Load Baloo 2, Fredoka, Nunito (SemiBold, Bold, ExtraBold) and Caveat Bold before any text or mode change.
+24. **Icons have different numbers of lines.** After swapping an icon into an instance, tint every vector of it. The lines beyond the component's own icon keep the default ink (the missing Tészta in 2.9 was half red, half ink).
