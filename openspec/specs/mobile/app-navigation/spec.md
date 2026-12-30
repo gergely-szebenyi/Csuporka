@@ -102,11 +102,15 @@ On Android, pressing back at the first screen of the Bevásárlás or Profil tab
 
 ### Requirement: Tabs without a feature show a placeholder
 
-Until a feature chunk replaces it, each tab's screen SHALL show the Figma paper background with only the tab's own label in the middle of the screen.
+Until a feature chunk replaces it, each tab's screen SHALL show the Figma paper background with only the tab's own label in the middle of the screen. The Profil tab's placeholder SHALL also show, below its label, the row "Receptek", which opens the recipe collection.
+
+#### Scenario: Placeholder of the Bevásárlás tab
+- **WHEN** the user selects the Bevásárlás tab
+- **THEN** the screen shows the paper background with the text "Bevásárlás" in its middle and nothing else
 
 #### Scenario: Placeholder of the Profil tab
 - **WHEN** the user selects the Profil tab
-- **THEN** the screen shows the paper background with the text "Profil" in its middle and nothing else
+- **THEN** the screen shows the paper background with the text "Profil" in its middle, the row "Receptek" below it, and nothing else
 
 ### Requirement: The selected tab survives a configuration change
 
@@ -116,3 +120,76 @@ The selected tab and each tab's place SHALL stay the same when the device is rot
 - **GIVEN** the Bevásárlás tab is selected
 - **WHEN** the device is rotated
 - **THEN** the Bevásárlás tab is still selected and its screen is shown
+
+### Requirement: A task screen covers the tabs
+
+While a screen that the user finishes or cancels is open, such as the recipe form, the app SHALL show neither the bottom bar nor the rail. When it closes, they SHALL be back with the same tab selected.
+
+#### Scenario: Recipe form on a phone
+- **GIVEN** a window 393dp wide with the recipe collection open
+- **WHEN** the user taps "Új recept"
+- **THEN** the form is shown without the bottom bar
+
+#### Scenario: Recipe form on a tablet
+- **GIVEN** a window 820dp wide with the recipe collection open
+- **WHEN** the user opens the form and closes it again
+- **THEN** the rail is hidden while the form is open, and is back afterwards with Profil selected
+
+### Requirement: Wide windows show two screens side by side
+
+When the room beside the rail, divided by the text scale, is at least 680dp, a recipe opened from the planner or the collection and the notification settings opened from the profile SHALL appear beside the screen they were opened from. In a narrower window they SHALL cover it.
+
+#### Scenario: Recipe beside the collection
+- **GIVEN** a window 820dp wide with the recipe collection
+- **WHEN** the user taps "Bableves"
+- **THEN** the details of "Bableves" are shown beside the collection
+
+#### Scenario: Another recipe
+- **GIVEN** "Bableves" is open beside the collection
+- **WHEN** the user taps "Gulyásleves"
+- **THEN** the details of "Gulyásleves" take its place, and one step back closes them
+
+#### Scenario: Nothing is open
+- **WHEN** the recipe collection is shown in a wide window and no recipe is open
+- **THEN** the collection stands alone in the middle
+
+#### Scenario: Large text
+- **WHEN** a window 820dp wide has a text scale of 1.5
+- **THEN** a tapped recipe covers the collection
+
+### Requirement: The planner has the shopping list beside it
+
+In a window with room for two screens, the planner SHALL have the shopping list beside it, or the open recipe instead. When no day from today on has a recipe, the planner SHALL stand alone.
+
+#### Scenario: Planned week
+- **WHEN** the planner with a planned week is shown in a window 820dp wide
+- **THEN** the shopping list is beside it
+
+#### Scenario: Open and close a recipe
+- **WHEN** the user taps a planned day and then goes back
+- **THEN** the recipe takes the shopping list's place, and then the shopping list is there again
+
+#### Scenario: Empty plan
+- **WHEN** no day from today on has a recipe
+- **THEN** the planner stands alone
+
+### Requirement: Resizing keeps what is open
+
+When the window gets narrower or wider, what is open SHALL stay open.
+
+#### Scenario: Rotate and back
+- **GIVEN** "Bableves" is open beside the collection
+- **WHEN** the window becomes 500dp wide and then 820dp again
+- **THEN** "Bableves" covers the collection first, and then stands beside it again
+
+### Requirement: A change in one pane shows in the other
+
+When a recipe is deleted in the second pane, the pane SHALL close and the screen beside it SHALL load again. A notification setting saved beside the profile SHALL show on the profile.
+
+#### Scenario: Delete beside the collection
+- **WHEN** the user deletes "Bableves" beside the collection
+- **THEN** the pane closes and the collection no longer has "Bableves"
+
+#### Scenario: New reminder time
+- **WHEN** the user saves 11:30 beside the profile
+- **THEN** the profile's row "Értesítések" says 11:30
