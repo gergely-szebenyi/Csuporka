@@ -238,7 +238,7 @@
       "area": "app",
       "size": "M",
       "summary": "FCM integration on Android and iOS (APNs), notification permission flow, notification preferences screen with reminder time (default 10:00), and the repository interface for token registration and preferences.",
-      "doneWhen": "Push received on both platforms from the Firebase console; preferences screen works with test doubles.",
+      "doneWhen": "Push received on Android from the Firebase console (iOS before a release for the iPhone); preferences screen works with test doubles.",
       "dependsOn": [
         "app-design-system"
       ]
@@ -249,7 +249,7 @@
       "area": "app",
       "size": "M",
       "summary": "Real auth data source on the contract types: exchange the provider ID token for JWTs, secure token storage (Keystore/Keychain), authenticated HTTP pipeline with single-flight refresh on expiry and forced logout, logout, session-gated navigation.",
-      "doneWhen": "Google and Apple sign-in, refresh on expiry and logout work against a local backend: Google on Android and iOS, Apple on iOS. Apple on Android is verified in app-staging-check.",
+      "doneWhen": "Google and Apple sign-in, refresh on expiry and logout work against a local backend: Google on Android and iOS, Apple on iOS once the user has the Apple Developer membership. Apple on Android is verified in app-staging-check.",
       "dependsOn": [
         "app-auth-ui",
         "app-api-client",

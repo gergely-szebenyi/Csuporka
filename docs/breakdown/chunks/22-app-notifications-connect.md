@@ -29,7 +29,7 @@ Device token registration and notification preferences wired to the backend.
 
 ## Done when
 - Token registration and preferences work against a local backend
-- A reminder sent by the local backend reaches a device on Android and iOS
+- A reminder sent by the local backend reaches a device on Android (iOS once the user has the Apple Developer membership, `app-notifications-ui` D12)
 
 ## Decisions from the breakdown
 - Connect chunks add the real data source and map contract types onto the app's domain models. They are verified against a local backend; staging is verified in `app-staging-check` (decided 2026-12-17)

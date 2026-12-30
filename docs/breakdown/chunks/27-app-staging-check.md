@@ -40,4 +40,8 @@ Deploy the finished backend to staging and run every flow on Android and iOS aga
 
 ## Notes from `app-auth-ui`
 - Sign in with Apple on Android is not built. It needs a change of its own before this chunk: the web flow in the app and its callback in the backend (`app-auth-ui` D2)
+- Sign in with Apple on iOS was never tried on a real account: it needs the paid Apple Developer membership, which the user buys only before a release for the iPhone (`app-auth-ui` D11). Without it, check only Google here
 - The privacy notice needs an address, and the sign-in screen a link to it, before the first release (`app-auth-ui` D9)
+
+## Notes from `app-notifications-ui`
+- Push messages were never tried on an iPhone: they need the same membership and an APNs key (`app-notifications-ui` D12). Without it, check the reminder only on Android

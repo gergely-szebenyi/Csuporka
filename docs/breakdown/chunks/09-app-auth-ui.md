@@ -31,7 +31,7 @@ Login screen and auth gate, with native Google and Apple sign-in SDKs on Android
 
 ## Done when
 - Login screen and auth gate work with test doubles on Android and iOS
-- Native sign-in returns an ID token from both providers on both platforms (Apple on Android only if required)
+- Native sign-in with Google returns an ID token on both platforms; Apple is tried before a release for the iPhone (`app-auth-ui` D11)
 
 ## Decisions from the breakdown
 - Google + Apple only; no email/password

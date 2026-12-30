@@ -32,7 +32,7 @@ Real sign-in on the contract types: exchange the provider ID token for JWTs, sto
 - The authenticated session and HTTP pipeline every other connect chunk needs
 
 ## Done when
-- Google sign-in on Android and iOS, Apple sign-in on iOS, refresh on expiry and logout work against a local backend
+- Google sign-in on Android and iOS, refresh on expiry and logout work against a local backend; Apple sign-in on iOS too, once the user has the Apple Developer membership (`app-auth-ui` D11)
 
 ## Decisions from the breakdown
 - Verified against a local backend, because `infra-vps` comes at the very end. Apple sign-in on Android is a web flow that needs a public HTTPS callback, so it is verified in `app-staging-check` (decided 2026-12-28, replaces the 2026-12-17 decision to verify on staging)

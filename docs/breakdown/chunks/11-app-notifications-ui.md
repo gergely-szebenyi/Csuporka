@@ -33,7 +33,7 @@ FCM integration on Android and iOS (APNs), notification permission flow, device 
 - Repository interface `app-notifications-connect` implements
 
 ## Done when
-- Test push from the Firebase console received on both platforms
+- Test push from the Firebase console received on Android (iOS before a release for the iPhone, D12)
 - Preferences screen works with test doubles
 
 ## Decisions from the breakdown
@@ -42,5 +42,5 @@ FCM integration on Android and iOS (APNs), notification permission flow, device 
 
 ## Decisions from `app-notifications-ui`
 - The settings open from the profile's row "Értesítések"
-- The user sets up the Firebase project, the APNs key and the Apple Developer account
+- The user sets up the Firebase project; the APNs key and the Apple Developer account come before a release for the iPhone (D12)
 - A device is known by its Firebase installation ID, not by the registration token, which Firebase deprecated in 2026

@@ -23,4 +23,4 @@
 ## 5. Final checks
 
 - [x] 5.1 Verify that `./gradlew build`, `:shared:connectedAndroidDeviceTest` and `openspec validate app-notifications-ui --strict` pass, and that the app launches on Android and iOS and looks as in Figma in light, dark and with the largest text.
-- [ ] 5.2 After the user's Firebase setup, send a test message from the console. Verify that it arrives on an Android and an iOS device and that a tap opens the planner.
+- [ ] 5.2 After the user's Firebase setup, send a test message from the console. Verify that it arrives on an Android device and that a tap opens the planner (iOS comes later, D12).

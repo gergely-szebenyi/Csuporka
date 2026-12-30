@@ -97,6 +97,14 @@ After the first sign-in the app explains the daily reminder and asks for the per
 - **Why**: Tablet layouts come at the end of wave 3.
 - **Depends on**: none
 
+### D12: Trying iOS later
+
+- **Question**: Push messages on iOS need a paid Apple Developer membership. Does this change wait for it?
+- **Decision**: No. The test message is tried only on Android now. The user decided it on 2026-12-30: no payment before the app is to be released for the iPhone.
+- **Alternatives**: Buying the membership now.
+- **Why**: Android needs only the free Firebase project. The code for iOS is ready, and without its Firebase file the app only gets no messages (D8).
+- **Depends on**: D8
+
 ## Facts
 
 - Texts and states: the Figma page 7, screens 7.1-7.5. The frames have to be read before the screens are built.
@@ -110,4 +118,5 @@ After the first sign-in the app explains the daily reminder and asks for the per
 
 ## Deferred
 
-- The Firebase project, its two files and the APNs key: the user sets them up before the last task, the test message.
+- The Firebase project and its Android file: the user sets them up before the last task, the test message.
+- The Apple Developer membership, the APNs key, the iOS file and the first message on an iPhone: before the first release for the iPhone (D12).

@@ -89,6 +89,14 @@ The app opens on a sign-in screen until the user signs in with Google or, on an 
 - **Why**: There is no request that could fail yet, and the secure storage comes with that chunk.
 - **Depends on**: none
 
+### D11: Trying Apple later
+
+- **Question**: Sign in with Apple needs a paid Apple Developer membership. Does this change wait for it?
+- **Decision**: No. Only Google is tried on real accounts now, on Android and iOS. The user decided it on 2026-12-30: no payment before the app is to be released for the iPhone.
+- **Alternatives**: Buying the membership now; removing the Apple button.
+- **Why**: Development and the user's own iPhone work without the membership. The code for Apple is ready, and in a `local` build its button signs in with the sample account (D4).
+- **Depends on**: D4
+
 ## Facts
 
 - Texts and states: the Figma pages 1 and 6, screens 1.1-1.3 and 6.1. Frames: 1.1 `34:248`, 1.2 `34:309`, 1.3 `34:366`, dark `34:294`, `34:351`, `34:416` (`docs/design/figma-build-state.json`). The frames themselves were not opened for this plan.
@@ -103,6 +111,7 @@ The app opens on a sign-in screen until the user signs in with Google or, on an 
 
 ## Deferred
 
-- Client IDs and the Apple capability: the user sets them up before the last task, the try on real accounts.
+- Google's client IDs: the user sets them up before the last task, the try on real accounts.
+- The Apple Developer membership, the Apple capability and the first real sign-in with Apple on iOS: before the first release for the iPhone (D11). Until then a `staging` or `production` build cannot sign in with Apple.
 - The address of the privacy notice: before the first release.
 - Sign in with Apple on Android: before `app-staging-check`, as a change of its own with the backend's callback.
