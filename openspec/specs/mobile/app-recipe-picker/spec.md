@@ -8,7 +8,7 @@ Defines how the user finds and chooses one of the household's recipes for a day,
 
 ### Requirement: The picker offers every recipe for a day
 
-The picker (Figma `26:248`) SHALL name the day it is opened for, ask "Mit főzzünk?" and list every recipe of the household, with the order, letters and icons that `specs/mobile/app-recipe-collection/spec.md` gives. The day, the question and the search field SHALL stay visible while the list scrolls.
+The picker (Figma `26:248`) SHALL name the day it is opened for, ask "Mit főzzünk?" and list every recipe of the household, with the order and categories that `specs/mobile/app-recipe-collection/spec.md` gives. The day, the question and the search field SHALL stay visible while the list scrolls.
 
 #### Scenario: Opened for a day
 - **WHEN** the picker opens for "Szerda, december 9." in a household with 14 recipes
@@ -28,7 +28,7 @@ A tap on a recipe SHALL choose it, with no further confirmation. Closing the pic
 
 ### Requirement: The picker can be searched
 
-The search field SHALL filter the picker's list by the rules of `specs/mobile/app-recipe-collection/spec.md`, requirement "The collection can be searched by name". It SHALL be empty each time the picker opens.
+The search field, which is always visible, SHALL filter the picker's list by the rules of `specs/mobile/app-recipe-collection/spec.md`, requirement "The collection can be searched by name". It SHALL be empty each time the picker opens.
 
 #### Scenario: Typing without accents
 - **WHEN** the user types "toltott"

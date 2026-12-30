@@ -22,52 +22,24 @@ The row "Receptek" on the Profil tab SHALL open the recipe collection inside tha
 
 ### Requirement: The collection lists every recipe of the household
 
-The collection (Figma `28:248`) SHALL show how many recipes the household has and list all of them by name, in the order in which it receives them. The app SHALL NOT sort them itself.
+The collection (Figma `28:248`) SHALL list every recipe of the household by name, in the order in which it receives them. The app SHALL NOT sort them itself.
 
 #### Scenario: Fourteen recipes
 - **GIVEN** the household has 14 recipes
 - **WHEN** the collection is shown
-- **THEN** it reads "14 recept a háztartásban" and lists the 14 names in the order received
+- **THEN** it lists the 14 names in the order received
 
 #### Scenario: Two recipes with the same name
 - **GIVEN** the household has two recipes named "Gulyásleves"
 - **WHEN** the collection is shown
 - **THEN** both are listed, and each opens its own recipe
 
-### Requirement: Recipes stand under their Hungarian letter
-
-The first recipe of each letter SHALL show that letter in the margin. `Cs`, `Dz`, `Dzs`, `Gy`, `Ly`, `Ny`, `Sz`, `Ty` and `Zs` SHALL count as letters of their own, and a long vowel SHALL count as its short pair. A name that does not start with a letter SHALL stand under `#`.
-
-#### Scenario: Long and short vowel
-- **WHEN** the collection lists "Áfonyás muffin" and then "Almás pite"
-- **THEN** "Áfonyás muffin" shows the letter A and "Almás pite" shows none
-
-#### Scenario: Double letter
-- **WHEN** the collection lists "Cukkinis tészta" and then "Csirkepaprikás"
-- **THEN** the first shows the letter C and the second the letter Cs
-
-#### Scenario: Name starting with a digit
-- **WHEN** the collection lists "3 perces tészta"
-- **THEN** it shows `#`
-
-### Requirement: A row shows the recipe's first category
-
-Each row SHALL show the icon of the recipe's first category, in the order that `specs/mobile/app-recipes/spec.md`, requirement "Categories appear in a fixed order", gives. A recipe without a category SHALL show no icon. Screen readers SHALL announce the row as one button with the recipe's name.
-
-#### Scenario: Several categories
-- **WHEN** a recipe has the categories Krumpli and Hal
-- **THEN** its row shows the icon of Hal
-
-#### Scenario: No category
-- **WHEN** a recipe has no category
-- **THEN** its row shows only its name, in line with the other names
-
 ### Requirement: The collection can be searched by name
 
-While the user types into the search field, the collection SHALL list only the recipes whose name contains the typed text, ignoring upper and lower case, accents, and spaces at either end. The text SHALL stay when the user comes back from a recipe.
+"Keresés" in the top bar SHALL open a search field there with the cursor in it. While the user types, the collection SHALL list only the recipes whose name contains the typed text, ignoring upper and lower case, accents, and spaces at either end. The field and its text SHALL stay when the user comes back from a recipe. "Keresés bezárása" SHALL close the field, clear the text and show every recipe again.
 
 #### Scenario: Typing without accents
-- **GIVEN** the collection has "Töltött paprika" and "Paprikás csirke nokedlivel"
+- **GIVEN** the collection has "Töltött paprika" and "Paprikás csirke nokedlivel", and the search is open
 - **WHEN** the user types "toltott"
 - **THEN** only "Töltött paprika" is listed
 
@@ -79,6 +51,15 @@ While the user types into the search field, the collection SHALL list only the r
 - **GIVEN** the user typed "paprika" and opened a recipe
 - **WHEN** the user goes back
 - **THEN** the search field still reads "paprika" and the list is still filtered
+
+#### Scenario: Closing the search
+- **GIVEN** the user typed "paprika"
+- **WHEN** the user taps "Keresés bezárása"
+- **THEN** every recipe is listed, and the top bar offers "Keresés" and "Új recept" again
+
+#### Scenario: Scrolled list
+- **WHEN** the user opens the search and scrolls the list
+- **THEN** the search field stays visible
 
 ### Requirement: The collection reloads whenever it is shown
 
@@ -100,7 +81,7 @@ With no list to show yet, the collection SHALL show the loading state "Betöltj�
 
 #### Scenario: No recipes
 - **WHEN** the household has no recipes
-- **THEN** the screen reads "Még nincsenek receptek" and shows no search field and no count
+- **THEN** the screen reads "Még nincsenek receptek" and offers neither "Keresés" nor "Új recept" in the top bar
 
 #### Scenario: No connection
 - **GIVEN** the phone has no connection
@@ -118,33 +99,42 @@ With no list to show yet, the collection SHALL show the loading state "Betöltj�
 
 ### Requirement: A recipe's details show everything saved in it
 
-Tapping a recipe SHALL open its details (Figma `28:593`): its name, categories, description, and ingredient lines in their saved order, each with its quantity and unit. The description SHALL keep its line breaks. A part that the recipe does not have SHALL be left out, together with its heading.
+Tapping a recipe SHALL open its details (Figma `28:593`): its name, categories, ingredient lines in their saved order, each with its quantity and unit, and its description. The description SHALL keep its line breaks. A part that the recipe does not have SHALL be left out. Screen readers SHALL read an ingredient line as one element.
 
 #### Scenario: Full recipe
 - **WHEN** the user opens a recipe with two categories, a description and the ingredient line Lencse, 500, g
-- **THEN** the details show the name, both categories, the description, the heading "Hozzávalók" and the line "Lencse" with "500 g"
+- **THEN** the details show the name, both categories, the line "500 g" "Lencse" and then the description
 
 #### Scenario: Recipe with only a name
 - **WHEN** the user opens a recipe that has only a name
-- **THEN** the details show the name and "Recept törlése", and no "Hozzávalók" heading
+- **THEN** the details show the name and nothing else
+
+#### Scenario: Long quantity
+- **GIVEN** an ingredient line whose quantity has 20 characters
+- **WHEN** the details are shown with the largest text size
+- **THEN** the quantity and the name can both be read in full
+
+#### Scenario: Nothing to delete here
+- **WHEN** a recipe's details are shown
+- **THEN** they offer editing the recipe and no way to delete it
 
 ### Requirement: Links in the description open in the browser
 
-The details SHALL show each different link of the description on a card (Figma `28:741`) with the button "Megnyitás böngészőben", which opens the link in the phone's browser. A line that holds only a link SHALL appear only as its card. A link inside a sentence SHALL also stay in the text and open when tapped.
+The details SHALL show every link of the description where it stands in the text, marked as a link (Figma `28:741`). A tap on it SHALL open it in the phone's browser.
 
 #### Scenario: Link on its own line
 - **GIVEN** a description with the line "Anya receptje" and then the line "streetkitchen.hu/rantott-hal"
 - **WHEN** the details are shown
-- **THEN** the text reads "Anya receptje", and one card shows "streetkitchen.hu/rantott-hal"
+- **THEN** both lines are in the text, and the second is a link
 
 #### Scenario: Link inside a sentence
 - **GIVEN** the description "Innen: https://example.com/lecso"
-- **WHEN** the user taps the link in the text or the button on its card
+- **WHEN** the user taps the link in the text
 - **THEN** the browser opens `https://example.com/lecso`
 
 #### Scenario: The same link twice
 - **WHEN** a description holds the same link twice
-- **THEN** the details show one card for it
+- **THEN** both places open it
 
 ### Requirement: The app recognizes web links only
 
@@ -166,18 +156,6 @@ A word of the description SHALL count as a link when it starts with `http://`, `
 - **WHEN** a description holds "javascript:alert(1)" or "tel:123"
 - **THEN** it has no link
 
-### Requirement: A recipe with only a link says what the shopping list shows
-
-When a recipe has a link and no ingredient lines, its details SHALL say "Ehhez a recepthez nincs hozzávalólista, a bevásárlólistán a link jelenik meg."
-
-#### Scenario: Link and no ingredients
-- **WHEN** the user opens a recipe with a link and no ingredient lines
-- **THEN** the details show the note
-
-#### Scenario: Link and ingredients
-- **WHEN** the user opens a recipe with a link and one ingredient line
-- **THEN** the details show the ingredient line and no note
-
 ### Requirement: The details show their loading and failed states
 
 The details SHALL show "Betöltjük a receptet…" while the recipe loads, and "Most nem érjük el a receptet" with the button "Újrapróbálás" when loading failed. When the recipe no longer exists, they SHALL say "Ez a recept már nincs meg" and offer the way back to the collection instead of trying again.
@@ -191,38 +169,6 @@ The details SHALL show "Betöltjük a receptet…" while the recipe loads, and "
 - **GIVEN** loading a recipe failed because the request timed out
 - **WHEN** the user taps "Újrapróbálás" and the connection works again
 - **THEN** the recipe's details are shown
-
-### Requirement: Deleting a recipe needs a confirmation
-
-"Recept törlése" SHALL open a dialog that names the recipe (Figma `28:1290`). Only its "Törlés" button SHALL delete the recipe; the app SHALL then return to the collection, which no longer lists it. While the delete runs, "Recept törlése" SHALL be disabled.
-
-#### Scenario: Confirmed
-- **GIVEN** the delete dialog of "Lencsefőzelék fasírttal" is open
-- **WHEN** the user taps "Törlés"
-- **THEN** the collection is shown without "Lencsefőzelék fasírttal", and its count is one lower
-
-#### Scenario: Cancelled
-- **GIVEN** the delete dialog is open
-- **WHEN** the user taps "Mégse"
-- **THEN** the dialog closes, and the recipe stays open and is not deleted
-
-#### Scenario: Name starting with a vowel
-- **WHEN** the delete dialog opens for "Almás pite"
-- **THEN** its text starts with "Az Almás pite"
-
-### Requirement: A failed delete keeps the recipe open
-
-If deleting fails, the details SHALL stay open and say "Nem sikerült törölni a receptet. Próbáld újra." A recipe that no longer exists SHALL count as deleted.
-
-#### Scenario: No connection
-- **GIVEN** the phone has no connection
-- **WHEN** the user confirms the delete
-- **THEN** the recipe stays open with the message, and "Recept törlése" can be used again
-
-#### Scenario: Already deleted by another member
-- **GIVEN** another member deleted the recipe while the user was reading it
-- **WHEN** the user confirms the delete
-- **THEN** the collection is shown, without an error
 
 ### Requirement: Recipe screens stay readable in a wide window
 
@@ -241,3 +187,19 @@ Until the app reads recipes from the backend, it SHALL show a fixed set of 14 sa
 - **GIVEN** the user deleted a sample recipe
 - **WHEN** the app is closed and started again
 - **THEN** the collection lists all 14 sample recipes
+
+### Requirement: A row shows every category of its recipe
+
+Below its name each row SHALL show every category of the recipe with icon and name, in the order that `specs/mobile/app-recipes/spec.md`, requirement "Categories appear in a fixed order", gives. A recipe without a category SHALL show only its name. Screen readers SHALL announce the row as one button with the name and the categories.
+
+#### Scenario: Several categories
+- **WHEN** a recipe has the categories Krumpli and Hal
+- **THEN** its row shows Hal and then Krumpli
+
+#### Scenario: No category
+- **WHEN** a recipe has no category
+- **THEN** its row shows only its name
+
+#### Scenario: Six categories with large text
+- **WHEN** a recipe has all six categories and the text size is the largest
+- **THEN** the categories continue on further lines, and each can be read in full

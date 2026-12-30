@@ -7,7 +7,7 @@ Defines how the app presents and checks a recipe: the Hungarian labels of the re
 ## Requirements
 
 ### Requirement: Categories have Hungarian labels
-The app SHALL show each recipe category, whose keys `specs/contract/domain-recipe/spec.md`, requirement "Categories are a fixed set", defines, with this label: `VEGETABLE_STEW` Főzelék, `MEAT` Hús, `FISH` Hal, `RICE` Rizs, `POTATO` Krumpli, `PASTA` Tészta. The labels are the ones the Figma recipe form (node `28:889`) and the planner's variety block (node `23:311`) show.
+The app SHALL show each recipe category, whose keys `specs/contract/domain-recipe/spec.md`, requirement "Categories are a fixed set", defines, with this label: `VEGETABLE_STEW` Főzelék, `MEAT` Hús, `FISH` Hal, `RICE` Rizs, `POTATO` Krumpli, `PASTA` Tészta. The labels are the ones Figma shows in the recipe collection (`28:248`) and on the planner (`23:248`).
 
 #### Scenario: Every category has its label
 - **WHEN** the app shows each of the six categories
