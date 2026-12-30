@@ -33,7 +33,7 @@ import com.prekogdevs.csuporka.mobile.resources.invite_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** Figma 6.4: the note starts at the margin line, 34 under the title. */
+/** Figma 6.4: the note is 34 under the title. */
 private val NoteTop = 34.dp
 
 @Composable
@@ -55,9 +55,9 @@ internal fun InviteScreen(state: InviteState, onAction: (InviteAction) -> Unit, 
             when {
                 state.invite != null -> Box(
                     modifier = Modifier.fillMaxWidth().padding(
-                        start = CsuporkaTheme.layout.marginColumn,
+                        start = CsuporkaTheme.layout.pageEdge,
                         top = NoteTop,
-                        end = CsuporkaTheme.layout.screenEdge,
+                        end = CsuporkaTheme.layout.pageEdge,
                         bottom = CsuporkaTheme.spacing.space32,
                     ),
                     contentAlignment = Alignment.Center,

@@ -102,9 +102,9 @@ internal fun ReminderPromptScreen(onTurnOnClick: () -> Unit, onNotNowClick: () -
                 )
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(
-                        start = CsuporkaTheme.layout.contentInset,
+                        start = CsuporkaTheme.layout.pageEdge,
                         top = ButtonsTop,
-                        end = CsuporkaTheme.layout.screenEdge,
+                        end = CsuporkaTheme.layout.pageEdge,
                         bottom = spacing.space24,
                     ),
                     verticalArrangement = Arrangement.spacedBy(spacing.space12),

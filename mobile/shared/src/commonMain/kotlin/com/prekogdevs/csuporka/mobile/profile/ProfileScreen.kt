@@ -162,7 +162,6 @@ internal fun ProfileScreen(
                             icon = CsuporkaIcons.book,
                             onClick = onOpenRecipes,
                             modifier = Modifier.padding(top = CsuporkaTheme.spacing.space18),
-                            value = content.recipeCount.toString(),
                         )
                         AppListRow(
                             title = stringResource(Res.string.notifications_title),
@@ -229,9 +228,9 @@ private fun RefreshFailed() {
     AppNote(
         text = stringResource(Res.string.profile_refresh_failed),
         modifier = Modifier.fillMaxWidth().padding(
-            start = CsuporkaTheme.layout.contentInset,
+            start = CsuporkaTheme.layout.pageEdge,
             top = CsuporkaTheme.spacing.space14,
-            end = CsuporkaTheme.spacing.space16,
+            end = CsuporkaTheme.layout.pageEdge,
         ),
         tone = NoteTone.Rust,
     )
@@ -247,9 +246,9 @@ private fun HouseholdSection(
 ) {
     val spacing = CsuporkaTheme.spacing
     val inset = Modifier.padding(
-        start = CsuporkaTheme.layout.contentInset,
+        start = CsuporkaTheme.layout.pageEdge,
         top = spacing.space10,
-        end = spacing.space16,
+        end = CsuporkaTheme.layout.pageEdge,
     )
     when (val household = info.household) {
         is Household.Personal -> {
@@ -282,9 +281,9 @@ private fun HouseholdSection(
                 text = stringResource(Res.string.household_invite),
                 onClick = onInvite,
                 modifier = Modifier.padding(
-                    start = CsuporkaTheme.layout.contentInset,
+                    start = CsuporkaTheme.layout.pageEdge,
                     top = spacing.space14,
-                    end = spacing.space16,
+                    end = CsuporkaTheme.layout.pageEdge,
                 ),
                 variant = ButtonVariant.Secondary,
                 size = ButtonSize.Small,

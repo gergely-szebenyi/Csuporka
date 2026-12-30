@@ -111,14 +111,12 @@ internal fun RecipeDetailScreen(
             onClick = onEditClick,
         )
     }
-    val pageEdge = CsuporkaTheme.layout.pageEdge
     AppPage(topBar = { AppBackTopBar(onBackClick, action = editButton.takeIf { state.recipe != null }) }) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             when {
                 state.recipe != null -> RecipeDetails(state.recipe)
                 state.loadError == null -> AppLoading(
                     caption = stringResource(Res.string.recipe_loading),
-                    startInset = pageEdge,
                 )
                 state.loadError == DataError.NotFound -> AppEmptyState(
                     illustration = CsuporkaIcons.Illustration.pot,
@@ -127,13 +125,11 @@ internal fun RecipeDetailScreen(
                     actionText = stringResource(Res.string.recipe_gone_back),
                     actionVariant = ButtonVariant.Primary,
                     onActionClick = onBackToList,
-                    startInset = pageEdge,
                 )
                 else -> AppLoadFailed(
                     title = stringResource(Res.string.recipe_load_failed),
                     error = state.loadError,
                     onRetryClick = { onAction(RecipeDetailAction.OnRetryClick) },
-                    startInset = pageEdge,
                 )
             }
         }
@@ -144,7 +140,7 @@ internal fun RecipeDetailScreen(
 private fun RecipeDetails(recipe: Recipe) {
     val spacing = CsuporkaTheme.spacing
     val pageEdge = CsuporkaTheme.layout.pageEdge
-    AppPageTitle(title = recipe.name, size = PageTitleSize.Title, startInset = pageEdge)
+    AppPageTitle(title = recipe.name, size = PageTitleSize.Title)
     Column(Modifier.padding(start = pageEdge, end = pageEdge, bottom = spacing.space24)) {
         if (recipe.categories.isNotEmpty()) {
             FlowRow(

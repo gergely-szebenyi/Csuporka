@@ -10,43 +10,41 @@
 | Unlocks | `app-assign-ui` |
 
 ## Goal
-Home screen: 7-day view with today highlighted at the top, indefinite backwards scrolling, one-week-ahead limit, assigned recipe or empty state per day, variety chips for the displayed 7 days, pull-to-refresh.
+Home screen: 7-day view with today highlighted at the top, past days without a limit, one-week-ahead limit, assigned recipe or empty state per day, the variety icons for the displayed 7 days, pull-to-refresh.
 
 ## Split
-Two OpenSpec changes, in this order (D1 in `openspec/changes/app-planner-week/decisions.md`):
+Two OpenSpec changes, in this order (`app-planner-week` D1), and `app-planner-simple`, which gave the screen its present look:
 1. `app-planner-week`: the seven days from today, the variety block, opening a planned recipe. It shows a sample week from memory until `app-planner-connect`.
-2. `app-planner-history`: scrolling back to past days, with the Earlier Hint and a variety block that follows the shown days.
+2. `app-planner-history`: past days from the clock icon beside the title, and a variety block that follows the shown days.
 
 ## In scope
 - Home screen: 7 days displayed, today highlighted at the top
-- Indefinite backwards scrolling (history by date range, `openspec/specs/contract/api-conventions`, "Lists are returned whole")
+- Past days without a limit, seven at a time (history by date range, `openspec/specs/contract/api-conventions`, "Lists are returned whole")
 - Today and the planning window come from the plan the backend returns, never from the device clock (`openspec/specs/contract/api-conventions`, "The backend's clock decides today")
 - Forward limit: one week ahead of today
 - Per day: assigned recipe or empty state
-- Variety chips above the planner reflecting the displayed 7 days, check/cross
+- Variety icons above the days for the displayed 7 days; a missing category is red in a dashed circle
 - Deliberate refresh (pull-to-refresh)
-- Design components only the planner uses, from the Figma file's Design System page (`app-design-system` D2, D4): Day Row, Today Row, Week Break, Earlier Hint, Variety Chip and Variety Block; `app-assign-ui` reuses them
+- The day rows and the variety block, which `app-assign-ui` reuses
 
 ## Out of scope
 - Assigning recipes (`app-assign-ui`)
 - Real data source (`app-planner-connect`)
 
 ## Builds on
-- Chips and day cards from `app-design-system`; core domain models from `app-scaffolding`
+- Components from `app-design-system`; core domain models from `app-scaffolding`
 
 ## Provides
 - Planner screen and day-selection entry point for `app-assign-ui`
 - Plan repository interface `app-planner-connect` implements
 
 ## Done when
-- Back-scroll, forward limit and chip updates work with test doubles on both platforms
+- Past days, the forward limit and the variety icons work with test doubles on both platforms
 
 ## Decisions from the breakdown
 - No offline caching; data refetched on refresh
-- Chips track the currently displayed 7-day window
+- The variety icons follow the displayed 7-day window
 - UI chunks build screens, ViewModels and the feature's repository interface on the app's domain models, tested with test doubles. There is no fake API layer (decided 2026-12-17)
 
 ## Open questions for the deep-dive session
-- Exact meaning of 'today at the top' with backwards scrolling (scroll direction)
 - Interaction with a day that already has a meal (replace/remove? not in brief)
-- Chip computation location (client vs. server)

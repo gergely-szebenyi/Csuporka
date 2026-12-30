@@ -118,15 +118,15 @@ private fun PickerWithoutRecipes(state: RecipeListState, onRetryClick: () -> Uni
                 illustration = CsuporkaIcons.Illustration.pot,
                 title = stringResource(Res.string.recipes_empty_title),
                 body = stringResource(Res.string.recipes_empty_body),
-                startInset = inset,
+                inset = inset,
             )
             state.error != null -> AppLoadFailed(
                 title = stringResource(Res.string.recipes_load_failed),
                 error = state.error,
                 onRetryClick = onRetryClick,
-                startInset = inset,
+                inset = inset,
             )
-            else -> AppLoading(caption = stringResource(Res.string.recipes_loading), startInset = inset)
+            else -> AppLoading(caption = stringResource(Res.string.recipes_loading), inset = inset)
         }
     }
 }

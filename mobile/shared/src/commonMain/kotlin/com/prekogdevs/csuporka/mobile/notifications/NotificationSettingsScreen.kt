@@ -145,7 +145,7 @@ private fun Settings(
             text = stringResource(Res.string.notifications_blocked),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = CsuporkaTheme.layout.contentInset, top = spacing.space14, end = spacing.space16),
+                .padding(start = CsuporkaTheme.layout.pageEdge, top = spacing.space14, end = CsuporkaTheme.layout.pageEdge),
             tone = NoteTone.Rust,
             actionText = stringResource(Res.string.notifications_open_settings),
             onActionClick = access::openSettings,

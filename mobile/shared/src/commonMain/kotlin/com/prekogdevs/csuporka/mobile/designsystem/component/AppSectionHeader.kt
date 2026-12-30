@@ -16,9 +16,9 @@ import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 
 /**
- * A section heading inside a screen (Figma "Section Header"): the [title] on the content line, with
+ * A section heading inside a screen (Figma "Section Header"): the [title] with
  * an optional muted [count] on the same baseline. It takes the full width and keeps the Figma
- * margins itself (78 at the start, 20 at the end, 20 above, 6 below).
+ * margins itself (24 at the sides, 20 above, 6 below).
  */
 @Composable
 internal fun AppSectionHeader(
@@ -31,8 +31,8 @@ internal fun AppSectionHeader(
         modifier = modifier
             .fillMaxWidth()
             .padding(
-                start = CsuporkaTheme.layout.contentInset,
-                end = spacing.space20,
+                start = CsuporkaTheme.layout.pageEdge,
+                end = CsuporkaTheme.layout.pageEdge,
                 top = spacing.space20,
                 bottom = spacing.space6,
             ),

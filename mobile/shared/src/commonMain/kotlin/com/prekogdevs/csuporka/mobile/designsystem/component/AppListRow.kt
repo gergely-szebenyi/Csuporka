@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -31,16 +30,15 @@ import org.jetbrains.compose.resources.painterResource
 /** The Figma List Row tones: Danger draws the title and the icon in rust. */
 internal enum class ListRowTone { Default, Danger }
 
-/** Figma "List Row": at least 54 high, the 22 icon at 30 in the margin, an 18 chevron (no tokens). */
+/** Figma "List Row": at least 54 high, a 22 icon, an 18 chevron (no tokens). */
 private val ListRowMinHeight = 54.dp
-private val ListRowIconStart = 30.dp
 private val ListRowIconSize = 22.dp
 private val ListRowChevronSize = 18.dp
 private val ListRowTextGap = 1.dp
 private const val DisabledRowAlpha = 0.45f
 
 /**
- * A settings or menu row (Figma "List Row") that opens something: the [icon] in the margin, the
+ * A settings or menu row (Figma "List Row") that opens something: the [icon], the
  * [title] with an optional [subtitle], an optional [value] and the chevron. The whole row is one
  * button. [isValueLarge] writes the value as the row's main content. A disabled row is pale.
  */
@@ -127,18 +125,18 @@ private fun ListRowLayout(
     trailing: @Composable RowScope.() -> Unit,
 ) {
     val colors = CsuporkaTheme.colors
-    val layout = CsuporkaTheme.layout
+    val gap = CsuporkaTheme.spacing.space12
     val accent = if (tone == ListRowTone.Danger) colors.rust else colors.onSurface
     val line = colors.outlineVariant
     val lineWidth = CsuporkaTheme.strokes.line
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(end = CsuporkaTheme.spacing.space16)
+            .padding(horizontal = CsuporkaTheme.layout.pageEdge)
             .then(interaction)
             .drawBehind { drawBottomLine(line, lineWidth) }
-            .heightIn(min = ListRowMinHeight)
-            .padding(start = ListRowIconStart),
+            .heightIn(min = ListRowMinHeight),
+        horizontalArrangement = Arrangement.spacedBy(gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -147,16 +145,14 @@ private fun ListRowLayout(
             tint = accent,
             modifier = Modifier.size(ListRowIconSize),
         )
-        Spacer(Modifier.width(layout.contentInset - ListRowIconStart - ListRowIconSize))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ListRowTextGap)) {
             Text(text = title, style = CsuporkaTheme.typography.bodyStrongSmall, color = accent)
             if (subtitle != null) {
                 Text(text = subtitle, style = CsuporkaTheme.typography.bodyCaption, color = colors.onSurfaceVariant)
             }
         }
-        Spacer(Modifier.width(CsuporkaTheme.spacing.space12))
         Row(
-            horizontalArrangement = Arrangement.spacedBy(CsuporkaTheme.spacing.space4),
+            horizontalArrangement = Arrangement.spacedBy(gap),
             verticalAlignment = Alignment.CenterVertically,
             content = trailing,
         )
@@ -176,8 +172,8 @@ private fun ListRowValue(value: String, isLarge: Boolean) {
 @Composable
 private fun ListRowSamples() {
     Column(Modifier.width(393.dp)) {
-        AppListRow(title = "Receptek", icon = CsuporkaIcons.book, value = "14", onClick = {})
-        AppListRow(title = "Receptek", icon = CsuporkaIcons.book, value = "14", onClick = {}, tone = ListRowTone.Danger)
+        AppListRow(title = "Értesítések", icon = CsuporkaIcons.bell, value = "10:00", onClick = {})
+        AppListRow(title = "Értesítések", icon = CsuporkaIcons.bell, value = "10:00", onClick = {}, tone = ListRowTone.Danger)
         AppListRow(title = "Értesítések", icon = CsuporkaIcons.bell, subtitle = "Minden nap", checked = true, onCheckedChange = {})
         AppListRow(title = "Értesítések", icon = CsuporkaIcons.bell, checked = false, onCheckedChange = {})
         AppListRow(title = "Kijelentkezés", icon = CsuporkaIcons.out, onClick = {}, showChevron = false, tone = ListRowTone.Danger)

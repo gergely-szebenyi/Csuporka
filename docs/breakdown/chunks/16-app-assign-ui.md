@@ -10,14 +10,14 @@
 | Unlocks | `app-planner-connect` |
 
 ## Goal
-Tapping an empty day opens the recipe picker, then asks for the number of consecutive days and assigns, respecting the planning limit; planner and chips refresh.
+Tapping an empty day opens the recipe picker, then asks for the number of consecutive days and assigns, respecting the planning limit; planner and variety icons refresh.
 
 ## In scope
 - Tap an empty day → recipe picker
 - Ask number of consecutive days
 - Assign and respect the planning limit
-- Refresh planner and chips after assignment
-- Removing the recipe from one day by swiping its row, with undo (Figma 2.8 and 2.9; D8 in `openspec/changes/app-planner-week/decisions.md`)
+- Refresh the planner and the variety icons after assignment
+- Removing the recipe from one day by swiping its row, with undo (Figma 2.8 and 2.9; `app-planner-week` D8)
 - Random plan generation (D34 in `openspec/changes/archive/2026-12-17-core-domain-model/decisions.md`): a button that fills the plan from the household's recipes and can be pressed again until the plan fits. The design needs the button and a short text for it
 - Design components only the assignment uses, from the Figma file's Design System page (`app-design-system` D2, D4): Stepper and the day-count picker
 

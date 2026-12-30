@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.designsystem.theme.LocalSizeVariant
@@ -22,7 +21,7 @@ internal enum class PageTitleSize { Hero, Title }
 /**
  * A screen's title block (Figma "Page Title"): an optional [date] above the [title] and an
  * optional [subtitle] below it. On a small phone the title takes the Compact size of the same
- * [size] (D10). The title wraps when it is long. It stands [startInset] from the start edge.
+ * [size] (D10). The title wraps when it is long.
  */
 @Composable
 internal fun AppPageTitle(
@@ -31,7 +30,6 @@ internal fun AppPageTitle(
     size: PageTitleSize = PageTitleSize.Hero,
     date: String? = null,
     subtitle: String? = null,
-    startInset: Dp = CsuporkaTheme.layout.contentInset,
 ) {
     val colors = CsuporkaTheme.colors
     val typography = CsuporkaTheme.typography
@@ -45,7 +43,7 @@ internal fun AppPageTitle(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = startInset, top = spacing.space20, end = spacing.space20),
+            .padding(start = CsuporkaTheme.layout.pageEdge, top = spacing.space20, end = CsuporkaTheme.layout.pageEdge),
         verticalArrangement = Arrangement.spacedBy(spacing.space2),
     ) {
         if (date != null) {

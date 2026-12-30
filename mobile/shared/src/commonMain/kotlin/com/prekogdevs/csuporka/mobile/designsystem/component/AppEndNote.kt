@@ -12,16 +12,16 @@ import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 
 /**
  * The handwritten note at the end of a list (Figma "End Note"), in the faint color. It takes the
- * full width and keeps the Figma margins itself (78 at the start, 16 at the end, 14 above).
+ * full width and keeps the Figma margins itself (24 at the sides, 14 above).
  */
 @Composable
 internal fun AppEndNote(text: String, modifier: Modifier = Modifier) {
-    val spacing = CsuporkaTheme.spacing
+    val pageEdge = CsuporkaTheme.layout.pageEdge
     Text(
         text = text,
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = CsuporkaTheme.layout.contentInset, end = spacing.space16, top = spacing.space14),
+            .padding(start = pageEdge, top = CsuporkaTheme.spacing.space14, end = pageEdge),
         style = CsuporkaTheme.typography.handSmall,
         color = CsuporkaTheme.colors.onSurfaceFaint,
     )

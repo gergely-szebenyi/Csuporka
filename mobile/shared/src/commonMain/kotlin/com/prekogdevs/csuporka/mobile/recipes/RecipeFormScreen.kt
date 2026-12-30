@@ -171,7 +171,6 @@ internal fun RecipeFormScreen(
     } else {
         RecipeFormProblems()
     }
-    val pageEdge = CsuporkaTheme.layout.pageEdge
     AppPage(
         topBar = {
             AppCloseTopBar(
@@ -207,7 +206,6 @@ internal fun RecipeFormScreen(
                 title = stringResource(if (isNew) Res.string.recipe_form_new_title else Res.string.recipe_form_edit_title),
                 modifier = Modifier.bringIntoViewRequester(places.top),
                 size = PageTitleSize.Title,
-                startInset = pageEdge,
             )
             when {
                 fields != null -> RecipeForm(
@@ -220,19 +218,16 @@ internal fun RecipeFormScreen(
                 )
                 state.loadError == null -> AppLoading(
                     caption = stringResource(Res.string.recipe_loading),
-                    startInset = pageEdge,
                 )
                 state.loadError == DataError.NotFound -> AppEmptyState(
                     illustration = CsuporkaIcons.Illustration.pot,
                     title = stringResource(Res.string.recipe_gone_title),
                     body = stringResource(Res.string.recipe_gone_body),
-                    startInset = pageEdge,
                 )
                 else -> AppLoadFailed(
                     title = stringResource(Res.string.recipe_load_failed),
                     error = state.loadError,
                     onRetryClick = { onAction(RecipeFormAction.OnRetryClick) },
-                    startInset = pageEdge,
                 )
             }
         }

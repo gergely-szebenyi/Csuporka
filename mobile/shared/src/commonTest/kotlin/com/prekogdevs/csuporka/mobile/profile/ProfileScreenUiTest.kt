@@ -42,7 +42,8 @@ class ProfileScreenUiTest {
         onNodeWithText("Meghívás QR-kóddal").assertDoesNotExist()
         onNodeWithText("Háztartás létrehozása").performScrollTo().performClick()
         onNodeWithText("Csatlakozás QR-kóddal").performScrollTo().performClick()
-        onNodeWithText("14", substring = true).performScrollTo().performClick()
+        onNodeWithText("14", substring = true).assertDoesNotExist()
+        onNodeWithText("Receptek").performScrollTo().performClick()
 
         assertThat(opened).containsExactly("create", "scan", "recipes")
     }

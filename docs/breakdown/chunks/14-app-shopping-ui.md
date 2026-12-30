@@ -10,15 +10,15 @@
 | Unlocks | `app-shopping-connect` |
 
 ## Goal
-Generate a stored shopping list from planned meals; recipe headings with ingredients, or name + description when no ingredients; manual items; check-off; regenerate.
+Generate a stored shopping list from planned meals; one merged list, checked items folded, the recipes folded below it; manual items.
 
 ## In scope
 - Generate shopping list from planned meals
-- Recipes with ingredients: heading + ingredients
-- Recipes without: name, description if any
-- Manual items: add a one-line text item, at most 100 per household (`openspec/specs/contract/domain-shopping-list`, "Manual items"). The design needs a way to add them
+- The same ingredient of several recipes in one row (`app-shopping-simple` D1)
+- The recipes below the list, folded: their ingredients, or the description if there are none
+- Manual items: add a one-line text item, at most 100 per household (`openspec/specs/contract/domain-shopping-list`, "Manual items")
 - Check off items; persisted
-- Regenerate
+- The list follows the plan each time it is shown; there is no button for it
 
 ## Out of scope
 - Extracting ingredients from links (excluded)
@@ -39,4 +39,4 @@ Generate a stored shopping list from planned meals; recipe headings with ingredi
 - UI chunks build screens, ViewModels and the feature's repository interface on the app's domain models, tested with test doubles. There is no fake API layer (decided 2026-12-17)
 
 ## Open questions for the deep-dive session
-None. Settled in `openspec/changes/app-shopping-ui/decisions.md`: today and the next six days (D2), and what an update keeps (D3). The tablet layout comes with `app-recipes-tablet` (D11).
+None. Settled in `app-shopping-ui`: today and the next six days (D2), and what an update keeps (D3). The tablet layout comes with `app-recipes-tablet` (D11).

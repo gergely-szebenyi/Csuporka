@@ -10,11 +10,11 @@
 | Unlocks | `infra-vps` |
 
 ## Goal
-Real plan data source and mapping; planner history, variety chips, assigning a recipe to consecutive days and random plan generation wired to the backend.
+Real plan data source and mapping; planner history, variety icons, assigning a recipe to consecutive days and random plan generation wired to the backend.
 
 ## In scope
 - Real plan repository with mapping from contract types
-- Planner with history by date range and variety chips wired to the backend (`openspec/specs/contract/api-conventions`, "Lists are returned whole")
+- Planner with history by date range and variety icons wired to the backend (`openspec/specs/contract/api-conventions`, "Lists are returned whole")
 - Today and the planning window come from the plan the backend returns, never from the device clock (`openspec/specs/contract/api-conventions`, "The backend's clock decides today")
 - Assigning a recipe to consecutive days, including the planning limit
 - Random plan generation

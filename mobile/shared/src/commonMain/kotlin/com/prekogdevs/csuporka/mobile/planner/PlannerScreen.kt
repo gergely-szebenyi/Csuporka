@@ -104,19 +104,17 @@ internal fun PlannerScreen(
 ) {
     // Remembered here, so that the list keeps its place while another state is shown.
     val listState = rememberLazyListState()
-    val pageEdge = CsuporkaTheme.layout.pageEdge
     AppPage {
         if (state.plan == null) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                AppPageTitle(title = stringResource(Res.string.planner_title), startInset = pageEdge)
+                AppPageTitle(title = stringResource(Res.string.planner_title))
                 if (state.error == null) {
-                    AppLoading(caption = stringResource(Res.string.planner_loading), startInset = pageEdge)
+                    AppLoading(caption = stringResource(Res.string.planner_loading))
                 } else {
                     AppLoadFailed(
                         title = stringResource(Res.string.planner_load_failed),
                         error = state.error,
                         onRetryClick = { onAction(PlannerAction.OnRetryClick) },
-                        startInset = pageEdge,
                     )
                 }
             }
@@ -248,7 +246,6 @@ private fun PlannerHeader(
                 title = stringResource(if (isPast) Res.string.planner_earlier_title else Res.string.planner_title),
                 modifier = Modifier.weight(1f),
                 date = if (isPast) dateRange(days.first().date, days.last().date) else fullDate(today),
-                startInset = pageEdge,
             )
             Box(Modifier.padding(end = spacing.space16)) { EarlierButton(isLoadingPast, onEarlierClick) }
         }

@@ -10,12 +10,12 @@
 | Unlocks | `app-auth-ui`, `app-household-ui`, `app-notifications-ui`, `app-planner-ui`, `app-recipes-ui`, `app-shopping-ui` |
 
 ## Goal
-New visual language (old design as loose inspiration only): color/typography/spacing tokens, light/dark theme, base components (buttons, inputs, chips with check/cross states, day cards, list items, dialogs), branded Csupor nav item.
+The app's visual language: color/typography/spacing tokens, light/dark theme, base components (buttons, inputs, list items, dialogs, sheets), branded Csupor nav item.
 
 ## In scope
-- New visual language for Csuporka (old design only as loose inspiration)
+- The visual language of Csuporka, from the Figma file
 - Tokens: color, typography, spacing, shapes; light/dark theme
-- Base components: buttons, text fields, chips with check/cross state, day card, list items, dialogs, number picker for day count, empty states
+- Base components: buttons, text fields, list items, dialogs, sheets, empty states
 - Branded, highlighted Csupor bottom-nav item
 - ~~Component showcase screen~~ Dropped: components are shown only through previews (`app-design-system` D6)
 
@@ -32,7 +32,7 @@ New visual language (old design as loose inspiration only): color/typography/spa
 - Every component has a `@Preview` in light and in dark that renders on Android and iOS (`app-design-system` D6)
 
 ## Decisions from the breakdown
-- Old design is not kept; this chunk defines the new look
+- This chunk defines the look. The user simplified it on 2026-12-30: `mobile/AGENTS.md` ("Decided in `app-*-simple`") and `docs/design/figma-handoff.md`
 
 ## Changes
 One OpenSpec change, `app-design-system` (decided 2026-12-27, D1): the Figma file named in `mobile/AGENTS.md` is the source of the whole look. The theme (`CsuporkaTheme`, the Figma variables as Kotlin tokens with Material 3 mapped from them, D7, D17) with light and dark (D5) and the small-phone sizes below 380dp (D10); the five static TTF fonts (D8, D29); every Figma icon, illustration and logo as a vector drawable behind `CsuporkaIcons` (D9, D27); the components of D3 in `designsystem/component`, named with the `App` prefix (D30), each with previews in light and dark (D6); the Bottom Nav and the Nav Rail replace `NavigationSuiteScaffold` (D13, D39, D40, D42); the background behind the whole app, edge to edge (D15, D16, D41); reduced motion from the system setting (D19); `*UiTest` Compose UI tests for the interactive components on an Android emulator and the iOS simulator, no screenshot tests (D12). The components only one feature uses move to the feature chunks (D2, D4).

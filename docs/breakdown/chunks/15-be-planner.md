@@ -43,7 +43,7 @@ Household meal plan: day assignments, assigning a recipe to N consecutive days, 
 - Conflicts when consecutive days are already assigned
 - One or several meals per day (brief implies one)
 - Random plan generation: which days it fills, whether it replaces existing entries, saving vs. preview, how variety is measured, recipes without categories, too few recipes
-- Whether variety chips are computed client- or server-side (moved from `contract`)
+- Whether variety icons are computed client- or server-side (moved from `contract`)
 - ~~Timezone basis for 'today'~~ Answered: Europe/Budapest (`openspec/specs/contract/domain-plan`)
 
 ## Notes from `contract-auth-recipe-api`

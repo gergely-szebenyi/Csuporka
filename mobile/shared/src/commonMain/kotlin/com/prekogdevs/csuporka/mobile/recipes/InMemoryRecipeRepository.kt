@@ -1,5 +1,6 @@
 package com.prekogdevs.csuporka.mobile.recipes
 
+import com.prekogdevs.csuporka.mobile.domain.HungarianOrder
 import com.prekogdevs.csuporka.mobile.domain.recipe.Recipe
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeDraft
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeId
@@ -25,13 +26,13 @@ internal class InMemoryRecipeRepository : RecipeRepository {
         recipes.find { it.id == id }?.let { Result.Success(it) } ?: Result.Error(DataError.NotFound)
 
     override suspend fun createRecipe(draft: RecipeDraft): EmptyResult<DataError> {
-        recipes = (recipes + draft.toRecipe(RecipeId(Uuid.random()))).sortedWith(HungarianOrder)
+        recipes = (recipes + draft.toRecipe(RecipeId(Uuid.random()))).sortedWith(ByName)
         return Result.Success(Unit)
     }
 
     override suspend fun updateRecipe(id: RecipeId, draft: RecipeDraft): EmptyResult<DataError> {
         if (recipes.none { it.id == id }) return Result.Error(DataError.NotFound)
-        recipes = recipes.map { if (it.id == id) draft.toRecipe(id) else it }.sortedWith(HungarianOrder)
+        recipes = recipes.map { if (it.id == id) draft.toRecipe(id) else it }.sortedWith(ByName)
         return Result.Success(Unit)
     }
 
@@ -45,9 +46,5 @@ internal class InMemoryRecipeRepository : RecipeRepository {
 
 private fun RecipeDraft.toRecipe(id: RecipeId) = Recipe(id, name, description, ingredients, categories)
 
-/** Close enough to the backend's Hungarian collation for sample data: by first letter, then by the bare name. */
-private val HungarianOrder: Comparator<Recipe> =
-    compareBy({ HungarianLetters.indexOf(recipeLetter(it.name)) }, { it.name.withoutCaseAndAccents() })
-
-private val HungarianLetters =
-    "A B C Cs D Dz Dzs E F G Gy H I J K L Ly M N Ny O Ö P Q R S Sz T Ty U Ü V W X Y Z Zs".split(' ')
+/** Close enough to the backend's Hungarian collation for sample data. */
+private val ByName: Comparator<Recipe> = compareBy(HungarianOrder) { it.name }

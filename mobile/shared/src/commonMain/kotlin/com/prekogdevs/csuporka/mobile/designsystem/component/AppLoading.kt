@@ -52,23 +52,19 @@ private const val WaveRoundMillis = 1_500
 
 /**
  * The loading state (Figma "Loading"): the half-full pot and the feature's [caption], centered
- * in the room after [startInset]. A wave runs along the honey's top from left to right; under reduced
+ * between the [inset]s of the two sides. A wave runs along the honey's top from left to right; under reduced
  * motion the honey is still, as Figma draws it (D25). Screen readers read only the caption.
  */
 @Composable
 internal fun AppLoading(
     caption: String,
     modifier: Modifier = Modifier,
-    startInset: Dp = CsuporkaTheme.layout.marginColumn,
+    inset: Dp = CsuporkaTheme.layout.pageEdge,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(
-                start = startInset,
-                end = CsuporkaTheme.layout.screenEdge,
-                top = LoadingTopPadding,
-            )
+            .padding(start = inset, top = LoadingTopPadding, end = inset)
             .semantics(mergeDescendants = true) {},
         verticalArrangement = Arrangement.spacedBy(LoadingGap),
         horizontalAlignment = Alignment.CenterHorizontally,

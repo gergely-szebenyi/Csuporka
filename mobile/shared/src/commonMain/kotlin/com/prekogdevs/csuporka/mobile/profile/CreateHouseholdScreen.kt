@@ -74,9 +74,9 @@ internal fun CreateHouseholdScreen(
             )
             Column(
                 modifier = Modifier.padding(
-                    start = CsuporkaTheme.layout.contentInset,
+                    start = CsuporkaTheme.layout.pageEdge,
                     top = spacing.space16,
-                    end = CsuporkaTheme.layout.screenEdge,
+                    end = CsuporkaTheme.layout.pageEdge,
                     bottom = spacing.space24,
                 ),
                 verticalArrangement = Arrangement.spacedBy(spacing.space22),

@@ -36,4 +36,4 @@ Real shopping list data source and mapping; generation, regeneration, manual ite
 - No offline caching: every screen fetches from the backend and reloads on deliberate refresh
 
 ## Open questions for the deep-dive session
-None. The app shows a check mark before it is saved (D5 in `openspec/changes/app-shopping-ui/decisions.md`).
+None. The app shows a check mark before it is saved (`app-shopping-ui` D5).

@@ -100,7 +100,6 @@ internal fun RecipeListScreen(
 ) {
     // Remembered here, so that the list keeps its place while another state is shown.
     val listState = rememberLazyListState()
-    val pageEdge = CsuporkaTheme.layout.pageEdge
     var isSearchOpen by rememberSaveable { mutableStateOf(query.text.isNotEmpty()) }
     // Only a tap brings the cursor: coming back from a recipe must not open the keyboard.
     var isCursorAwaited by remember { mutableStateOf(false) }
@@ -155,15 +154,14 @@ internal fun RecipeListScreen(
     ) {
         if (state.recipes == null) {
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                AppPageTitle(title = stringResource(Res.string.recipes_title), startInset = pageEdge)
+                AppPageTitle(title = stringResource(Res.string.recipes_title))
                 if (state.error == null) {
-                    AppLoading(caption = stringResource(Res.string.recipes_loading), startInset = pageEdge)
+                    AppLoading(caption = stringResource(Res.string.recipes_loading))
                 } else {
                     AppLoadFailed(
                         title = stringResource(Res.string.recipes_load_failed),
                         error = state.error,
                         onRetryClick = { onAction(RecipeListAction.OnRetryClick) },
-                        startInset = pageEdge,
                     )
                 }
             }
@@ -207,7 +205,6 @@ private fun RecipeList(
             AppPageTitle(
                 title = stringResource(Res.string.recipes_title),
                 modifier = Modifier.padding(bottom = spacing.space10),
-                startInset = pageEdge,
             )
         }
         if (recipes.isEmpty()) {
@@ -219,7 +216,6 @@ private fun RecipeList(
                     actionText = stringResource(Res.string.recipes_empty_add),
                     actionIcon = CsuporkaIcons.plus,
                     onActionClick = onAddClick,
-                    startInset = pageEdge,
                 )
             }
             return@LazyColumn

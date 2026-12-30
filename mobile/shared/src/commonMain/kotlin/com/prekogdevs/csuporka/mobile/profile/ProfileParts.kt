@@ -130,7 +130,7 @@ internal fun ProfileCard(profile: Profile, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = CsuporkaTheme.layout.contentInset, top = spacing.space22, end = spacing.space20),
+            .padding(start = CsuporkaTheme.layout.pageEdge, top = spacing.space22, end = CsuporkaTheme.layout.pageEdge),
         horizontalArrangement = Arrangement.spacedBy(spacing.space14),
         verticalAlignment = Alignment.CenterVertically,
     ) {

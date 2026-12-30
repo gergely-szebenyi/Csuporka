@@ -1,7 +1,7 @@
 {
   "project": {
     "name": "Csuporka",
-    "summary": "Household meal planner for Android and iOS (Compose Multiplatform) with a Kotlin Spring Boot backend: weekly planner, recipes, variety chips, stored shopping list, households via QR, push reminders."
+    "summary": "Household meal planner for Android and iOS (Compose Multiplatform) with a Kotlin Spring Boot backend: weekly planner, recipes, variety icons, stored shopping list, households via QR, push reminders."
   },
   "areas": [
     {
@@ -66,7 +66,7 @@
       "title": "App design system & theme",
       "area": "app",
       "size": "M",
-      "summary": "New visual language (old design as loose inspiration only): color/typography/spacing tokens, light/dark theme, base components (buttons, inputs, chips with check/cross states, day cards, list items, dialogs), branded Csupor nav item.",
+      "summary": "The app's visual language: color/typography/spacing tokens, light/dark theme, base components (buttons, inputs, list items, dialogs, sheets), branded Csupor nav item.",
       "doneWhen": "Every component has a preview in light and in dark that renders on Android and iOS.",
       "dependsOn": [
         "app-scaffolding"
@@ -192,8 +192,8 @@
       "title": "App weekly planner UI",
       "area": "app",
       "size": "L",
-      "summary": "Home screen: 7-day view with today highlighted at the top, indefinite backwards scrolling, one-week-ahead limit, assigned recipe or empty state per day, variety chips for the displayed 7 days, pull-to-refresh.",
-      "doneWhen": "Planner scrolls back indefinitely, respects the forward limit and chips update with the plan with test doubles.",
+      "summary": "Home screen: 7-day view with today highlighted at the top, past days without a limit, one-week-ahead limit, assigned recipe or empty state per day, variety icons for the displayed 7 days, pull-to-refresh.",
+      "doneWhen": "Planner shows past days without a limit, respects the forward limit and variety icons update with the plan with test doubles.",
       "dependsOn": [
         "app-design-system"
       ]
@@ -203,7 +203,7 @@
       "title": "App assign recipe to days UI",
       "area": "app",
       "size": "M",
-      "summary": "Tapping an empty day opens the recipe picker, then asks for the number of consecutive days and assigns, respecting the planning limit; planner and chips refresh. A button generates a random plan from the household's recipes.",
+      "summary": "Tapping an empty day opens the recipe picker, then asks for the number of consecutive days and assigns, respecting the planning limit; planner and variety icons refresh. A button generates a random plan from the household's recipes.",
       "doneWhen": "Assign flow works end to end with test doubles, including limit enforcement.",
       "dependsOn": [
         "app-planner-ui",
@@ -215,7 +215,7 @@
       "title": "App shopping list UI",
       "area": "app",
       "size": "M",
-      "summary": "Generate a stored shopping list from planned meals; recipe headings with ingredients, or name + description when no ingredients; manual items; check-off; regenerate.",
+      "summary": "Generate a stored shopping list from planned meals; one merged list, checked items folded, the recipes folded below it; manual items; check-off.",
       "doneWhen": "List generation, both display cases and check-off work with test doubles.",
       "dependsOn": [
         "app-design-system"
@@ -274,7 +274,7 @@
       "title": "App planner connect",
       "area": "app",
       "size": "M",
-      "summary": "Real plan data source and mapping; planner history by date range, variety chips, assigning a recipe to consecutive days and random plan generation wired to the backend.",
+      "summary": "Real plan data source and mapping; planner history by date range, variety icons, assigning a recipe to consecutive days and random plan generation wired to the backend.",
       "doneWhen": "Planner, assign and random generation work against a local backend on both platforms, including the planning limit.",
       "dependsOn": [
         "app-recipes-connect",

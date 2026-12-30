@@ -21,7 +21,7 @@ internal fun AppLoadFailed(
     title: String,
     error: DataError,
     onRetryClick: () -> Unit,
-    startInset: Dp = CsuporkaTheme.layout.contentInset,
+    inset: Dp = CsuporkaTheme.layout.pageEdge,
 ) {
     val isConnection = when (error) {
         DataError.NoConnection, DataError.Timeout -> true
@@ -37,6 +37,6 @@ internal fun AppLoadFailed(
         actionIcon = CsuporkaIcons.refresh,
         actionVariant = ButtonVariant.Primary,
         onActionClick = onRetryClick,
-        startInset = startInset,
+        inset = inset,
     )
 }

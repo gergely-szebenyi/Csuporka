@@ -214,9 +214,6 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
     today. It stays above the days from a window height of 560dp divided by the text scale; below
     that it scrolls with them.
 - **Decided in `app-planner-simple`** (decisions of that OpenSpec change), the first simplified screen:
-  - A simplified screen stands `CsuporkaTheme.layout.pageEdge` (24) from both edges. Until every
-    screen does, `AppPageTitle`, `AppLoading`, `AppEmptyState` and `AppLoadFailed` take it as
-    `startInset`; the last simplifying change removes the parameter.
   - `VarietyBlock` is hidden while no shown day has a recipe, and takes two rows when a name does
     not fit in a sixth of the width.
   - `ScrollToAddedDays` brings added past days on the screen; coming back to it does not scroll.
@@ -240,6 +237,10 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
     one exception to showing lists in the backend's order.
   - "Kipipálva" and the recipes are `FoldRow`s. What is open is saved with the screen (`ShoppingFolds`).
   - `NameWithValue` puts a value beside a name, and below it when the name's longest word does not fit.
+- **Decided in `app-profile-simple`** (decisions of that OpenSpec change), the last simplified screens:
+  - Every screen stands `CsuporkaTheme.layout.pageEdge` (24) from both edges, and the shared components
+    do so by themselves. `AppLoading`, `AppEmptyState` and `AppLoadFailed` take another `inset` on a sheet.
+  - The profile shows no number of recipes. `ProfileContent.recipeCount` is for `JoinSheet`.
 - **Decided in `app-recipes-tablet`** (decisions of that OpenSpec change):
   - Two screens stand side by side when the room beside the rail, divided by the text scale, is at
     least 680dp (`hasRoomForPanes`). `AppNavigation` measures it once and provides `LocalHasPanes`.

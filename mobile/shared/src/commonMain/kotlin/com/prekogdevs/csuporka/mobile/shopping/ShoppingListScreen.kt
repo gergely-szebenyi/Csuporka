@@ -143,7 +143,6 @@ internal fun ShoppingListScreen(
     // Remembered here, so that the list keeps its place while another state is shown.
     val listState = rememberLazyListState()
     val folds = rememberShoppingFolds()
-    val pageEdge = CsuporkaTheme.layout.pageEdge
     val addButton: @Composable () -> Unit = {
         AppIconButton(
             icon = CsuporkaIcons.plus,
@@ -155,15 +154,14 @@ internal fun ShoppingListScreen(
         AppPage {
             if (state.list == null) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    AppPageTitle(title = stringResource(Res.string.shopping_title), startInset = pageEdge)
+                    AppPageTitle(title = stringResource(Res.string.shopping_title))
                     if (state.error == null) {
-                        AppLoading(caption = stringResource(Res.string.shopping_loading), startInset = pageEdge)
+                        AppLoading(caption = stringResource(Res.string.shopping_loading))
                     } else {
                         AppLoadFailed(
                             title = stringResource(Res.string.shopping_load_failed),
                             error = state.error,
                             onRetryClick = { onAction(ShoppingListAction.OnRetryClick) },
-                            startInset = pageEdge,
                         )
                     }
                 }
@@ -225,7 +223,6 @@ private fun Items(
                     AppPageTitle(
                         title = stringResource(Res.string.shopping_title),
                         modifier = Modifier.weight(1f),
-                        startInset = pageEdge,
                     )
                     if (titleAction != null) Box(Modifier.padding(end = spacing.space16)) { titleAction() }
                 }
@@ -248,7 +245,6 @@ private fun Items(
                         actionText = stringResource(Res.string.shopping_empty_action),
                         actionVariant = ButtonVariant.Primary,
                         onActionClick = onOpenPlanner,
-                        startInset = pageEdge,
                     )
                 }
             }
