@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -42,6 +41,7 @@ import assertk.assertions.contains
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import com.prekogdevs.csuporka.mobile.app.NARROW_WIDTH_DP
+import com.prekogdevs.csuporka.mobile.app.StateRestoration
 import com.prekogdevs.csuporka.mobile.app.WithWindowWidth
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.domain.recipe.Category
@@ -350,17 +350,6 @@ class PlannerScreenUiTest {
     private fun ComposeUiTest.waitForFrames() {
         mainClock.autoAdvance = false
         repeat(3) { mainClock.advanceTimeByFrame() }
-    }
-
-    /** Leaves out the screen and brings it back with its saved state, as the navigation does. */
-    private class StateRestoration {
-        var isShown by mutableStateOf(true)
-
-        @Composable
-        fun Content(screen: @Composable () -> Unit) {
-            val holder = rememberSaveableStateHolder()
-            if (isShown) holder.SaveableStateProvider("planner") { screen() }
-        }
     }
 
     /**

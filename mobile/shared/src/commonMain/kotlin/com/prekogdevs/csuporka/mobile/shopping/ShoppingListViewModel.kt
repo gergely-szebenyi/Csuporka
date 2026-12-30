@@ -41,7 +41,9 @@ internal sealed interface ShoppingListAction {
     data object OnShow : ShoppingListAction
     data object OnRefresh : ShoppingListAction
     data object OnRetryClick : ShoppingListAction
-    data class OnCheckedChange(val id: ShoppingItemId, val checked: Boolean) : ShoppingListAction
+
+    /** A tap on a row, which stands for all the items [ids]. */
+    data class OnCheckedChange(val ids: List<ShoppingItemId>, val checked: Boolean) : ShoppingListAction
 
     /** Opens the sheet for a new manual item. */
     data object OnAddClick : ShoppingListAction
@@ -51,7 +53,7 @@ internal sealed interface ShoppingListAction {
 }
 
 internal sealed interface ShoppingListEvent {
-    /** A check mark could not be saved, and the item is back as it was. */
+    /** At least one check mark of a tap could not be saved, and its item is back as it was. */
     data object CheckFailed : ShoppingListEvent
     data object RemoveFailed : ShoppingListEvent
 }
@@ -83,7 +85,7 @@ internal class ShoppingListViewModel(private val repository: ShoppingListReposit
         when (action) {
             ShoppingListAction.OnShow, ShoppingListAction.OnRetryClick -> load(isRefreshing = false)
             ShoppingListAction.OnRefresh -> load(isRefreshing = true)
-            is ShoppingListAction.OnCheckedChange -> check(action.id, action.checked)
+            is ShoppingListAction.OnCheckedChange -> check(action.ids, action.checked)
             ShoppingListAction.OnAddClick -> _state.update { it.copy(isAddSheetOpen = true, addError = null) }
             ShoppingListAction.OnAddDismiss -> _state.update { it.copy(isAddSheetOpen = false) }
             is ShoppingListAction.OnAddConfirm -> add(action.text.trim())
@@ -105,22 +107,29 @@ internal class ShoppingListViewModel(private val repository: ShoppingListReposit
         }
     }
 
-    private fun check(id: ShoppingItemId, checked: Boolean) {
-        val mark = CheckMark(checked)
-        unsaved[id] = mark
+    private fun check(ids: List<ShoppingItemId>, checked: Boolean) {
+        val marks = ids.associateWith { CheckMark(checked) }
+        unsaved += marks
         show(saved)
-        viewModelScope.launch {
-            saving.getOrPut(id) { Mutex() }.withLock { repository.setChecked(id, checked) }
-                .onSuccess {
-                    forget(id, mark)
-                    change { list -> list.copy(items = list.items.map { if (it.id == id) it.withChecked(checked) else it }) }
-                }
-                .onFailure { error ->
-                    forget(id, mark)
-                    show(saved)
-                    _events.send(ShoppingListEvent.CheckFailed)
-                    if (error == DataError.NotFound) load(isRefreshing = false)
-                }
+        var hasFailed = false
+        marks.forEach { (id, mark) ->
+            viewModelScope.launch {
+                saving.getOrPut(id) { Mutex() }.withLock { repository.setChecked(id, checked) }
+                    .onSuccess {
+                        forget(id, mark)
+                        change { list -> list.copy(items = list.items.map { if (it.id == id) it.withChecked(checked) else it }) }
+                    }
+                    .onFailure { error ->
+                        forget(id, mark)
+                        show(saved)
+                        // One tap says it once, however many of its items fail.
+                        if (!hasFailed) {
+                            hasFailed = true
+                            _events.send(ShoppingListEvent.CheckFailed)
+                        }
+                        if (error == DataError.NotFound) load(isRefreshing = false)
+                    }
+            }
         }
     }
 
@@ -165,7 +174,7 @@ internal class ShoppingListViewModel(private val repository: ShoppingListReposit
         _state.update { it.copy(list = shown) }
     }
 
-    /** One tap on an item. Not a data class: two taps with the same result are still two. */
+    /** What one tap did to an item. Not a data class: two taps with the same result are still two. */
     private class CheckMark(val checked: Boolean)
 
     /** Forgets [mark], unless the item has a newer one. */

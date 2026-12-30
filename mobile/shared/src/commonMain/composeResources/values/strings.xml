@@ -125,24 +125,25 @@
 
     <!-- Shopping list. -->
     <string name="shopping_title">Bevásárlólista</string>
-    <!-- dec. 5–11., a tervből -->
-    <string name="shopping_dates">%1$s, a tervből</string>
     <string name="shopping_loading">Betöltjük a listát…</string>
     <string name="shopping_load_failed">Most nem érjük el a bevásárlólistát</string>
     <string name="shopping_refresh_failed">Nem sikerült frissíteni a listát, lehet, hogy közben változott.</string>
     <string name="shopping_empty_title">Üres a kosár</string>
     <string name="shopping_empty_body">A bevásárlólista a mai és a következő 6 nap receptjeiből készül. Tervezz be egy receptet, és itt lesznek a hozzávalók.</string>
     <string name="shopping_empty_action">Tervező megnyitása</string>
+    <string name="shopping_checked">Kipipálva</string>
+    <string name="shopping_by_recipe">Receptek szerint</string>
+    <string name="shopping_recipe_progress">%1$d/%2$d megvan</string>
+    <string name="shopping_recipe_link">link</string>
     <string name="shopping_no_ingredients">Nincs hozzávalólista.</string>
     <string name="shopping_check_failed">Nem sikerült menteni a pipát. Próbáld újra.</string>
-    <string name="shopping_manual_title">Saját tételek</string>
     <string name="shopping_manual_new">Új tétel</string>
     <string name="shopping_manual_label">Mit kell venni?</string>
     <string name="shopping_manual_add">Hozzáadás</string>
     <string name="shopping_manual_add_failed">Nem sikerült hozzáadni. Próbáld újra.</string>
     <string name="shopping_manual_limit">Legfeljebb 100 saját tétel lehet a listán. Törölj a kipipáltak közül.</string>
     <string name="shopping_manual_too_long">Legfeljebb 100 karakter lehet.</string>
-    <string name="shopping_manual_remove_checked">Kipipáltak törlése</string>
+    <string name="shopping_manual_remove_checked">Kipipált saját tételek törlése</string>
     <string name="shopping_manual_remove_failed">Nem sikerült törölni a tételeket. Próbáld újra.</string>
 
     <!-- Dates. The weekdays start on Monday. -->

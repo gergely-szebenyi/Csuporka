@@ -45,8 +45,8 @@ private val StrikeLift = 0.69.dp
 
 /**
  * A line of the shopping list (Figma "Shopping Item"): the box, the [name] and the [quantity] on a
- * line, ending 16 points before the screen's edge (D35). A checked item is faint, with a rust
- * strike through the name.
+ * line, with the page's edges beside them. A long quantity stands below the name. A checked item is
+ * faint, with a rust strike through the name.
  *
  * The whole row is one checkbox that checks and unchecks the item (D28).
  */
@@ -64,7 +64,6 @@ internal fun AppShoppingItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(end = CsuporkaTheme.spacing.space16)
             .toggleable(
                 value = checked,
                 role = Role.Checkbox,
@@ -72,9 +71,10 @@ internal fun AppShoppingItem(
                 indication = ripple(),
                 onValueChange = onCheckedChange,
             )
+            .padding(horizontal = CsuporkaTheme.layout.pageEdge)
             .drawBehind { drawBottomLine(line, lineWidth) }
             .heightIn(min = ItemMinHeight)
-            .padding(start = CsuporkaTheme.layout.contentInset),
+            .padding(vertical = CsuporkaTheme.spacing.space4),
         horizontalArrangement = Arrangement.spacedBy(CsuporkaTheme.spacing.space10),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -82,27 +82,32 @@ internal fun AppShoppingItem(
             state = if (checked) BoxMarkState.Checked else BoxMarkState.Empty,
             modifier = Modifier.size(ItemBoxSize),
         )
-        StruckName(name, checked, Modifier.weight(1f))
-        if (quantity != null) {
-            Text(
-                text = quantity,
-                style = CsuporkaTheme.typography.labelDefault,
-                color = if (checked) colors.onSurfaceFaint else colors.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
+        NameWithValue(
+            gap = CsuporkaTheme.spacing.space10,
+            modifier = Modifier.weight(1f),
+            name = { StruckName(name, checked) },
+            value = {
+                if (quantity != null) {
+                    Text(
+                        text = quantity,
+                        style = CsuporkaTheme.typography.labelDefault,
+                        color = if (checked) colors.onSurfaceFaint else colors.onSurfaceVariant,
+                    )
+                }
+            },
+        )
     }
 }
 
 /** The item's name; when [struck], faint with the rust strike over every line of it. */
 @Composable
-private fun StruckName(name: String, struck: Boolean, modifier: Modifier) {
+private fun StruckName(name: String, struck: Boolean) {
     val colors = CsuporkaTheme.colors
     val rust = colors.rust
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     Text(
         text = name,
-        modifier = modifier.drawWithContent {
+        modifier = Modifier.drawWithContent {
             drawContent()
             val text = layout
             if (struck && text != null) drawStrike(text, rust)
@@ -142,6 +147,7 @@ private fun ShoppingItemSamples() {
     Column(Modifier.width(393.dp)) {
         AppShoppingItem(name = "Lencse", quantity = "500 g", checked = false, onCheckedChange = {})
         AppShoppingItem(name = "Lencse", quantity = "500 g", checked = true, onCheckedChange = {})
+        AppShoppingItem(name = "Tejföl", quantity = "400 g + 400 g", checked = false, onCheckedChange = {})
         AppShoppingItem(
             name = "Füstölt főtt tarja, vékonyra szeletelve, a hentes pultjáról",
             quantity = "30 dkg",

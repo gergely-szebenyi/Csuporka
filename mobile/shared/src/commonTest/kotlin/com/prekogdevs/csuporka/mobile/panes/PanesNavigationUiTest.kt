@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -30,7 +31,6 @@ import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import assertk.assertThat
 import assertk.assertions.isBetween
-import assertk.assertions.isEqualTo
 import assertk.assertions.isGreaterThan
 import com.prekogdevs.csuporka.mobile.app.ShellContent
 import com.prekogdevs.csuporka.mobile.app.TABLET_WIDTH_DP
@@ -196,13 +196,15 @@ class PanesNavigationUiTest {
         val item = onAllNodes(isToggleable()).onFirst()
         val name = item.fetchSemanticsNode().config[SemanticsProperties.Text].first().text
         item.assertIsOff().performClick()
-        item.assertIsOn()
+        onNode(isToggleable() and hasText(name)).assertDoesNotExist()
 
         tab(TopLevelTab.SHOPPING).performClick()
 
-        val onTheTab = onAllNodes(isToggleable()).onFirst()
-        onTheTab.assertIsOn()
-        assertThat(onTheTab.fetchSemanticsNode().config[SemanticsProperties.Text].first().text).isEqualTo(name)
+        onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Kipipálva"))
+        onNodeWithText("Kipipálva").performClick()
+        val bought = isToggleable() and hasText(name)
+        onNode(hasScrollToNodeAction()).performScrollToNode(bought)
+        onNode(bought).assertIsOn()
     }
 
     @Test

@@ -32,10 +32,6 @@ internal fun fullDate(date: LocalDate): String = stringResource(
 internal fun weekdayShort(date: LocalDate): String =
     stringArrayResource(Res.array.date_weekdays_short)[date.dayOfWeek.ordinal]
 
-/** Such as "Szombat". */
-@Composable
-internal fun weekdayFull(date: LocalDate): String = stringArrayResource(Res.array.date_weekdays)[date.dayOfWeek.ordinal]
-
 /** The week that starts on [monday], such as "dec. 7–13." or "dec. 28. – jan. 3.". */
 @Composable
 internal fun weekRange(monday: LocalDate): String = dateRange(monday, monday.plus(6, DateTimeUnit.DAY))

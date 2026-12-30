@@ -1,10 +1,10 @@
 package com.prekogdevs.csuporka.mobile.shopping
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,13 +20,19 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -36,7 +42,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppIconButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppEmptyState
-import com.prekogdevs.csuporka.mobile.designsystem.component.AppGroupHeader
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLinkEntry
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoadFailed
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoading
@@ -51,19 +56,21 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.CsuporkaPreview
 import com.prekogdevs.csuporka.mobile.designsystem.component.NoteTone
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
+import com.prekogdevs.csuporka.mobile.domain.recipe.IngredientLine
 import com.prekogdevs.csuporka.mobile.domain.recipe.label
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.shopping.ShoppingItem
 import com.prekogdevs.csuporka.mobile.domain.shopping.ShoppingItemId
 import com.prekogdevs.csuporka.mobile.domain.shopping.ShoppingList
 import com.prekogdevs.csuporka.mobile.domain.shopping.ShoppingRecipe
-import com.prekogdevs.csuporka.mobile.planner.dateRange
+import com.prekogdevs.csuporka.mobile.recipes.findLinks
 import com.prekogdevs.csuporka.mobile.recipes.openInBrowser
-import com.prekogdevs.csuporka.mobile.recipes.takeLinksApart
 import com.prekogdevs.csuporka.mobile.recipes.sampleRecipes
+import com.prekogdevs.csuporka.mobile.recipes.takeLinksApart
 import com.prekogdevs.csuporka.mobile.resources.Res
+import com.prekogdevs.csuporka.mobile.resources.shopping_by_recipe
 import com.prekogdevs.csuporka.mobile.resources.shopping_check_failed
-import com.prekogdevs.csuporka.mobile.resources.shopping_dates
+import com.prekogdevs.csuporka.mobile.resources.shopping_checked
 import com.prekogdevs.csuporka.mobile.resources.shopping_empty_action
 import com.prekogdevs.csuporka.mobile.resources.shopping_empty_body
 import com.prekogdevs.csuporka.mobile.resources.shopping_empty_title
@@ -72,8 +79,9 @@ import com.prekogdevs.csuporka.mobile.resources.shopping_loading
 import com.prekogdevs.csuporka.mobile.resources.shopping_manual_new
 import com.prekogdevs.csuporka.mobile.resources.shopping_manual_remove_checked
 import com.prekogdevs.csuporka.mobile.resources.shopping_manual_remove_failed
-import com.prekogdevs.csuporka.mobile.resources.shopping_manual_title
 import com.prekogdevs.csuporka.mobile.resources.shopping_no_ingredients
+import com.prekogdevs.csuporka.mobile.resources.shopping_recipe_link
+import com.prekogdevs.csuporka.mobile.resources.shopping_recipe_progress
 import com.prekogdevs.csuporka.mobile.resources.shopping_refresh_failed
 import com.prekogdevs.csuporka.mobile.resources.shopping_title
 import kotlin.uuid.Uuid
@@ -85,6 +93,9 @@ import org.koin.compose.viewmodel.koinViewModel
 
 /** From this page width, divided by the text scale, the list has two columns. */
 private val TwoColumnsFrom = 560.dp
+
+/** Figma 5.1 on a tablet: 276 of the 600 wide page. */
+private const val FIRST_COLUMN_SHARE = 0.46f
 
 /** The list beside the planner (Figma 2.1 on a tablet). New items are added on the list's own tab. */
 @Composable
@@ -117,8 +128,9 @@ internal fun ShoppingListRoot(
 }
 
 /**
- * The household's shopping list (Figma 5.1-5.3): the manual items, then each planned recipe with
- * its ingredients, or with its description and links when it has none. As a pane it has no button for a new item.
+ * The household's shopping list (Figma 5.1-5.3): what is left to buy, with the same ingredient of
+ * several recipes in one row, then what is checked and the planned recipes, both folded. As a pane it
+ * has no button for a new item.
  */
 @Composable
 internal fun ShoppingListScreen(
@@ -130,6 +142,8 @@ internal fun ShoppingListScreen(
 ) {
     // Remembered here, so that the list keeps its place while another state is shown.
     val listState = rememberLazyListState()
+    val folds = rememberShoppingFolds()
+    val pageEdge = CsuporkaTheme.layout.pageEdge
     val addButton: @Composable () -> Unit = {
         AppIconButton(
             icon = CsuporkaIcons.plus,
@@ -141,14 +155,15 @@ internal fun ShoppingListScreen(
         AppPage {
             if (state.list == null) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-                    AppPageTitle(title = stringResource(Res.string.shopping_title))
+                    AppPageTitle(title = stringResource(Res.string.shopping_title), startInset = pageEdge)
                     if (state.error == null) {
-                        AppLoading(caption = stringResource(Res.string.shopping_loading))
+                        AppLoading(caption = stringResource(Res.string.shopping_loading), startInset = pageEdge)
                     } else {
                         AppLoadFailed(
                             title = stringResource(Res.string.shopping_load_failed),
                             error = state.error,
                             onRetryClick = { onAction(ShoppingListAction.OnRetryClick) },
+                            startInset = pageEdge,
                         )
                     }
                 }
@@ -162,6 +177,7 @@ internal fun ShoppingListScreen(
                         hasRefreshFailed = state.error != null,
                         isRemoving = state.isRemoving,
                         listState = listState,
+                        folds = folds,
                         onAction = onAction,
                         onOpenPlanner = onOpenPlanner,
                         titleAction = addButton.takeUnless { isPane },
@@ -191,28 +207,25 @@ private fun Items(
     hasRefreshFailed: Boolean,
     isRemoving: Boolean,
     listState: LazyListState,
+    folds: ShoppingFolds,
     onAction: (ShoppingListAction) -> Unit,
     onOpenPlanner: () -> Unit,
     titleAction: (@Composable () -> Unit)?,
 ) {
     val spacing = CsuporkaTheme.spacing
-    val manual = remember(list) { list.items.filterIsInstance<ShoppingItem.Manual>() }
-    val byRecipe = remember(list) { list.items.filterIsInstance<ShoppingItem.FromRecipe>().groupBy { it.recipeId } }
-    val isEmpty = manual.isEmpty() && list.recipes.isEmpty()
-    val groups = buildList {
-        if (manual.isNotEmpty()) add(manualGroup(manual, isRemoving, onAction))
-        list.recipes.forEach { recipe -> add(recipeGroup(recipe, byRecipe[recipe.id].orEmpty(), onAction)) }
-    }
+    val pageEdge = CsuporkaTheme.layout.pageEdge
+    val merged = remember(list) { list.merge() }
+    val toBuyAndChecked = mergedRows(merged, folds, isRemoving, onAction)
+    val byRecipe = byRecipeRows(merged.recipes, folds, onAction)
     BoxWithConstraints {
         val hasTwoColumns = maxWidth / LocalDensity.current.fontScale >= TwoColumnsFrom
         LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
             item(key = "title") {
-                val dates = dateRange(list.from, list.to)
                 Row(verticalAlignment = Alignment.Bottom) {
                     AppPageTitle(
                         title = stringResource(Res.string.shopping_title),
                         modifier = Modifier.weight(1f),
-                        date = if (list.recipes.isEmpty()) dates else stringResource(Res.string.shopping_dates, dates),
+                        startInset = pageEdge,
                     )
                     if (titleAction != null) Box(Modifier.padding(end = spacing.space16)) { titleAction() }
                 }
@@ -221,14 +234,12 @@ private fun Items(
                 item(key = "refresh failed") {
                     AppNote(
                         text = stringResource(Res.string.shopping_refresh_failed),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(start = CsuporkaTheme.layout.contentInset, top = spacing.space14, end = spacing.space16),
+                        modifier = Modifier.fillMaxWidth().padding(start = pageEdge, top = spacing.space14, end = pageEdge),
                         tone = NoteTone.Rust,
                     )
                 }
             }
-            if (isEmpty) {
+            if (merged.isEmpty) {
                 item(key = "empty") {
                     AppEmptyState(
                         illustration = CsuporkaIcons.Illustration.basket,
@@ -237,30 +248,27 @@ private fun Items(
                         actionText = stringResource(Res.string.shopping_empty_action),
                         actionVariant = ButtonVariant.Primary,
                         onActionClick = onOpenPlanner,
+                        startInset = pageEdge,
                     )
                 }
             }
             if (hasTwoColumns) {
-                item(key = "columns") { TwoColumns(groups) }
+                item(key = "columns") { TwoColumns(toBuyAndChecked, byRecipe) }
             } else {
-                items(groups.flatten(), key = { it.key }) { it.content() }
+                items(toBuyAndChecked + byRecipe, key = { it.key }) { it.content() }
             }
             item(key = "end") { Box(Modifier.height(spacing.space24)) }
         }
     }
 }
 
-/** The groups down the first column and then down the second (Figma 5.1 on a tablet). */
+/** What to buy beside the recipes (Figma 5.1 on a tablet). The rows keep the page's edges, also between the columns. */
 @Composable
-private fun TwoColumns(groups: List<List<ListRow>>) {
-    val firstColumn = groupsInFirstColumn(groups.map { it.size })
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(end = CsuporkaTheme.spacing.space16),
-        horizontalArrangement = Arrangement.spacedBy(CsuporkaTheme.spacing.space24),
-    ) {
-        listOf(groups.take(firstColumn), groups.drop(firstColumn)).forEach { column ->
-            Column(Modifier.weight(1f)) {
-                column.flatten().forEach { row -> key(row.key) { row.content() } }
+private fun TwoColumns(first: List<ListRow>, second: List<ListRow>) {
+    Row(Modifier.fillMaxWidth()) {
+        listOf(first to FIRST_COLUMN_SHARE, second to 1 - FIRST_COLUMN_SHARE).forEach { (rows, share) ->
+            Column(Modifier.weight(share)) {
+                rows.forEach { row -> key(row.key) { row.content() } }
             }
         }
     }
@@ -269,38 +277,40 @@ private fun TwoColumns(groups: List<List<ListRow>>) {
 /** A row of the list; its [key] is unique in the whole list. */
 private class ListRow(val key: String, val content: @Composable () -> Unit)
 
-private fun manualGroup(
-    items: List<ShoppingItem.Manual>,
+/** What is left to buy, and below it the part "Kipipálva". */
+private fun mergedRows(
+    list: MergedShoppingList,
+    folds: ShoppingFolds,
     isRemoving: Boolean,
     onAction: (ShoppingListAction) -> Unit,
 ): List<ListRow> = buildList {
+    if (list.toBuy.isNotEmpty()) {
+        add(ListRow("to buy") { Spacer(Modifier.height(CsuporkaTheme.spacing.space8)) })
+        list.toBuy.forEach { row -> add(ListRow("to buy ${row.key}") { Item(row, checked = false, onAction) }) }
+    }
+    if (list.checked.isEmpty()) return@buildList
+    val isOpen = folds.isCheckedOpen ?: list.toBuy.isEmpty()
     add(
-        ListRow("manual") {
-            AppGroupHeader(
-                days = "",
-                title = stringResource(Res.string.shopping_manual_title),
-                modifier = Modifier.padding(top = CsuporkaTheme.spacing.space16),
+        ListRow("checked") {
+            FoldRow(
+                title = stringResource(Res.string.shopping_checked),
+                value = list.checked.size.toString(),
+                isOpen = isOpen,
+                onClick = { folds.isCheckedOpen = !isOpen },
+                modifier = Modifier.padding(top = CsuporkaTheme.spacing.space8),
             )
         },
     )
-    items.forEach { item ->
-        add(
-            ListRow(item.id.key) {
-                AppShoppingItem(
-                    name = item.text,
-                    checked = item.checked,
-                    onCheckedChange = { onAction(ShoppingListAction.OnCheckedChange(item.id, it)) },
-                )
-            },
-        )
-    }
-    if (items.any { it.checked }) {
+    if (!isOpen) return@buildList
+    list.checked.forEach { row -> add(ListRow("checked ${row.key}") { Item(row, checked = true, onAction) }) }
+    if (list.hasCheckedManualItem) {
         add(
             ListRow("remove checked") {
                 AppButton(
                     text = stringResource(Res.string.shopping_manual_remove_checked),
                     onClick = { onAction(ShoppingListAction.OnRemoveCheckedClick) },
-                    modifier = Modifier.padding(start = CsuporkaTheme.layout.contentInset, top = CsuporkaTheme.spacing.space8),
+                    // With the button's own padding, its icon stands on the page's edge.
+                    modifier = Modifier.padding(horizontal = CsuporkaTheme.spacing.space16, vertical = CsuporkaTheme.spacing.space8),
                     variant = ButtonVariant.TextDanger,
                     enabled = !isRemoving,
                     icon = CsuporkaIcons.trash,
@@ -310,40 +320,99 @@ private fun manualGroup(
     }
 }
 
-private fun recipeGroup(
-    recipe: ShoppingRecipe,
-    items: List<ShoppingItem.FromRecipe>,
+@Composable
+private fun Item(row: ShoppingRow, checked: Boolean, onAction: (ShoppingListAction) -> Unit) {
+    AppShoppingItem(
+        name = row.name,
+        checked = checked,
+        onCheckedChange = { onAction(ShoppingListAction.OnCheckedChange(row.ids, it)) },
+        quantity = row.ingredients.map { quantity(it) }.joinToString(" + ").ifEmpty { null },
+    )
+}
+
+@Composable
+private fun quantity(ingredient: IngredientLine) = "${ingredient.quantity} ${stringResource(ingredient.unit.label)}"
+
+/** The part "Receptek szerint": each recipe folded, or open with its own ingredients. */
+private fun byRecipeRows(
+    recipes: List<RecipeOnList>,
+    folds: ShoppingFolds,
     onAction: (ShoppingListAction) -> Unit,
 ): List<ListRow> = buildList {
+    if (recipes.isEmpty()) return@buildList
     add(
-        ListRow("recipe ${recipe.id.value}") {
-            AppGroupHeader(
-                days = shortDays(recipe.days),
-                title = recipe.name,
-                modifier = Modifier.padding(top = CsuporkaTheme.spacing.space16),
-                daysDescription = spokenDays(recipe.days),
+        ListRow("recipes") {
+            Text(
+                text = stringResource(Res.string.shopping_by_recipe),
+                modifier = Modifier
+                    .padding(horizontal = CsuporkaTheme.layout.pageEdge)
+                    .padding(top = CsuporkaTheme.spacing.space24)
+                    .semantics { heading() },
+                style = CsuporkaTheme.typography.displaySection,
+                color = CsuporkaTheme.colors.onSurface,
             )
         },
     )
-    if (items.isEmpty()) {
-        add(ListRow("description ${recipe.id.value}") { RecipeWithoutIngredients(recipe) })
-    }
-    items.forEach { item ->
+    recipes.forEach { onList ->
+        val key = onList.recipe.id.value.toString()
+        val isOpen = key in folds.openRecipes
         add(
-            ListRow(item.id.key) {
-                AppShoppingItem(
-                    name = item.ingredient.name,
-                    checked = item.checked,
-                    onCheckedChange = { onAction(ShoppingListAction.OnCheckedChange(item.id, it)) },
-                    quantity = "${item.ingredient.quantity} ${stringResource(item.ingredient.unit.label)}",
+            ListRow("recipe $key") {
+                FoldRow(
+                    title = onList.recipe.name,
+                    value = recipeValue(onList),
+                    isOpen = isOpen,
+                    onClick = { folds.openRecipes = if (isOpen) folds.openRecipes - key else folds.openRecipes + key },
                 )
             },
         )
+        if (!isOpen) return@forEach
+        if (onList.items.isEmpty()) add(ListRow("description $key") { RecipeWithoutIngredients(onList.recipe) })
+        onList.items.forEach { item ->
+            add(
+                ListRow("item ${item.id.value}") {
+                    AppShoppingItem(
+                        name = item.ingredient.name,
+                        checked = item.checked,
+                        onCheckedChange = { onAction(ShoppingListAction.OnCheckedChange(listOf(item.id), it)) },
+                        quantity = quantity(item.ingredient),
+                    )
+                },
+            )
+        }
     }
 }
 
-/** The list's keys are text, because Android can save only simple keys. */
-private val ShoppingItemId.key: String get() = value.toString()
+/** How much of the recipe is bought, or that it has a link instead of ingredients. */
+@Composable
+private fun recipeValue(onList: RecipeOnList): String? {
+    val hasLink = remember(onList.recipe.description) { findLinks(onList.recipe.description).isNotEmpty() }
+    return when {
+        onList.items.isNotEmpty() ->
+            stringResource(Res.string.shopping_recipe_progress, onList.checkedCount, onList.items.size)
+        hasLink -> stringResource(Res.string.shopping_recipe_link)
+        else -> null
+    }
+}
+
+/**
+ * The parts of the list that the user opened or folded.
+ *
+ * @property isCheckedOpen what the user chose for "Kipipálva"; `null` until then.
+ * @property openRecipes the IDs of the open recipes, as text, because Android can save only simple values.
+ */
+private class ShoppingFolds(checkedOpen: MutableState<Boolean?>, openRecipes: MutableState<List<String>>) {
+    var isCheckedOpen by checkedOpen
+    var openRecipes by openRecipes
+}
+
+/** Kept while the user is on another tab or turns the phone. */
+@Composable
+private fun rememberShoppingFolds(): ShoppingFolds {
+    val isCheckedOpen = rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val openRecipes = rememberSaveable { mutableStateOf(emptyList<String>()) }
+    return remember(isCheckedOpen, openRecipes) { ShoppingFolds(isCheckedOpen, openRecipes) }
+}
 
 @Composable
 private fun RecipeWithoutIngredients(recipe: ShoppingRecipe) {
@@ -357,10 +426,10 @@ private fun RecipeWithoutIngredients(recipe: ShoppingRecipe) {
             Text(
                 text = text,
                 modifier = Modifier.padding(
-                    start = CsuporkaTheme.layout.contentInset,
-                    top = CsuporkaTheme.spacing.space6,
-                    end = CsuporkaTheme.spacing.space16,
-                    bottom = CsuporkaTheme.spacing.space4,
+                    start = CsuporkaTheme.layout.pageEdge,
+                    top = CsuporkaTheme.spacing.space8,
+                    end = CsuporkaTheme.layout.pageEdge,
+                    bottom = CsuporkaTheme.spacing.space8,
                 ),
                 style = CsuporkaTheme.typography.bodySmall,
                 color = CsuporkaTheme.colors.onSurfaceVariant,

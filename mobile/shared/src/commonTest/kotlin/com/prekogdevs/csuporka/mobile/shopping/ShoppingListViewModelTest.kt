@@ -58,7 +58,7 @@ class ShoppingListViewModelTest {
     }
 
     private fun check(id: ShoppingItemId, checked: Boolean) =
-        viewModel.onAction(ShoppingListAction.OnCheckedChange(id, checked))
+        viewModel.onAction(ShoppingListAction.OnCheckedChange(listOf(id), checked))
 
     private fun isChecked(id: ShoppingItemId) = state.list!!.items.first { it.id == id }.checked
 
@@ -152,6 +152,50 @@ class ShoppingListViewModelTest {
         hold.complete(Unit)
         assertThat(repository.checks).containsExactly(lentils.id to true, lentils.id to false)
         assertThat(isChecked(lentils.id)).isFalse()
+    }
+
+    @Test
+    fun checkingSeveralItems_showsThemTogether_andSavesEach() {
+        showList()
+        val hold = CompletableDeferred<Unit>()
+        repository.holdSave = hold
+
+        viewModel.onAction(ShoppingListAction.OnCheckedChange(listOf(lentils.id, onion.id), true))
+        assertThat(isChecked(lentils.id)).isTrue()
+        assertThat(isChecked(onion.id)).isTrue()
+
+        viewModel.onAction(ShoppingListAction.OnRefresh)
+        hold.complete(Unit)
+        assertThat(repository.checks).containsExactly(lentils.id to true, onion.id to true)
+        assertThat(isChecked(lentils.id)).isTrue()
+        assertThat(isChecked(onion.id)).isTrue()
+        assertThat(events).isEmpty()
+    }
+
+    @Test
+    fun whenOneOfSeveralFails_onlyThatOneIsTakenBack() {
+        showList()
+        repository.checkingOf[onion.id] = Result.Error(DataError.NoConnection)
+
+        viewModel.onAction(ShoppingListAction.OnCheckedChange(listOf(lentils.id, onion.id), true))
+
+        assertThat(isChecked(lentils.id)).isTrue()
+        assertThat(isChecked(onion.id)).isFalse()
+        assertThat(events).containsExactly(ShoppingListEvent.CheckFailed)
+    }
+
+    @Test
+    fun whenSeveralFail_oneTapSaysItOnce_andTheNextTapAgain() {
+        showList()
+        repository.checking = Result.Error(DataError.NoConnection)
+
+        viewModel.onAction(ShoppingListAction.OnCheckedChange(listOf(lentils.id, onion.id), true))
+        assertThat(isChecked(lentils.id)).isFalse()
+        assertThat(isChecked(onion.id)).isFalse()
+        assertThat(events).containsExactly(ShoppingListEvent.CheckFailed)
+
+        check(lentils.id, true)
+        assertThat(events).containsExactly(ShoppingListEvent.CheckFailed, ShoppingListEvent.CheckFailed)
     }
 
     @Test

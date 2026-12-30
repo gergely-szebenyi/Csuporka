@@ -233,6 +233,13 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
     the tap that opens it.
   - The details show links only in the text (`findLinks`). The shopping list shows the text and the
     links apart (`takeLinksApart`).
+- **Decided in `app-shopping-simple`** (decisions of that OpenSpec change):
+  - `ShoppingList.merge()` makes one row of the same ingredient of several recipes. Names are the same
+    only when they differ in case or outer spaces. One tap checks all the items of a row.
+  - `HungarianOrder` in `.domain` sorts names by the Hungarian alphabet. The list's ingredients are the
+    one exception to showing lists in the backend's order.
+  - "Kipipálva" and the recipes are `FoldRow`s. What is open is saved with the screen (`ShoppingFolds`).
+  - `NameWithValue` puts a value beside a name, and below it when the name's longest word does not fit.
 - **Decided in `app-recipes-tablet`** (decisions of that OpenSpec change):
   - Two screens stand side by side when the room beside the rail, divided by the text scale, is at
     least 680dp (`hasRoomForPanes`). `AppNavigation` measures it once and provides `LocalHasPanes`.
@@ -242,7 +249,7 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - What is open is kept in the first screen's `savedStateHandle`; its ViewModel lives until it
     closes. The first screen loads again when its key changes (`deletions`, `savedSettings`).
   - The planner has the shopping list beside it (`ShoppingListPane`), unless no day has a recipe. The
-    list's own tab has two columns from a page width of 560dp (`groupsInFirstColumn`).
+    list's own tab has two columns from a page width of 560dp.
   - A UI test of two panes needs `WithFittedWindow`, which lays the shell out at the full width on a
     screen of any size.
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
@@ -255,7 +262,7 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   provides the `Environment`, the `HttpClient`, the `ApiClient` and the repositories and
   ViewModels of the sign-in, the recipes, the planner, the shopping list, the profile and the notifications. The app opens on the sign-in (`.auth`), whose session is in memory, so every start asks again. Tervező shows the coming seven days (`.planner`) from a
   sample week in memory, and past days seven at a time; planning is not built yet. Bevásárlás
-  (`.shopping`) builds its list from that week, with check marks and manual items in memory. `.domain`
+  (`.shopping`) builds its list from that week, merged by ingredient, with check marks and manual items in memory. `.domain`
   holds the `Result` and error types, the domain models, the recipe check and the category and unit
   labels. Profil (`.profile`) shows a sample
   user and creates, shares and joins a household in memory; its row "Receptek" opens the recipe collection (`.recipes`): search,

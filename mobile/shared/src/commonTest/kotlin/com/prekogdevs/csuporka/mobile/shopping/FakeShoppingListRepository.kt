@@ -19,6 +19,9 @@ internal class FakeShoppingListRepository : ShoppingListRepository {
 
     var list: Result<ShoppingList, DataError> = Result.Success(shoppingList())
     var checking: EmptyResult<DataError> = Result.Success(Unit)
+
+    /** Items that answer with their own result instead of [checking]. */
+    val checkingOf = mutableMapOf<ShoppingItemId, EmptyResult<DataError>>()
     var adding: Result<ShoppingItem.Manual, DataError> = Result.Error(DataError.Server)
     var removal: EmptyResult<DataError> = Result.Success(Unit)
     var holdList: CompletableDeferred<Unit>? = null
@@ -39,7 +42,7 @@ internal class FakeShoppingListRepository : ShoppingListRepository {
 
     override suspend fun setChecked(id: ShoppingItemId, checked: Boolean): EmptyResult<DataError> {
         checks += id to checked
-        val answer = checking
+        val answer = checkingOf[id] ?: checking
         holdSave?.await()
         return answer
     }
@@ -65,19 +68,19 @@ internal fun shoppingItemId(number: Int) =
 internal fun manualItem(number: Int, text: String, checked: Boolean = false) =
     ShoppingItem.Manual(shoppingItemId(number), checked, text)
 
-/** 500 g of the ingredient [name] of the recipe number [recipe]. */
-internal fun recipeItem(number: Int, name: String, recipe: Int = 1, checked: Boolean = false) =
+/** [quantity] g of the ingredient [name] of the recipe number [recipe]. */
+internal fun recipeItem(number: Int, name: String, recipe: Int = 1, checked: Boolean = false, quantity: String = "500") =
     ShoppingItem.FromRecipe(
         id = shoppingItemId(number),
         checked = checked,
         recipeId = recipeId(recipe),
-        ingredient = IngredientLine("500", MeasurementUnit.GRAM, name),
+        ingredient = IngredientLine(quantity, MeasurementUnit.GRAM, name),
     )
 
 /** A recipe planned for these days of December 2026. */
 internal fun shoppingRecipe(number: Int, name: String, vararg days: Int, description: String = "") =
     ShoppingRecipe(recipeId(number), name, description, days.map { LocalDate(2026, 12, it) })
 
-/** The list of December 5-11, as in Figma 5.1. */
+/** The list of December 5-11. */
 internal fun shoppingList(recipes: List<ShoppingRecipe> = emptyList(), vararg items: ShoppingItem) =
     ShoppingList(LocalDate(2026, 12, 5), LocalDate(2026, 12, 11), recipes, items.toList())
