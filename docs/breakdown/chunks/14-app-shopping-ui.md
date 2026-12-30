@@ -39,5 +39,4 @@ Generate a stored shopping list from planned meals; recipe headings with ingredi
 - UI chunks build screens, ViewModels and the feature's repository interface on the app's domain models, tested with test doubles. There is no fake API layer (decided 2026-12-17)
 
 ## Open questions for the deep-dive session
-- Which days the list covers (displayed 7 days? upcoming days only?)
-- Regeneration when the plan changes
+None. Settled in `openspec/changes/app-shopping-ui/decisions.md`: today and the next six days (D2), and what an update keeps (D3). The tablet layout comes with `app-recipes-tablet` (D11).

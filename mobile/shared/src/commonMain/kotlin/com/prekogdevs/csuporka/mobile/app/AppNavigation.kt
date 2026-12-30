@@ -31,9 +31,11 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.AppNavRail
 import com.prekogdevs.csuporka.mobile.designsystem.component.NavPlacement
 import com.prekogdevs.csuporka.mobile.planner.PlannerGraph
 import com.prekogdevs.csuporka.mobile.planner.plannerGraph
+import com.prekogdevs.csuporka.mobile.profile.ScannerRoute
 import com.prekogdevs.csuporka.mobile.profile.profileGraph
 import com.prekogdevs.csuporka.mobile.recipes.RecipeFormRoute
 import com.prekogdevs.csuporka.mobile.recipes.RecipeListRoute
+import com.prekogdevs.csuporka.mobile.recipes.openRecipe
 import com.prekogdevs.csuporka.mobile.recipes.recipesScreens
 import com.prekogdevs.csuporka.mobile.shopping.shoppingGraph
 import org.jetbrains.compose.resources.stringResource
@@ -58,7 +60,8 @@ internal fun AppNavigation(
     val selectedTab = TopLevelTab.entries.firstOrNull { tab ->
         destination?.hierarchy?.any { it.hasRoute(tab.graph::class) } == true
     }
-    // A task, which the user finishes or cancels, covers the tabs.
+    // A task, which the user finishes or cancels, covers the tabs; the scanner the system bars too.
+    val isFullScreen = destination?.hasRoute<ScannerRoute>() == true
     val isTask = destination?.hasRoute<RecipeFormRoute>() == true
     val isWide = LocalWindowInfo.current.containerDpSize.width >= RailFromWidth
 
@@ -67,10 +70,21 @@ internal fun AppNavigation(
     val screens = remember(navController) {
         movableContentOf { contentModifier: Modifier ->
             NavHost(navController = navController, startDestination = PlannerGraph, modifier = contentModifier) {
-                plannerGraph(extraDestinations)
-                shoppingGraph()
+                plannerGraph(
+                    onRecipeClick = navController::openRecipe,
+                    extraDestinations = {
+                        recipesScreens(navController)
+                        extraDestinations()
+                    },
+                )
+                shoppingGraph(
+                    onOpenPlanner = { navController.selectTab(TopLevelTab.PLANNER, TopLevelTab.SHOPPING) },
+                )
                 profileGraph(
+                    navController = navController,
                     onOpenRecipes = { navController.navigate(RecipeListRoute) { launchSingleTop = true } },
+                    // Until there is a sign-in screen to go to.
+                    onAccountDeleted = { navController.selectTab(TopLevelTab.PLANNER, TopLevelTab.PROFILE) },
                     extraDestinations = { recipesScreens(navController) },
                 )
             }
@@ -78,7 +92,9 @@ internal fun AppNavigation(
     }
     val onSelect = { tab: TopLevelTab -> navController.selectTab(tab, selectedTab) }
 
-    if (isTask) {
+    if (isFullScreen) {
+        screens(modifier.fillMaxSize())
+    } else if (isTask) {
         Box(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             screens(Modifier.fillMaxSize())
         }

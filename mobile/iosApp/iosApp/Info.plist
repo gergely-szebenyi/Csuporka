@@ -9,5 +9,7 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
+	<key>NSCameraUsageDescription</key>
+	<string>A kamera a háztartásod meghívójának QR-kódját olvassa be.</string>
 </dict>
 </plist>

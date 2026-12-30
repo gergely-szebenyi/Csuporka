@@ -52,13 +52,13 @@ private val WaveBelowBaseline = 2.75.dp
 
 /**
  * A recipe on the shopping list that has no ingredients, only a link (Figma "Link Entry"): the
- * clip in the margin, the [description], and the [url] with the link icon and a wavy underline.
+ * clip in the margin, the [description], if any, and the [url] with the link icon and a wavy underline.
  * The whole entry is one button, at least 48 high (D36). It takes the full width and keeps the
  * Figma margins itself (78 at the start, 16 at the end).
  */
 @Composable
 internal fun AppLinkEntry(
-    description: String,
+    description: String?,
     url: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -85,7 +85,9 @@ internal fun AppLinkEntry(
             modifier = Modifier.size(ClipSize),
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.space4)) {
-            Text(text = description, style = CsuporkaTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            if (description != null) {
+                Text(text = description, style = CsuporkaTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(LinkGap), verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     painter = painterResource(CsuporkaIcons.link),

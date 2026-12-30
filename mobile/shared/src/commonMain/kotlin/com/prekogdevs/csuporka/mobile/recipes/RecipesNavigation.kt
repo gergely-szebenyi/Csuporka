@@ -21,7 +21,8 @@ internal data class RecipeDetailRoute(val recipeId: String)
 internal data class RecipeFormRoute(val recipeId: String? = null)
 
 /**
- * Adds the recipe screens to the graph of the tab they open in.
+ * Adds the recipe screens to the graph of the tab they open in: Profil for the collection, Tervező
+ * for a planned recipe. Each tab finds its own copy of a route first.
  *
  * Going back names the screen to leave, so a second tap on the back button, while the screen is
  * still disappearing, does not leave the next one too.
@@ -31,9 +32,7 @@ internal fun NavGraphBuilder.recipesScreens(navController: NavHostController) {
         RecipeListRoot(
             onBackClick = { navController.popBackStack<RecipeListRoute>(inclusive = true) },
             onAddClick = { navController.navigate(RecipeFormRoute()) { launchSingleTop = true } },
-            onRecipeClick = { id ->
-                navController.navigate(RecipeDetailRoute(id.value.toString())) { launchSingleTop = true }
-            },
+            onRecipeClick = navController::openRecipe,
         )
     }
     composable<RecipeDetailRoute> { entry ->
@@ -42,7 +41,12 @@ internal fun NavGraphBuilder.recipesScreens(navController: NavHostController) {
             recipeId = RecipeId(Uuid.parse(recipeId)),
             onBackClick = { navController.popBackStack<RecipeDetailRoute>(inclusive = true) },
             onEditClick = { navController.navigate(RecipeFormRoute(recipeId)) { launchSingleTop = true } },
-            onBackToList = { navController.popBackStack<RecipeListRoute>(inclusive = false) },
+            onBackToList = {
+                // A recipe opened from the planner has no collection below it.
+                if (!navController.popBackStack<RecipeListRoute>(inclusive = false)) {
+                    navController.popBackStack<RecipeDetailRoute>(inclusive = true)
+                }
+            },
         )
     }
     composable<RecipeFormRoute> { entry ->
@@ -51,4 +55,9 @@ internal fun NavGraphBuilder.recipesScreens(navController: NavHostController) {
             onClose = { navController.popBackStack<RecipeFormRoute>(inclusive = true) },
         )
     }
+}
+
+/** Opens a recipe's details in the current tab. */
+internal fun NavHostController.openRecipe(id: RecipeId) {
+    navigate(RecipeDetailRoute(id.value.toString())) { launchSingleTop = true }
 }

@@ -37,9 +37,9 @@ Create household, QR invite tokens, join with merge of recipes, plan and shoppin
 - Only a user in their personal (solo) household can join another; a member of a multi-person household cannot (decided 2026-12-06 in design review). The join endpoint rejects it
 
 ## Open questions for the deep-dive session
-- Plan merge rule when both households have meals on the same day
+- ~~Plan merge rule when both households have meals on the same day~~ The target household's recipe stays (Figma 6.6, `app-household-ui` D8)
 - What happens to household data when the last member deletes their account
-- Invite token lifetime and reuse
+- ~~Invite token lifetime and reuse~~ It does not expire, and several people may use it (`app-household-ui` D6)
 
 ## Notes from `api-conventions`
 - Account deletion ends every session of the user (`openspec/specs/contract/api-auth-tokens`, "Account deletion ends every session")
@@ -58,3 +58,7 @@ Create household, QR invite tokens, join with merge of recipes, plan and shoppin
 ## Notes from `be-profile`
 - Members' names are in `identity.users.name` and can be `NULL`; nobody else's email address is shown (design 6.2 has names only)
 - Move a user with `UserRepository.save`: it changes only the household, also while the user is signing in
+
+## Notes from `app-household-ui`
+- The app needs, before a join, the invited household's name and members from the invite code, and a "not found" for an unknown code
+- A member's name can be `null`; the app has to know which member is the user

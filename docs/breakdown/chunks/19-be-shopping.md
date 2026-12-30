@@ -45,3 +45,6 @@ Generate and store the household shopping list from planned meals (with/without 
 
 ## Notes from `be-recipes`
 - Deleting a recipe must also remove its items from the shopping list (`openspec/specs/contract/domain-recipe`, "Deleting a recipe removes its uses"), with the mechanism `be-planner` chose
+
+## Notes from `app-shopping-ui`
+- What the app expects (`openspec/changes/app-shopping-ui/decisions.md`): the list covers today and the next six days; loading it brings it up to date with the plan (D2); an unchanged ingredient keeps its check mark and manual items stay (D3); the planned recipes come with description and days, also without ingredients (D6); manual items are deleted by a set of IDs (D8)

@@ -17,7 +17,7 @@ Four OpenSpec changes, in this order (D1 in `openspec/changes/app-recipes-ui/dec
 1. `app-recipes-ui`: the collection with its search, a recipe's details with its links, deleting. It shows 14 sample recipes from memory until `app-recipes-connect`.
 2. `app-recipes-form`: adding and editing a recipe with the unit picker, and the buttons that lead there.
 3. `app-recipes-picker`: the recipe picker for `app-assign-ui`, and sheets as cards on a tablet. Nothing opens the picker until `app-assign-ui`.
-4. `app-recipes-tablet`: list and details side by side on a tablet, before wave 3 ends.
+4. `app-recipes-tablet`: list and details side by side on a tablet, before wave 3 ends. It also brings the shopping list's tablet layout and the list beside the planner (D11 in `openspec/changes/app-shopping-ui/decisions.md`).
 
 ## In scope
 - Household recipe collection screen (opened from Profile)

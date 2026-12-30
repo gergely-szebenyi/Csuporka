@@ -17,6 +17,7 @@ android-compileSdkMinor = "1"
 android-minSdk = "28"
 android-targetSdk = "37"
 androidx-activity = "1.13.1"
+androidx-camera = "1.6.1"
 androidx-compose = "1.13.0"
 androidx-lifecycle = "2.11.1"
 androidx-testRunner = "1.7.0"
@@ -27,6 +28,8 @@ navigationCompose = "2.10.0"
 navigationEvent = "1.1.0"
 ktor = "3.6.3"
 kotlinxCoroutines = "1.11.0"
+mlkitBarcodeScanning = "17.3.0"
+qrose = "1.1.2"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
@@ -72,6 +75,11 @@ compose-components-resources = { module = "org.jetbrains.compose.components:comp
 compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
 androidx-testRunner = { module = "androidx.test:runner", version.ref = "androidx-testRunner" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-camera" }
+androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-camera" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "androidx-camera" }
+mlkit-barcodeScanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkitBarcodeScanning" }
+qrose = { module = "io.github.alexzhirkevich:qrose", version.ref = "qrose" }
 compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "composeMultiplatform" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 navigationEvent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationEvent" }

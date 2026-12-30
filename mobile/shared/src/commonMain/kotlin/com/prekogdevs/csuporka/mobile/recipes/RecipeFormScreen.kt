@@ -45,6 +45,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.AppButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppCloseTopBar
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppDialog
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppEmptyState
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoadFailed
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoading
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppNote
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppPage
@@ -189,7 +190,7 @@ internal fun RecipeFormScreen(
                     title = stringResource(Res.string.recipe_gone_title),
                     body = stringResource(Res.string.recipe_gone_body),
                 )
-                else -> RecipeLoadFailed(
+                else -> AppLoadFailed(
                     title = stringResource(Res.string.recipe_load_failed),
                     error = state.loadError,
                     onRetryClick = { onAction(RecipeFormAction.OnRetryClick) },

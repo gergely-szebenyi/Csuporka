@@ -36,4 +36,4 @@ Real shopping list data source and mapping; generation, regeneration, manual ite
 - No offline caching: every screen fetches from the backend and reloads on deliberate refresh
 
 ## Open questions for the deep-dive session
-- Check-off latency: optimistic update vs. wait for the response
+None. The app shows a check mark before it is saved (D5 in `openspec/changes/app-shopping-ui/decisions.md`).

@@ -106,6 +106,11 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.camera.camera2)
+            implementation(libs.androidx.camera.compose)
+            implementation(libs.androidx.camera.lifecycle)
+            implementation(libs.mlkit.barcodeScanning)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
@@ -129,6 +134,7 @@ kotlin {
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.contentNegotiation)
             implementation(libs.ktor.serialization.kotlinxJson)
+            implementation(libs.qrose)
             implementation("com.prekogdevs.csuporka:contract")
         }
         commonTest.dependencies {

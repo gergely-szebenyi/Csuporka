@@ -148,3 +148,28 @@ Mit használunk a projektben, és miért, egy-egy mondatban, a breakdown hullám
 - **`WindowInsets` (ablakszegélyek):** a rendszersávok és a billentyűzet helye; amit egy külső elem már kihagyott, azt a belső nem hagyja ki még egyszer.
 - **Egyedi mérés (`Modifier.layout`):** mi döntjük el, mekkora legyen egy elem; így nem ugrál a kártya, amikor a keresés rövidíti a listát.
 - **Állapot kiemelése (state hoisting):** az állapotot feljebb tartjuk, így megmarad, ha alatta kicserélődik a felület.
+
+### App (`app-planner-week`)
+
+- ⭐ **Származtatott állapot tiszta függvénnyel:** a tervből egyszerű Kotlin függvény számolja ki a hét napot és a változatosságot, ezért képernyő nélkül is tesztelhető.
+- ⭐ **Kié az óra:** a „ma” a szervertől jön, mert a telefon órája vagy időzónája eltérhet.
+- **Beágyazott navigációs gráf:** ugyanaz a receptképernyő két fülben is benne van, és mindkettőnek saját visszalépési sora van.
+- **Szemantika egyesítése (`clearAndSetSemantics`):** a képernyőolvasó egy sort egyetlen mondatként olvas fel, a rajzolt részletek nélkül.
+- **Tördelő elrendezés (`FlowRow`):** ami nagy betűnél nem fér ki egy sorba, a következőben folytatódik.
+
+### App (`app-shopping-ui`)
+
+- ⭐ **Optimista frissítés:** a pipa rögtön megjelenik, a mentés a háttérben fut, és hiba esetén visszavonjuk.
+- ⭐ **Versenyhelyzet az appban:** egy korábban indult betöltés régebbi adattal érkezhet meg, ezért nem írhatja felül a közben mentett pipát.
+- **`Mutex`:** egyszerre csak egy korutint enged tovább, így egy tétel gyors ki-be pipálása sorrendben mentődik.
+- **Toast (Snackbar):** rövid üzenet, amely magától eltűnik; olyan hibához való, amelyik nem állítja meg a felhasználót.
+
+### App (`app-household-ui`)
+
+- ⭐ **`expect` / `actual`:** a közös kód csak megnevezi, mire van szüksége (kamera, engedély), és mindkét platform a saját módján valósítja meg.
+- ⭐ **Futásidejű engedély:** a kamerát használat előtt kell elkérni, és az appnak elutasítás után is működnie kell.
+- ⭐ **Eredmény visszaadása képernyők között (`SavedStateHandle`):** a beolvasó a kódot az őt megnyitó képernyőnél hagyja, amely visszatéréskor kiolvassa.
+- **Natív nézet a Compose-ban (`UIKitView`):** az iOS saját kameraképe a közös felületbe ágyazva jelenik meg.
+- **Életciklushoz kötött erőforrás:** a kamera csak addig megy, amíg a képernyő látszik, különben melegít és más app nem kapja meg.
+- **QR-kód hibajavítása:** a kódban tartalék adat van, ezért akkor is olvasható, ha a közepét kitakarja a logó.
+- **Slot (tartalom paraméterként):** a képernyő kívülről kapja a kameraképet, így a teszt egy szöveget tesz a helyére.

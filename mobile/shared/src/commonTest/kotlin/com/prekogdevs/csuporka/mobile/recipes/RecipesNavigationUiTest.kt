@@ -24,7 +24,7 @@ import com.prekogdevs.csuporka.mobile.app.ShellContent
 import com.prekogdevs.csuporka.mobile.app.TABLET_WIDTH_DP
 import com.prekogdevs.csuporka.mobile.app.TopLevelTab
 import com.prekogdevs.csuporka.mobile.app.appModules
-import com.prekogdevs.csuporka.mobile.app.placeholder
+import com.prekogdevs.csuporka.mobile.app.firstScreen
 import com.prekogdevs.csuporka.mobile.app.string
 import com.prekogdevs.csuporka.mobile.app.tab
 import com.prekogdevs.csuporka.mobile.resources.Res
@@ -64,7 +64,7 @@ class RecipesNavigationUiTest {
         onNodeWithText(COUNT).assertIsDisplayed()
 
         back()
-        placeholder(TopLevelTab.PROFILE).assertIsDisplayed()
+        firstScreen(TopLevelTab.PROFILE).assertIsDisplayed()
     }
 
     @Test
@@ -175,7 +175,7 @@ class RecipesNavigationUiTest {
     private fun ComposeUiTest.openCollection(widthDp: Int = NARROW_WIDTH_DP) {
         setContent { ShellContent(widthDp = widthDp, onNavController = {}) }
         tab(TopLevelTab.PROFILE).performClick()
-        onNodeWithText("Receptek").performClick()
+        onNodeWithText("Receptek").performScrollTo().performClick()
     }
 
     private fun ComposeUiTest.openRecipe(name: String) {

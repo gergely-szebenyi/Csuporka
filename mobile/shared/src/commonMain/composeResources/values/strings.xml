@@ -31,6 +31,11 @@
     <string name="designsystem_close">Bezárás</string>
     <string name="designsystem_refreshing">Frissítés…</string>
 
+    <!-- Why something could not be loaded, and the button that tries again. -->
+    <string name="designsystem_retry">Újrapróbálás</string>
+    <string name="designsystem_failed_connection">Úgy tűnik, nincs internetkapcsolat. Ha újra van, próbáld meg még egyszer.</string>
+    <string name="designsystem_failed_other">Valami hiba történt. Próbáld meg egy kicsit később.</string>
+
     <!-- Recipe collection. -->
     <string name="recipes_title">Receptek</string>
     <string name="recipes_count">%1$d recept a háztartásban</string>
@@ -92,8 +97,146 @@
     <string name="recipe_form_discard_cancel">Folytatom</string>
     <string name="recipe_form_discard_confirm">Elvetem</string>
 
-    <!-- Why the recipes or a recipe could not be loaded. -->
-    <string name="recipes_retry">Újrapróbálás</string>
-    <string name="recipes_failed_connection">Úgy tűnik, nincs internetkapcsolat. Ha újra van, próbáld meg még egyszer.</string>
-    <string name="recipes_failed_other">Valami hiba történt. Próbáld meg egy kicsit később.</string>
+    <!-- Planner. -->
+    <string name="planner_title">Ez a hét</string>
+    <string name="planner_loading">Betöltjük a hetet…</string>
+    <string name="planner_load_failed">Most nem érjük el a heti tervet</string>
+    <string name="planner_refresh_failed">Nem sikerült frissíteni a hetet, lehet, hogy közben változott.</string>
+    <string name="planner_today">ma</string>
+    <string name="planner_todays_lunch">mai ebéd</string>
+    <string name="planner_add_recipe">Recept hozzáadása</string>
+    <string name="planner_no_recipe">nincs recept</string>
+    <string name="planner_next_week">Jövő hét</string>
+    <string name="planner_window_end">egy hétre előre lehet tervezni</string>
+    <string name="planner_variety">Változatosság</string>
+    <!-- Read by screen readers after a category's name. -->
+    <string name="planner_variety_covered">van a tervben</string>
+    <string name="planner_variety_missing">hiányzik</string>
+    <string name="planner_variety_not_planned">még nincs terv</string>
+
+    <!-- Shopping list. -->
+    <string name="shopping_title">Bevásárlólista</string>
+    <!-- dec. 5–11., a tervből -->
+    <string name="shopping_dates">%1$s, a tervből</string>
+    <string name="shopping_loading">Betöltjük a listát…</string>
+    <string name="shopping_load_failed">Most nem érjük el a bevásárlólistát</string>
+    <string name="shopping_refresh_failed">Nem sikerült frissíteni a listát, lehet, hogy közben változott.</string>
+    <string name="shopping_empty_title">Üres a kosár</string>
+    <string name="shopping_empty_body">A bevásárlólista a mai és a következő 6 nap receptjeiből készül. Tervezz be egy receptet, és itt lesznek a hozzávalók.</string>
+    <string name="shopping_empty_action">Tervező megnyitása</string>
+    <string name="shopping_no_ingredients">Nincs hozzávalólista.</string>
+    <string name="shopping_check_failed">Nem sikerült menteni a pipát. Próbáld újra.</string>
+    <string name="shopping_manual_title">Saját tételek</string>
+    <string name="shopping_manual_new">Új tétel</string>
+    <string name="shopping_manual_label">Mit kell venni?</string>
+    <string name="shopping_manual_add">Hozzáadás</string>
+    <string name="shopping_manual_add_failed">Nem sikerült hozzáadni. Próbáld újra.</string>
+    <string name="shopping_manual_limit">Legfeljebb 100 saját tétel lehet a listán. Törölj a kipipáltak közül.</string>
+    <string name="shopping_manual_too_long">Legfeljebb 100 karakter lehet.</string>
+    <string name="shopping_manual_remove_checked">Kipipáltak törlése</string>
+    <string name="shopping_manual_remove_failed">Nem sikerült törölni a tételeket. Próbáld újra.</string>
+
+    <!-- Dates. The weekdays start on Monday. -->
+    <!-- Szombat, december 5. -->
+    <string name="date_full">%1$s, %2$s %3$d.</string>
+    <!-- dec. 7–13. -->
+    <string name="date_range_one_month">%1$s %2$d–%3$d.</string>
+    <!-- dec. 28. – jan. 3. -->
+    <string name="date_range_two_months">%1$s %2$d. – %3$s %4$d.</string>
+    <string-array name="date_weekdays">
+        <item>Hétfő</item>
+        <item>Kedd</item>
+        <item>Szerda</item>
+        <item>Csütörtök</item>
+        <item>Péntek</item>
+        <item>Szombat</item>
+        <item>Vasárnap</item>
+    </string-array>
+    <string-array name="date_weekdays_short">
+        <item>H</item>
+        <item>K</item>
+        <item>Sze</item>
+        <item>Cs</item>
+        <item>P</item>
+        <item>Szo</item>
+        <item>V</item>
+    </string-array>
+    <string-array name="date_months">
+        <item>január</item>
+        <item>február</item>
+        <item>március</item>
+        <item>április</item>
+        <item>május</item>
+        <item>június</item>
+        <item>július</item>
+        <item>augusztus</item>
+        <item>szeptember</item>
+        <item>október</item>
+        <item>november</item>
+        <item>december</item>
+    </string-array>
+    <string-array name="date_months_short">
+        <item>jan.</item>
+        <item>febr.</item>
+        <item>márc.</item>
+        <item>ápr.</item>
+        <item>máj.</item>
+        <item>jún.</item>
+        <item>júl.</item>
+        <item>aug.</item>
+        <item>szept.</item>
+        <item>okt.</item>
+        <item>nov.</item>
+        <item>dec.</item>
+    </string-array>
+
+    <string name="profile_no_name">Névtelen felhasználó</string>
+    <string name="profile_provider_google">Google-fiók</string>
+    <string name="profile_provider_apple">Apple-fiók</string>
+    <string name="profile_loading">Betöltjük a profilodat…</string>
+    <string name="profile_load_failed">Most nem érjük el a profilodat</string>
+    <string name="profile_refresh_failed">Nem sikerült frissíteni a profilt, lehet, hogy közben változott.</string>
+    <string name="profile_delete">Fiók törlése</string>
+    <string name="profile_delete_title">Törlöd a fiókodat?</string>
+    <string name="profile_delete_body_shared">A fiókod és a bejelentkezésed végleg törlődik. A közös háztartás receptjei a többi tagnál megmaradnak.</string>
+    <string name="profile_delete_body_personal">A fiókod, a recepteid, a terved és a bevásárlólistád végleg törlődik.</string>
+    <string name="profile_delete_cancel">Mégse</string>
+    <string name="profile_delete_failed">Nem sikerült törölni a fiókodat. Próbáld újra.</string>
+    <string name="household_title">Háztartás</string>
+    <string name="household_personal">Most egyedül használod. Hozz létre közös háztartást, vagy csatlakozz egy meglévőhöz.</string>
+    <string name="household_member_count">%1$d tag</string>
+    <string name="household_member_no_name">Névtelen</string>
+    <string name="household_create">Háztartás létrehozása</string>
+    <string name="household_join">Csatlakozás QR-kóddal</string>
+    <string name="household_invite">Meghívás QR-kóddal</string>
+    <string name="household_create_title">Közös háztartás</string>
+    <string name="household_create_body">Adj nevet a háztartásnak. A receptjeid és a terved is átkerül.</string>
+    <string name="household_name_label">Háztartás neve</string>
+    <string name="household_name_hint">A tagok ezt látják majd a profiljukban.</string>
+    <string name="household_name_too_long">Legfeljebb 50 karakter lehet.</string>
+    <string name="household_create_confirm">Létrehozás</string>
+    <string name="household_create_failed">Nem sikerült létrehozni a háztartást. Próbáld újra.</string>
+    <string name="invite_title">Meghívás</string>
+    <string name="invite_body">Mutasd meg ezt a kódot annak, akit meghívsz. Ő a Profil > Csatlakozás QR-kóddal menüben olvassa be.</string>
+    <string name="invite_qr_description">Meghívó QR-kód: %1$s</string>
+    <string name="invite_loading">Betöltjük a meghívót…</string>
+    <string name="invite_load_failed">Most nem érjük el a meghívót</string>
+    <string name="scanner_title">Olvasd be a meghívót</string>
+    <string name="scanner_body">Irányítsd a kamerát a másik telefonon látható QR-kódra.</string>
+    <string name="scanner_not_an_invite">Ez nem Csuporka-meghívó.</string>
+    <string name="scanner_unknown_invite">Ez a meghívó nem érvényes. Kérj egy újat.</string>
+    <string name="scanner_check_failed">Nem sikerült ellenőrizni a meghívót. Rögtön újra próbáljuk.</string>
+    <string name="scanner_permission_title">Engedélyezd a kamerát</string>
+    <string name="scanner_permission_body">A meghívó QR-kódját a kamerával tudjuk beolvasni. A telefon beállításaiban engedélyezheted.</string>
+    <string name="scanner_permission_settings">Beállítások megnyitása</string>
+    <string name="scanner_no_camera">Nem sikerült elindítani a kamerát.</string>
+    <string name="join_label">Meghívó</string>
+    <string name="join_title">Csatlakozol a %1$s háztartáshoz?</string>
+    <string name="join_merge_recipes">A %1$d recepted, a terved és a bevásárlólistád átkerül a közös háztartásba. Ha egy napra mindkettőtöknek van receptje, a %2$s receptje marad.</string>
+    <string name="join_merge_no_recipes">A terved és a bevásárlólistád átkerül a közös háztartásba. Ha egy napra mindkettőtöknek van receptje, a %1$s receptje marad.</string>
+    <string name="join_no_leaving">Háztartásból kilépni később nem lehet.</string>
+    <string name="join_confirm">Csatlakozás</string>
+    <string name="join_cancel">Mégse</string>
+    <string name="join_failed">Nem sikerült csatlakozni. Próbáld újra.</string>
+    <string name="join_invite_failed">Nem sikerült betölteni a meghívót. Olvasd be újra.</string>
 </resources>

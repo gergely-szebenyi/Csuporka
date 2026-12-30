@@ -3,6 +3,7 @@ package com.prekogdevs.csuporka.mobile.planner
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeId
 import kotlinx.serialization.Serializable
 
 /** The graph of the Tervező tab. */
@@ -14,12 +15,15 @@ data object PlannerGraph
 data object PlannerRoute
 
 /**
- * Adds the Tervező tab's screens to the navigation graph.
- * [extraDestinations] are added inside the tab's graph; only tests pass them.
+ * Adds the Tervező tab's screens to the navigation graph. A tap on a planned day calls
+ * [onRecipeClick]. [extraDestinations] are added inside the tab's graph.
  */
-fun NavGraphBuilder.plannerGraph(extraDestinations: NavGraphBuilder.() -> Unit = {}) {
+internal fun NavGraphBuilder.plannerGraph(
+    onRecipeClick: (RecipeId) -> Unit,
+    extraDestinations: NavGraphBuilder.() -> Unit = {},
+) {
     navigation<PlannerGraph>(startDestination = PlannerRoute) {
-        composable<PlannerRoute> { PlannerPlaceholderScreen() }
+        composable<PlannerRoute> { PlannerRoot(onRecipeClick) }
         extraDestinations()
     }
 }

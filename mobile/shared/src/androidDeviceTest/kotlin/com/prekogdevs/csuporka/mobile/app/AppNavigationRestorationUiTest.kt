@@ -8,7 +8,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
 
 /**
  * Android only: Compose Multiplatform 1.13.0 does not implement [StateRestorationTester] on iOS,
@@ -19,6 +23,16 @@ class AppNavigationRestorationUiTest {
 
     private lateinit var navController: NavHostController
 
+    @BeforeTest
+    fun setUp() {
+        startKoin { modules(appModules) }
+    }
+
+    @AfterTest
+    fun tearDown() {
+        stopKoin()
+    }
+
     @Test
     fun stateRestoration_keepsTheSelectedTabAndTheOpenSubScreen() = runComposeUiTest {
         val restorationTester = StateRestorationTester(this)
@@ -27,12 +41,12 @@ class AppNavigationRestorationUiTest {
         }
         openSubScreen { navController }
         tab(TopLevelTab.SHOPPING).performClick()
-        placeholder(TopLevelTab.SHOPPING).assertIsDisplayed()
+        firstScreen(TopLevelTab.SHOPPING).assertIsDisplayed()
 
         restorationTester.emulateSaveAndRestore()
 
         tab(TopLevelTab.SHOPPING).assertIsSelected()
-        placeholder(TopLevelTab.SHOPPING).assertIsDisplayed()
+        firstScreen(TopLevelTab.SHOPPING).assertIsDisplayed()
         tab(TopLevelTab.PLANNER).performClick()
         onNodeWithText(SUB_SCREEN_TEXT).assertIsDisplayed()
     }

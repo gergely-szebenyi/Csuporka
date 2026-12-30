@@ -11,6 +11,7 @@ import com.prekogdevs.csuporka.mobile.resources.decor_avatar_ring
 import com.prekogdevs.csuporka.mobile.resources.decor_nav_underline
 import com.prekogdevs.csuporka.mobile.resources.decor_sheet_handle
 import com.prekogdevs.csuporka.mobile.resources.decor_squiggle
+import com.prekogdevs.csuporka.mobile.resources.decor_tape
 import com.prekogdevs.csuporka.mobile.resources.icon_apple
 import com.prekogdevs.csuporka.mobile.resources.icon_back
 import com.prekogdevs.csuporka.mobile.resources.icon_bell
@@ -122,6 +123,8 @@ internal object CsuporkaIcons {
         val avatarRing: DrawableResource = Res.drawable.decor_avatar_ring
         /** Decor/Sheet Handle */
         val sheetHandle: DrawableResource = Res.drawable.decor_sheet_handle
+        /** The tape of the Today Row's sticky note; draw it in the tape color. */
+        val tape: DrawableResource = Res.drawable.decor_tape
     }
 
     /** The states of the Box Mark component. */

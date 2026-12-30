@@ -12,6 +12,11 @@
 ## Goal
 Home screen: 7-day view with today highlighted at the top, indefinite backwards scrolling, one-week-ahead limit, assigned recipe or empty state per day, variety chips for the displayed 7 days, pull-to-refresh.
 
+## Split
+Two OpenSpec changes, in this order (D1 in `openspec/changes/app-planner-week/decisions.md`):
+1. `app-planner-week`: the seven days from today, the variety block, opening a planned recipe. It shows a sample week from memory until `app-planner-connect`.
+2. `app-planner-history`: scrolling back to past days, with the Earlier Hint and a variety block that follows the shown days.
+
 ## In scope
 - Home screen: 7 days displayed, today highlighted at the top
 - Indefinite backwards scrolling (history by date range, `openspec/specs/contract/api-conventions`, "Lists are returned whole")

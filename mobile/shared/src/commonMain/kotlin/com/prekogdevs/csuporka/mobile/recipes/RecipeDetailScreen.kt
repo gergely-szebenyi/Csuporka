@@ -37,6 +37,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.AppButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppDialog
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppEmptyState
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppIconButton
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoadFailed
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoading
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppNote
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppPage
@@ -143,7 +144,7 @@ internal fun RecipeDetailScreen(
                     actionVariant = ButtonVariant.Primary,
                     onActionClick = onBackToList,
                 )
-                else -> RecipeLoadFailed(
+                else -> AppLoadFailed(
                     title = stringResource(Res.string.recipe_load_failed),
                     error = state.loadError,
                     onRetryClick = { onAction(RecipeDetailAction.OnRetryClick) },
@@ -252,7 +253,7 @@ private fun descriptionText(description: ParsedDescription, onOpen: (String) -> 
 }
 
 /** Android throws when no app can open a web address; then nothing happens. */
-private fun UriHandler.openInBrowser(url: String) {
+internal fun UriHandler.openInBrowser(url: String) {
     try {
         openUri(url)
     } catch (_: IllegalArgumentException) {

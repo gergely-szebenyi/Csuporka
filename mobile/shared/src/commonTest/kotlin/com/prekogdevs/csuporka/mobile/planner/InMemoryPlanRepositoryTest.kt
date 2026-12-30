@@ -1,0 +1,73 @@
+package com.prekogdevs.csuporka.mobile.planner
+
+import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.isEqualTo
+import assertk.assertions.isInstanceOf
+import com.prekogdevs.csuporka.mobile.domain.plan.Plan
+import com.prekogdevs.csuporka.mobile.domain.result.DataError
+import com.prekogdevs.csuporka.mobile.domain.result.Result
+import com.prekogdevs.csuporka.mobile.recipes.FakeRecipeRepository
+import com.prekogdevs.csuporka.mobile.recipes.InMemoryRecipeRepository
+import kotlin.test.Test
+import kotlin.time.Clock
+import kotlin.time.Instant
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+
+class InMemoryPlanRepositoryTest {
+
+    private val recipes = InMemoryRecipeRepository()
+
+    private fun repository(now: String = "2026-12-05T10:00:00Z") = InMemoryPlanRepository(
+        recipes = recipes,
+        clock = object : Clock {
+            override fun now() = Instant.parse(now)
+        },
+    )
+
+    private fun Result<Plan, DataError>.plan(): Plan {
+        assertThat(this).isInstanceOf<Result.Success<Plan>>()
+        return (this as Result.Success).data
+    }
+
+    @Test
+    fun withoutDates_itGivesThePlanningWindow() = runTest {
+        val plan = repository().getPlan().plan()
+
+        assertThat(plan.today).isEqualTo(LocalDate(2026, 12, 5))
+        assertThat(plan.entries.map { it.date.day }).containsExactly(5, 6, 7, 8, 10)
+        assertThat(plan.entries.first().recipe.name).isEqualTo("Lencsefőzelék fasírttal")
+    }
+
+    @Test
+    fun withDates_itGivesOnlyThoseDays() = runTest {
+        val plan = repository().getPlan(LocalDate(2026, 12, 6), LocalDate(2026, 12, 8)).plan()
+
+        assertThat(plan.today).isEqualTo(LocalDate(2026, 12, 5))
+        assertThat(plan.entries.map { it.date.day }).containsExactly(6, 7, 8)
+    }
+
+    @Test
+    fun todayIsTheDayInBudapest() = runTest {
+        assertThat(repository(now = "2026-12-05T23:30:00Z").getPlan().plan().today).isEqualTo(LocalDate(2026, 12, 6))
+    }
+
+    @Test
+    fun deletedRecipe_leavesThePlan() = runTest {
+        val repository = repository()
+        val fish = repository.getPlan().plan().entries[1].recipe
+
+        recipes.deleteRecipe(fish.id)
+
+        assertThat(repository.getPlan().plan().entries.map { it.date.day }).containsExactly(5, 8, 10)
+    }
+
+    @Test
+    fun failureOfTheRecipes_isPassedOn() = runTest {
+        val failing = FakeRecipeRepository().apply { recipes = Result.Error(DataError.NoConnection) }
+
+        assertThat(InMemoryPlanRepository(failing, Clock.System).getPlan())
+            .isEqualTo(Result.Error(DataError.NoConnection))
+    }
+}

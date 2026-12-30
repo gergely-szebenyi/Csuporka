@@ -15,11 +15,10 @@ data object ShoppingRoute
 
 /**
  * Adds the Bevásárlás tab's screens to the navigation graph.
- * [extraDestinations] are added inside the tab's graph; only tests pass them.
+ * [onOpenPlanner] leads to the Tervező tab, where the list gets its recipes from.
  */
-fun NavGraphBuilder.shoppingGraph(extraDestinations: NavGraphBuilder.() -> Unit = {}) {
+internal fun NavGraphBuilder.shoppingGraph(onOpenPlanner: () -> Unit) {
     navigation<ShoppingGraph>(startDestination = ShoppingRoute) {
-        composable<ShoppingRoute> { ShoppingPlaceholderScreen() }
-        extraDestinations()
+        composable<ShoppingRoute> { ShoppingListRoot(onOpenPlanner) }
     }
 }

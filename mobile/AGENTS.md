@@ -60,7 +60,7 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - Navigation: JetBrains Navigation Compose with `@Serializable` routes. One `NavHost` with a
     nested graph per tab; each feature adds its screens inside its own `xGraph()` function.
   - Presentation: MVI with State, Action and Event, and the Root/Screen split
-    (`kmp-presentation-mvi`). The first feature chunk applies it; the placeholders have no
+    (`kmp-presentation-mvi`). The first feature chunk applies it; the first placeholders had no
     ViewModel.
   - Tabs Bevásárlás, Tervező and Profil, Tervező first. A bottom bar below 600dp, a navigation
     rail from 600dp; `app-design-system` gives them the Figma look.
@@ -158,18 +158,48 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - `RecipePickerSheet` asks what to cook on a day and gives the chosen recipe to its caller, which
     closes it. It shares `recipeRows` and `RecipeListViewModel` with the collection.
   - State that must survive the change between the two forms is remembered outside the sheet.
+- **Decided in `app-planner-week`** (decisions of that OpenSpec change):
+  - Today comes from `Plan.today`, never from the device's clock. Only `InMemoryPlanRepository`,
+    which stands in for the backend, reads the clock.
+  - Pure functions in `PlannerWeek.kt` turn a `Plan` into days and variety marks; the rows only
+    draw them.
+  - Date texts come from `PlannerDates.kt` and the `date_*` resources, not from the platform.
+  - The recipe screens are in the Tervező and the Profil graph, so a recipe opens in the tab it was
+    tapped in (`openRecipe`).
+  - `AppLoadFailed` is the state of every screen whose first load failed.
+- **Decided in `app-shopping-ui`** (decisions of that OpenSpec change):
+  - Asking for the shopping list brings it up to date with the plan; there is no button for it.
+  - A tap that should feel instant is shown before it is saved and taken back with a toast when
+    saving fails (`ShoppingListViewModel`). A load never overwrites a mark that is being saved.
+  - Manual items have no Figma design: a sheet from the top bar adds them.
+- **Decided in `app-household-ui`** (decisions of that OpenSpec change):
+  - QRose draws the invite's QR code. CameraX and ML Kit's bundled model read it on Android,
+    AVFoundation on iOS. The code holds `csuporka://invite/<invite code>` (`InviteLink.kt`).
+  - `QrScanner` and `rememberCameraAccess` are the only platform code; `ScannerScreen` around them
+    is common and takes the camera's picture as a slot, so tests use a fake one.
+  - The scanner fills the whole window. A screen that does so pads with
+    `WindowInsets.safeDrawing.asPaddingValues()`, not with `safeDrawingPadding()`.
+  - A screen gives its result back through the `savedStateHandle` of the entry that opened it
+    (`leaveInvite`).
+  - The rows "Értesítések" and "Kijelentkezés" of Figma 6.1 come with `app-notifications-ui` and
+    `app-auth-ui`. Until there is a sign-in screen, a deleted account leads to Tervező.
+  - To try the scanner on an emulator, start it with `-camera-back virtualscene
+    -virtualscene-poster table=<QR code>.png`, open the scanner and play the emulator's macro
+    `Walk_to_image_room` (`adb emu automation play <full path>`).
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
   and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
   `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds
   `:shared` as the framework `Shared`. Versions come from `../gradle/libs.versions.toml`; there is
   no catalog inside `mobile/`. `:shared` depends on `com.prekogdevs.csuporka:contract` in
   `commonMain`, built from `../contract`. Modules refer to each other through typesafe accessors
-  (`projects.shared`). The app shows the Figma Bottom Nav or Nav Rail with a placeholder screen per
-  tab on the paper. `.designsystem` holds the theme, the icons and the shared components. Koin
-  provides the `Environment`, the `HttpClient`, the `ApiClient` and the recipe screens' repository
-  and ViewModels. `.domain`
+  (`projects.shared`). The app shows the Figma Bottom Nav or Nav Rail on the paper. `.designsystem` holds the theme, the icons and the shared components. Koin
+  provides the `Environment`, the `HttpClient`, the `ApiClient` and the repositories and
+  ViewModels of the recipes, the planner, the shopping list and the profile. Tervező shows the coming seven days (`.planner`) from a
+  sample week in memory; past days and planning are not built yet. Bevásárlás
+  (`.shopping`) builds its list from that week, with check marks and manual items in memory. `.domain`
   holds the `Result` and error types, the domain models, the recipe check and the category and unit
-  labels. The Profil placeholder's row "Receptek" opens the recipe collection (`.recipes`): search,
+  labels. Profil (`.profile`) shows a sample
+  user and creates, shares and joins a household in memory; its row "Receptek" opens the recipe collection (`.recipes`): search,
   details, links, adding, editing and deleting, on sample recipes in memory. Nothing opens
   `RecipePickerSheet` until `app-assign-ui`. No screen calls the backend yet.
 - **Known conflicts with the skills:** `kmp-module-structure` prescribes `:composeApp`, `core:*`

@@ -23,6 +23,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppEmptyState
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoadFailed
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoading
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppMarginLine
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppNote
@@ -122,7 +123,7 @@ private fun PickerWithoutRecipes(state: RecipeListState, onRetryClick: () -> Uni
                 title = stringResource(Res.string.recipes_empty_title),
                 body = stringResource(Res.string.recipes_empty_body),
             )
-            state.error != null -> RecipeLoadFailed(
+            state.error != null -> AppLoadFailed(
                 title = stringResource(Res.string.recipes_load_failed),
                 error = state.error,
                 onRetryClick = onRetryClick,

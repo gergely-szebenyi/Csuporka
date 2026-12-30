@@ -37,4 +37,7 @@ Real household and account data sources; profile info, household creation, QR in
 
 ## Open questions for the deep-dive session
 - What the app reloads after joining a household
-- Invite errors the user sees (expired, already used, not allowed)
+- Invite errors the user sees: the app knows only an unknown invite, because invites do not expire (`app-household-ui` D6, D7)
+
+## Notes from `app-household-ui`
+- Implement `ProfileRepository` and `HouseholdRepository`, and delete `InMemoryAccountRepository`

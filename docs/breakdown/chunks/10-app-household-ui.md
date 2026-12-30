@@ -17,7 +17,7 @@ Profile screen with personal and household info, create household, generate invi
 - Create household
 - Generate invite QR code
 - Scan QR (camera permission, scanner on Android and iOS) and join with merge confirmation
-- Entry to the recipe collection: the row "Receptek", which the Profil placeholder already has (`app-recipes-ui` D3). Keep it when the real profile screen replaces the placeholder, and add the recipe count that Figma 6.1 shows
+- Entry to the recipe collection: the row "Receptek" with the recipe count that Figma 6.1 shows
 - Account deletion flow
 - Design components only this feature uses, from the Figma file's Design System page (`app-design-system` D2, D4): Avatar, Member, Profile Card, Dashed Box, QR Note
 
@@ -44,9 +44,10 @@ Profile screen with personal and household info, create household, generate invi
 - UI chunks build screens, ViewModels and the feature's repository interface on the app's domain models, tested with test doubles. There is no fake API layer (decided 2026-12-17)
 
 ## Open questions for the deep-dive session
-- QR scanning library per platform; QR generation library
-- Invite expiry/one-time use
-- What the user sees about merge conflicts
+Settled in `app-household-ui`:
+- Libraries: QRose draws the code; CameraX with ML Kit, and AVFoundation, read it (D5)
+- An invite does not expire, and several people may use it (D6)
+- On a day that both planned, the joined household's recipe stays, and the user is told so before joining (D8)
 
 ## Notes from `be-profile`
-- `GET /api/profile` gives the name, email and provider. The name and the email can both be `null`; what the Profile card shows then is decided here
+- `GET /api/profile` gives the name, email and provider. The name and the email can both be `null`; then the card says "Névtelen felhasználó" and leaves the address out (D3)

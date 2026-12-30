@@ -24,38 +24,52 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
 import com.prekogdevs.csuporka.mobile.designsystem.theme.LightColors
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
 
 @OptIn(ExperimentalTestApi::class)
 class AppNavigationUiTest {
 
     private lateinit var navController: NavHostController
 
+    @BeforeTest
+    fun setUp() {
+        startKoin { modules(appModules) }
+    }
+
+    @AfterTest
+    fun tearDown() {
+        stopKoin()
+    }
+
     @Test
-    fun launch_selectsTervezoAndShowsItsPlaceholder() = runComposeUiTest {
+    fun launch_selectsTervezoAndShowsThePlanner() = runComposeUiTest {
         setShell()
 
         tab(TopLevelTab.PLANNER).assertIsSelected()
         tab(TopLevelTab.SHOPPING).assertIsNotSelected()
         tab(TopLevelTab.PROFILE).assertIsNotSelected()
-        placeholder(TopLevelTab.PLANNER).assertIsDisplayed()
+        firstScreen(TopLevelTab.PLANNER).assertIsDisplayed()
     }
 
     @Test
-    fun selectingEachTab_showsItsPlaceholder() = runComposeUiTest {
+    fun selectingEachTab_showsItsFirstScreen() = runComposeUiTest {
         setShell()
 
         for (selected in listOf(TopLevelTab.SHOPPING, TopLevelTab.PROFILE, TopLevelTab.PLANNER)) {
             tab(selected).performClick()
 
             tab(selected).assertIsSelected()
-            placeholder(selected).assertIsDisplayed()
+            firstScreen(selected).assertIsDisplayed()
             TopLevelTab.entries.filter { it != selected }.forEach { other ->
                 tab(other).assertIsNotSelected()
-                onAllNodes(hasText(string(other.label)) and !isSelectable()).assertCountEquals(0)
+                onAllNodes(isFirstScreen(other)).assertCountEquals(0)
             }
         }
     }
@@ -91,7 +105,7 @@ class AppNavigationUiTest {
         onAllNodes(isSelectable()).assertCountEquals(TopLevelTab.entries.size)
         assertRailOrder()
         tab(TopLevelTab.PROFILE).assertIsSelected()
-        placeholder(TopLevelTab.PROFILE).assertIsDisplayed()
+        firstScreen(TopLevelTab.PROFILE).assertIsDisplayed()
     }
 
     @Test
@@ -110,7 +124,7 @@ class AppNavigationUiTest {
         tab(TopLevelTab.PLANNER).performClick()
 
         tab(TopLevelTab.PLANNER).assertIsSelected()
-        placeholder(TopLevelTab.PLANNER).assertIsDisplayed()
+        firstScreen(TopLevelTab.PLANNER).assertIsDisplayed()
         assertEquals(entryBefore, runOnIdle { navController.currentBackStackEntry?.id })
     }
 
@@ -123,7 +137,7 @@ class AppNavigationUiTest {
 
         onAllNodesWithText(SUB_SCREEN_TEXT).assertCountEquals(0)
         tab(TopLevelTab.PLANNER).assertIsSelected()
-        placeholder(TopLevelTab.PLANNER).assertIsDisplayed()
+        firstScreen(TopLevelTab.PLANNER).assertIsDisplayed()
     }
 
     @Test
@@ -132,7 +146,7 @@ class AppNavigationUiTest {
         openSubScreen()
 
         tab(TopLevelTab.PROFILE).performClick()
-        placeholder(TopLevelTab.PROFILE).assertIsDisplayed()
+        firstScreen(TopLevelTab.PROFILE).assertIsDisplayed()
         onAllNodesWithText(SUB_SCREEN_TEXT).assertCountEquals(0)
 
         tab(TopLevelTab.PLANNER).performClick()
@@ -145,14 +159,14 @@ class AppNavigationUiTest {
     fun backAtTheRootOfProfil_selectsTervezo() = runComposeUiTest {
         setShell()
         tab(TopLevelTab.PROFILE).performClick()
-        placeholder(TopLevelTab.PROFILE).assertIsDisplayed()
+        firstScreen(TopLevelTab.PROFILE).assertIsDisplayed()
 
         // The action the Android system back button triggers.
         val popped = runOnIdle { navController.popBackStack() }
 
         assertTrue(popped, "Back at the root of Profil left the app instead of returning to Tervező.")
         tab(TopLevelTab.PLANNER).assertIsSelected()
-        placeholder(TopLevelTab.PLANNER).assertIsDisplayed()
+        firstScreen(TopLevelTab.PLANNER).assertIsDisplayed()
     }
 
     private fun ComposeUiTest.setShell(widthDp: () -> Int = { NARROW_WIDTH_DP }) {
@@ -166,7 +180,7 @@ class AppNavigationUiTest {
         val bounds = TopLevelTab.BAR_ORDER.map { tab(it).fetchSemanticsNode().boundsInRoot }
         assertTrue(bounds.all { it.top == bounds.first().top }, "The tabs are not in one row: $bounds")
         assertEquals(bounds.sortedBy { it.left }, bounds, "The bar order is not ${TopLevelTab.BAR_ORDER}.")
-        val content = placeholder(TopLevelTab.entries.first { isShown(it) }).fetchSemanticsNode().boundsInRoot
+        val content = firstScreen(TopLevelTab.entries.first { isShown(it) }).fetchSemanticsNode().boundsInRoot
         assertTrue(bounds.first().top > content.bottom, "The tabs are not below the content.")
     }
 
@@ -175,7 +189,7 @@ class AppNavigationUiTest {
         val bounds = TopLevelTab.RAIL_ORDER.map { tab(it).fetchSemanticsNode().boundsInRoot }
         assertTrue(bounds.all { it.left == bounds.first().left }, "The tabs are not in one column: $bounds")
         assertEquals(bounds.sortedBy { it.top }, bounds, "The rail order is not ${TopLevelTab.RAIL_ORDER}.")
-        val content = placeholder(TopLevelTab.entries.first { isShown(it) }).fetchSemanticsNode().boundsInRoot
+        val content = firstScreen(TopLevelTab.entries.first { isShown(it) }).fetchSemanticsNode().boundsInRoot
         assertTrue(bounds.first().right <= content.left, "The tabs are not left of the content.")
     }
 
@@ -190,5 +204,5 @@ class AppNavigationUiTest {
     }
 
     private fun ComposeUiTest.isShown(tab: TopLevelTab): Boolean =
-        onAllNodes(hasText(string(tab.label)) and !isSelectable()).fetchSemanticsNodes().isNotEmpty()
+        onAllNodes(isFirstScreen(tab)).fetchSemanticsNodes().isNotEmpty()
 }

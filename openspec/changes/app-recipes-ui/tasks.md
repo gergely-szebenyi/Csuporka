@@ -33,7 +33,7 @@ Run the Gradle commands from `mobile/`.
 
 - [x] 6.1 Run the app on the Android emulator and the iOS simulator. Verify on both: Profil → Receptek → a recipe → back; a link opens the browser; a deleted recipe is gone and is back after a restart; dark mode; the largest system text size cuts off no text. On Android also verify that rotation keeps the open recipe.
 - [x] 6.2 Verify that `./gradlew build`, `:shared:iosSimulatorArm64Test` and `:shared:connectedAndroidDeviceTest` pass, and that `openspec validate app-recipes-ui --strict` passes.
-- [ ] 6.3 After the user approves the commits and the push, verify with `gh run view` that the mobile workflow's `android` and `ios` jobs pass.
+- [x] 6.3 After the user approves the commits and the push, verify with `gh run view` that the mobile workflow's `android` and `ios` jobs pass.
 
 ## Workflow follow-up
 

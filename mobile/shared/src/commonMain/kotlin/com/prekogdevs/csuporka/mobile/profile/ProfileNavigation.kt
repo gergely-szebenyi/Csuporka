@@ -1,8 +1,12 @@
 package com.prekogdevs.csuporka.mobile.profile
 
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
 import kotlinx.serialization.Serializable
 
 /** The graph of the Profil tab. */
@@ -13,17 +17,67 @@ data object ProfileGraph
 @Serializable
 data object ProfileRoute
 
+@Serializable
+internal data object CreateHouseholdRoute
+
+@Serializable
+internal data object InviteRoute
+
+/** The scanner of an invite. It fills the whole window, so it covers the tabs and the system bars. */
+@Serializable
+internal data object ScannerRoute
+
+/** Under this key the scanner leaves the invite code for the profile. */
+private const val SCANNED_INVITE = "scannedInvite"
+
 /**
  * Adds the Profil tab's screens to the navigation graph.
- * [onOpenRecipes] opens the recipe collection. [extraDestinations] are added inside the tab's
- * graph: the recipe screens, which are a feature of their own.
+ * [onOpenRecipes] opens the recipe collection, and [onAccountDeleted] leaves the deleted account.
+ * [extraDestinations] are added inside the tab's graph: the recipe screens, which are a feature of
+ * their own.
+ *
+ * Each screen leaves with its own route, so that a second tap on Back, while the screen is still
+ * disappearing, does not leave the next one too.
  */
-fun NavGraphBuilder.profileGraph(
+internal fun NavGraphBuilder.profileGraph(
+    navController: NavHostController,
     onOpenRecipes: () -> Unit,
+    onAccountDeleted: () -> Unit,
     extraDestinations: NavGraphBuilder.() -> Unit = {},
 ) {
     navigation<ProfileGraph>(startDestination = ProfileRoute) {
-        composable<ProfileRoute> { ProfilePlaceholderScreen(onOpenRecipes = onOpenRecipes) }
+        composable<ProfileRoute> { entry ->
+            val scanned by entry.savedStateHandle.getStateFlow<String?>(SCANNED_INVITE, null).collectAsStateWithLifecycle()
+            ProfileRoot(
+                scannedInvite = scanned?.let(::InviteCode),
+                onInviteTaken = { entry.savedStateHandle[SCANNED_INVITE] = null },
+                onOpenRecipes = onOpenRecipes,
+                onCreateHousehold = { navController.navigate(CreateHouseholdRoute) { launchSingleTop = true } },
+                onScanInvite = { navController.navigate(ScannerRoute) { launchSingleTop = true } },
+                onInvite = { navController.navigate(InviteRoute) { launchSingleTop = true } },
+                onAccountDeleted = onAccountDeleted,
+            )
+        }
+        composable<CreateHouseholdRoute> {
+            CreateHouseholdRoot(onClose = { navController.popBackStack<CreateHouseholdRoute>(inclusive = true) })
+        }
+        composable<InviteRoute> {
+            InviteRoot(onBackClick = { navController.popBackStack<InviteRoute>(inclusive = true) })
+        }
+        composable<ScannerRoute> {
+            ScannerRoot(
+                onClose = { navController.popBackStack<ScannerRoute>(inclusive = true) },
+                onInviteFound = { code ->
+                    navController.leaveInvite(code)
+                    navController.popBackStack<ScannerRoute>(inclusive = true)
+                },
+            )
+        }
         extraDestinations()
     }
+}
+
+/** Leaves the scanned invite [code] for the profile, which asks the user about it. */
+internal fun NavHostController.leaveInvite(code: InviteCode) {
+    getBackStackEntry<ProfileRoute>().savedStateHandle[SCANNED_INVITE] = code.value
 }

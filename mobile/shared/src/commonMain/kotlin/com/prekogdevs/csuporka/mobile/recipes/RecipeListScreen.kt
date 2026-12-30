@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppBackTopBar
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppButton
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppEmptyState
+import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoadFailed
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppLoading
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppNote
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppPage
@@ -108,7 +109,7 @@ internal fun RecipeListScreen(
                 if (state.error == null) {
                     AppLoading(caption = stringResource(Res.string.recipes_loading))
                 } else {
-                    RecipeLoadFailed(
+                    AppLoadFailed(
                         title = stringResource(Res.string.recipes_load_failed),
                         error = state.error,
                         onRetryClick = { onAction(RecipeListAction.OnRetryClick) },

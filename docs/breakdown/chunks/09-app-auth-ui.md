@@ -56,3 +56,7 @@ Reference only, not decisions.
 ## Notes from `be-profile`
 - Ask both providers for the name and the email address (Google: scopes `profile` and `email`; Apple: full name and email), or the Profile screen stays empty
 - Apple's name goes into the sign-in request as one text. Apple does not give it again, so keep it until a sign-in request succeeds
+
+## Notes from `app-household-ui`
+- Add the row "Kijelentkezés" (Figma 6.1, icon `out`) to `ProfileScreen`, above "Fiók törlése"
+- After a deleted account, show the sign-in: `onAccountDeleted` in `AppNavigation` leads to Tervező until then

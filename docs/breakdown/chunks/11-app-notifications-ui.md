@@ -44,3 +44,6 @@ FCM integration on Android and iOS (APNs), notification permission flow, device 
 - Firebase project setup ownership (shared with `be-notifications`)
 - APNs key and Apple developer account
 - Where the settings screen lives (inside Profile?)
+
+## Notes from `app-household-ui`
+- Add the row "Értesítések" with the reminder time (Figma 6.1, icon `bell`) to `ProfileScreen`, under "Receptek"

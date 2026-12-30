@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -27,6 +28,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppPaperBackground
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
+import com.prekogdevs.csuporka.mobile.resources.Res
+import com.prekogdevs.csuporka.mobile.resources.planner_title
+import com.prekogdevs.csuporka.mobile.resources.profile_provider_google
+import com.prekogdevs.csuporka.mobile.resources.shopping_title
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.StringResource
@@ -97,15 +102,20 @@ internal fun ComposeUiTest.openSubScreen(navController: () -> NavHostController)
     tab(TopLevelTab.PLANNER).assertIsSelected()
 }
 
-/** The tab item, which is selectable, unlike the placeholder that shows the same label. */
+/** The tab item, which is selectable, unlike a title with the same text. */
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.tab(tab: TopLevelTab): SemanticsNodeInteraction =
     onNode(hasText(string(tab.label)) and isSelectable())
 
-/** The placeholder screen's label, which is not selectable, unlike the tab item. */
+/** The first screen of the tab: its title, or in the Profil tab, which has none, the user's sign-in. */
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.placeholder(tab: TopLevelTab): SemanticsNodeInteraction =
-    onNode(hasText(string(tab.label)) and !isSelectable())
+internal fun ComposeUiTest.firstScreen(tab: TopLevelTab): SemanticsNodeInteraction = onNode(isFirstScreen(tab))
+
+internal fun isFirstScreen(tab: TopLevelTab): SemanticsMatcher = when (tab) {
+    TopLevelTab.PLANNER -> hasText(string(Res.string.planner_title))
+    TopLevelTab.SHOPPING -> hasText(string(Res.string.shopping_title))
+    TopLevelTab.PROFILE -> hasText(string(Res.string.profile_provider_google))
+}
 
 /** The text of a string resource, as the device shows it. */
 internal fun string(resource: StringResource): String = runBlocking { getString(resource) }

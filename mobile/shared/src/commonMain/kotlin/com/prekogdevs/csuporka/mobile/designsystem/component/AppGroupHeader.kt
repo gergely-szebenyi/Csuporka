@@ -9,10 +9,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
@@ -23,11 +24,17 @@ private val GroupHeaderDaysEndPadding = 11.dp
 
 /**
  * A shopping list group's header (Figma "Group Header"): the [days] in the margin, right-aligned
- * to the margin line, and the [recipe] on the line, on one baseline. It takes the full width and
- * leaves 16 points free at its end (D35).
+ * to the margin line, and the [title] on the line, on one baseline. Days that do not fit the margin
+ * wrap. Screen readers read [daysDescription] instead of the short days. It takes the full width
+ * and leaves 16 points free at its end (D35).
  */
 @Composable
-internal fun AppGroupHeader(days: String, recipe: String, modifier: Modifier = Modifier) {
+internal fun AppGroupHeader(
+    days: String,
+    title: String,
+    modifier: Modifier = Modifier,
+    daysDescription: String = days,
+) {
     val layout = CsuporkaTheme.layout
     val spacing = CsuporkaTheme.spacing
     Row(
@@ -41,16 +48,14 @@ internal fun AppGroupHeader(days: String, recipe: String, modifier: Modifier = M
             modifier = Modifier
                 .width(layout.marginLine)
                 .padding(end = GroupHeaderDaysEndPadding)
-                .alignByBaseline(),
+                .alignByBaseline()
+                .clearAndSetSemantics { contentDescription = daysDescription },
             style = CsuporkaTheme.typography.labelSmall,
             color = CsuporkaTheme.colors.honeyText,
             textAlign = TextAlign.End,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Clip,
         )
         Text(
-            text = recipe,
+            text = title,
             modifier = Modifier
                 .weight(1f)
                 .padding(start = spacing.space14)
@@ -65,8 +70,8 @@ internal fun AppGroupHeader(days: String, recipe: String, modifier: Modifier = M
 @Composable
 private fun GroupHeaderSamples() {
     Column(Modifier.width(393.dp)) {
-        AppGroupHeader(days = "szo", recipe = "Lencsefőzelék fasírttal")
-        AppGroupHeader(days = "h, k", recipe = "Rakott krumpli kolbásszal és tejföllel, ahogy nagymama csinálta")
+        AppGroupHeader(days = "Szo", title = "Lencsefőzelék fasírttal")
+        AppGroupHeader(days = "H, Sze, P, V", title = "Rakott krumpli kolbásszal és tejföllel, ahogy nagymama csinálta")
     }
 }
 

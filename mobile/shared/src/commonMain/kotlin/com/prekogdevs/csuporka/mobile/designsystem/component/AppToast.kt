@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.designsystem.theme.csuporkaShadow
@@ -33,15 +34,20 @@ private val ToastTextVerticalPadding = 13.dp
 
 /**
  * Shows the toasts of [hostState] at the Figma place: 16 from the screen sides and 100 above the
- * bottom of what it is given, so put it at the bottom of the full screen. The caller chooses how
- * long a toast stays (D23).
+ * bottom of what it is given, so put it at the bottom of the full screen. A screen above the Bottom
+ * Nav, which is 88 of those 100 high, passes a smaller [bottomOffset]. The caller chooses how long
+ * a toast stays (D23).
  */
 @Composable
-internal fun AppToastHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
+internal fun AppToastHost(
+    hostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+    bottomOffset: Dp = ToastBottomOffset,
+) {
     val edge = CsuporkaTheme.spacing.space16
     SnackbarHost(
         hostState = hostState,
-        modifier = modifier.padding(start = edge, end = edge, bottom = ToastBottomOffset),
+        modifier = modifier.padding(start = edge, end = edge, bottom = bottomOffset),
     ) { data ->
         AppToast(
             text = data.visuals.message,
