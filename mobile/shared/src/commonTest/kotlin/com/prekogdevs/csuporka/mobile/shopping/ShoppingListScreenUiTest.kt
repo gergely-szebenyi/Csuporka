@@ -16,7 +16,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -47,6 +46,7 @@ import com.prekogdevs.csuporka.mobile.app.WithFittedWindow
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.shopping.ShoppingList
+import com.prekogdevs.csuporka.mobile.pressBelowField
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -265,7 +265,7 @@ class ShoppingListScreenUiTest {
         onNodeWithText("Legfeljebb 100 karakter lehet.").assertExists()
 
         field.performTextReplacement("2 csomag WC-papír ")
-        add.assertIsEnabled().performClick()
+        add.pressBelowField()
         assertThat(actions).containsExactly(ShoppingListAction.OnAddConfirm("2 csomag WC-papír"))
 
         state = state.copy(isAdding = true)

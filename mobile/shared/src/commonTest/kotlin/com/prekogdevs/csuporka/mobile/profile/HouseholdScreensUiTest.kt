@@ -7,7 +7,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -24,6 +23,7 @@ import assertk.assertions.isEqualTo
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
+import com.prekogdevs.csuporka.mobile.pressBelowField
 import kotlin.test.Test
 
 /** The new household, the invite and the scanner. */
@@ -45,7 +45,7 @@ class HouseholdScreensUiTest {
         onNodeWithText("Legfeljebb 50 karakter lehet.").assertExists()
 
         field.performTextReplacement("Teszt család ")
-        create.assertIsEnabled().performScrollTo().performClick()
+        create.pressBelowField()
         assertThat(actions).containsExactly(CreateHouseholdAction.OnCreateClick("Teszt család"))
 
         state = CreateHouseholdState(isCreating = true)

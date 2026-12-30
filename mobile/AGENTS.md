@@ -319,7 +319,8 @@ Every kind of test is expected:
 - **Integration tests:** real classes wired together with Ktor `MockEngine` at the network edge,
   following **kmp-integration-testing** (ignore its Room parts; see §3).
 - **UI tests:** Compose UI tests in `commonTest`, following **kmp-ui-testing**. Name them
-  `*UiTest`.
+  `*UiTest`. After typing, press a button below the field with `pressBelowField()`: the opening
+  keyboard moves the button, and `performClick()` can miss it.
 - **Resource tests:** a test that reads Compose resources (`getString`) without rendering UI is
   named `*ResourceTest`. The Android host run cannot read the resources, so the host tests skip
   `*ResourceTest` as they skip `*UiTest`; both run on an emulator and on the iOS simulator.

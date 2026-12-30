@@ -25,6 +25,7 @@ import com.prekogdevs.csuporka.mobile.app.firstScreen
 import com.prekogdevs.csuporka.mobile.app.tab
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
+import com.prekogdevs.csuporka.mobile.pressBelowField
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import org.koin.core.context.startKoin
@@ -46,7 +47,7 @@ class ShoppingNavigationUiTest {
         showShoppingTab()
         onNodeWithContentDescription("Új tétel").performClick()
         onNode(hasSetTextAction()).performTextInput("Tej")
-        onNodeWithText("Hozzáadás").performScrollTo().performClick()
+        onNodeWithText("Hozzáadás").pressBelowField()
         scrollTo("Tej").assertIsOff().performClick()
         scrollTo("Kipipálva").performClick()
         scrollTo("Tej").assertIsOn()

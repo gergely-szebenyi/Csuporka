@@ -30,6 +30,7 @@ import com.prekogdevs.csuporka.mobile.auth.SessionState
 import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
+import com.prekogdevs.csuporka.mobile.pressBelowField
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import org.koin.core.context.startKoin
@@ -54,7 +55,7 @@ class ProfileNavigationUiTest {
 
         onNodeWithText("Háztartás létrehozása").performScrollTo().performClick()
         onNode(hasSetTextAction()).performTextInput("Teszt család")
-        onNodeWithText("Létrehozás").performScrollTo().performClick()
+        onNodeWithText("Létrehozás").pressBelowField()
         // The name alone would not do: until the form closes, its field has the same text.
         waitUntilExactlyOneExists(hasText("Meghívás QR-kóddal"), timeoutMillis = 5_000)
         onNodeWithText("Teszt család").assertIsDisplayed()
