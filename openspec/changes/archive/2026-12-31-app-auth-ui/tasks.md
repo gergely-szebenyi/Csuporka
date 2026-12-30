@@ -19,4 +19,4 @@
 ## 4. Final checks
 
 - [x] 4.1 Verify that `./gradlew build`, `:shared:connectedAndroidDeviceTest` and `openspec validate app-auth-ui --strict` pass, and that the app launches on Android and iOS and looks as in Figma in light, dark and with the largest text.
-- [ ] 4.2 After the user's Google setup, sign in with a real Google account on Android and iOS (Apple comes later, D11). Verify that each gives an ID token whose nonce is the hash.
+- [x] 4.2 After the user's Google setup, sign in with a real Google account on Android and iOS (Apple comes later, D11). Verify that each gives an ID token whose nonce is the hash.
