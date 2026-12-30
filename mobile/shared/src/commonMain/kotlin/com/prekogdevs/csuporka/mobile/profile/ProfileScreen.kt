@@ -64,6 +64,7 @@ import com.prekogdevs.csuporka.mobile.resources.profile_delete_title
 import com.prekogdevs.csuporka.mobile.resources.profile_load_failed
 import com.prekogdevs.csuporka.mobile.resources.profile_loading
 import com.prekogdevs.csuporka.mobile.resources.profile_refresh_failed
+import com.prekogdevs.csuporka.mobile.resources.profile_sign_out
 import com.prekogdevs.csuporka.mobile.resources.recipes_title
 import com.prekogdevs.csuporka.mobile.resources.tab_profile
 import kotlin.uuid.Uuid
@@ -84,7 +85,6 @@ internal fun ProfileRoot(
     onCreateHousehold: () -> Unit,
     onScanInvite: () -> Unit,
     onInvite: () -> Unit,
-    onAccountDeleted: () -> Unit,
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -94,16 +94,11 @@ internal fun ProfileRoot(
         val failure = when (event) {
             ProfileEvent.InviteFailed -> Res.string.join_invite_failed
             ProfileEvent.DeleteFailed -> Res.string.profile_delete_failed
-            ProfileEvent.AccountDeleted -> null
         }
-        if (failure == null) {
-            onAccountDeleted()
-        } else {
-            scope.launch {
-                // The newest failure replaces the toast of the one before.
-                toasts.currentSnackbarData?.dismiss()
-                toasts.showSnackbar(getString(failure))
-            }
+        scope.launch {
+            // The newest failure replaces the toast of the one before.
+            toasts.currentSnackbarData?.dismiss()
+            toasts.showSnackbar(getString(failure))
         }
     }
     // Runs each time the screen appears, also when the user comes back to it.
@@ -163,13 +158,17 @@ internal fun ProfileScreen(
                             value = content.recipeCount.toString(),
                         )
                         AppListRow(
+                            title = stringResource(Res.string.profile_sign_out),
+                            icon = CsuporkaIcons.out,
+                            onClick = { onAction(ProfileAction.OnSignOutClick) },
+                            modifier = Modifier.padding(top = CsuporkaTheme.spacing.space18),
+                            showChevron = false,
+                        )
+                        AppListRow(
                             title = stringResource(Res.string.profile_delete),
                             icon = CsuporkaIcons.trash,
                             onClick = { onAction(ProfileAction.OnDeleteClick) },
-                            modifier = Modifier.padding(
-                                top = CsuporkaTheme.spacing.space18,
-                                bottom = CsuporkaTheme.spacing.space24,
-                            ),
+                            modifier = Modifier.padding(bottom = CsuporkaTheme.spacing.space24),
                             showChevron = false,
                             tone = ListRowTone.Danger,
                         )

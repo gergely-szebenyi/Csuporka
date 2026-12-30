@@ -181,11 +181,20 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
     `WindowInsets.safeDrawing.asPaddingValues()`, not with `safeDrawingPadding()`.
   - A screen gives its result back through the `savedStateHandle` of the entry that opened it
     (`leaveInvite`).
-  - The rows "Értesítések" and "Kijelentkezés" of Figma 6.1 come with `app-notifications-ui` and
-    `app-auth-ui`. Until there is a sign-in screen, a deleted account leads to Tervező.
+  - The row "Értesítések" of Figma 6.1 comes with `app-notifications-ui`.
   - To try the scanner on an emulator, start it with `-camera-back virtualscene
     -virtualscene-poster table=<QR code>.png`, open the scanner and play the emulator's macro
     `Walk_to_image_room` (`adb emu automation play <full path>`).
+- **Decided in `app-auth-ui`** (decisions of that OpenSpec change):
+  - `SessionGate` in `.app` stands above `AppNavigation` and follows `AuthRepository.session`. A
+    screen that ends the session only calls `signOut()`; it does not navigate. The signed-in part has
+    its own ViewModels, which are cleared with the session.
+  - Google comes through Credential Manager on Android and the GoogleSignIn Swift package on iOS
+    (`GoogleSignInProvider.swift` behind `GoogleSignInBridge`), Apple through AuthenticationServices
+    on iOS. Android does not offer Apple yet.
+  - Client IDs come from `csuporka.googleClientId` and `csuporka.appleClientId` (see `README.md`).
+    Without one, only a `local` build signs in, with a sample token (`ConfiguredProviderSignIn`).
+  - The provider gets the hash of the nonce, the repository the raw nonce.
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
   and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
   `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds
@@ -194,7 +203,7 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   `commonMain`, built from `../contract`. Modules refer to each other through typesafe accessors
   (`projects.shared`). The app shows the Figma Bottom Nav or Nav Rail on the paper. `.designsystem` holds the theme, the icons and the shared components. Koin
   provides the `Environment`, the `HttpClient`, the `ApiClient` and the repositories and
-  ViewModels of the recipes, the planner, the shopping list and the profile. Tervező shows the coming seven days (`.planner`) from a
+  ViewModels of the sign-in, the recipes, the planner, the shopping list and the profile. The app opens on the sign-in (`.auth`), whose session is in memory, so every start asks again. Tervező shows the coming seven days (`.planner`) from a
   sample week in memory; past days and planning are not built yet. Bevásárlás
   (`.shopping`) builds its list from that week, with check marks and manual items in memory. `.domain`
   holds the `Result` and error types, the domain models, the recipe check and the category and unit
@@ -275,7 +284,7 @@ Run from `mobile/`:
   `iosApp/Configuration/Config.xcconfig`; `xcodebuild … CSUPORKA_ENVIRONMENT=staging` overrides it.
 - `-Pcsuporka.localHost=my-mac.local` – host of the local backend for a build on a phone (see
   `README.md`); Xcode builds read `CSUPORKA_LOCAL_HOST` from the same file
-- `xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -configuration Debug -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO build`
+- `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath iosApp/build CODE_SIGNING_ALLOWED=NO build`
   – build the iOS app for the simulator from the command line
 - iOS app: open `iosApp/iosApp.xcodeproj` in Xcode and run it from there
 

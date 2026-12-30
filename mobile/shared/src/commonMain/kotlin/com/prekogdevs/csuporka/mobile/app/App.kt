@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
+import com.prekogdevs.csuporka.mobile.auth.SignInRoot
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppPaperBackground
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
+import org.koin.compose.koinInject
 
 /**
  * The whole app, shared by Android and iOS. The paper reaches behind the system bars (D16), and it
@@ -15,7 +17,11 @@ import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 fun App() {
     CsuporkaTheme {
         AppPaperBackground(Modifier.fillMaxSize()) {
-            AppNavigation(navController = rememberNavController())
+            SessionGate(
+                auth = koinInject(),
+                signedOut = { SignInRoot() },
+                signedIn = { AppNavigation(navController = rememberNavController()) },
+            )
         }
     }
 }

@@ -2,6 +2,7 @@ package com.prekogdevs.csuporka.mobile.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.prekogdevs.csuporka.mobile.auth.AuthRepository
 import com.prekogdevs.csuporka.mobile.domain.household.HouseholdInfo
 import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
 import com.prekogdevs.csuporka.mobile.domain.household.InvitedHousehold
@@ -59,20 +60,21 @@ internal sealed interface ProfileAction {
     data object OnDeleteClick : ProfileAction
     data object OnDeleteConfirm : ProfileAction
     data object OnDeleteDismiss : ProfileAction
+    data object OnSignOutClick : ProfileAction
 }
 
 internal sealed interface ProfileEvent {
     /** The scanned invite could not be loaded. */
     data object InviteFailed : ProfileEvent
     data object DeleteFailed : ProfileEvent
-    data object AccountDeleted : ProfileEvent
 }
 
-/** It loads on [ProfileAction.OnShow]. */
+/** It loads on [ProfileAction.OnShow]. Without a session the app leaves the profile by itself. */
 internal class ProfileViewModel(
     private val profiles: ProfileRepository,
     private val households: HouseholdRepository,
     private val recipes: RecipeRepository,
+    private val auth: AuthRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProfileState())
@@ -94,6 +96,7 @@ internal class ProfileViewModel(
             ProfileAction.OnDeleteClick -> _state.update { it.copy(isDeleteDialogOpen = !it.isDeleting) }
             ProfileAction.OnDeleteConfirm -> deleteAccount()
             ProfileAction.OnDeleteDismiss -> _state.update { it.copy(isDeleteDialogOpen = false) }
+            ProfileAction.OnSignOutClick -> viewModelScope.launch { auth.signOut() }
         }
     }
 
@@ -157,7 +160,7 @@ internal class ProfileViewModel(
         _state.update { it.copy(isDeleteDialogOpen = false, isDeleting = true) }
         viewModelScope.launch {
             profiles.deleteAccount()
-                .onSuccess { _events.send(ProfileEvent.AccountDeleted) }
+                .onSuccess { auth.signOut() }
                 .onFailure { _events.send(ProfileEvent.DeleteFailed) }
             _state.update { it.copy(isDeleting = false) }
         }

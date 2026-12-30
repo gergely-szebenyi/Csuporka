@@ -7,6 +7,8 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
+import com.prekogdevs.csuporka.mobile.auth.FakeAuthRepository
+import com.prekogdevs.csuporka.mobile.auth.SessionState
 import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
@@ -30,6 +32,7 @@ class ProfileViewModelTest {
 
     private val account = FakeAccountRepository()
     private val recipes = FakeRecipeRepository()
+    private val auth = FakeAuthRepository()
     private val code = InviteCode("abc123")
     private val content = ProfileContent(testProfile, personalHousehold, recipeCount = 2)
 
@@ -44,7 +47,7 @@ class ProfileViewModelTest {
         Dispatchers.setMain(dispatcher)
         scope = CoroutineScope(dispatcher)
         recipes.recipes = Result.Success(summaries("Lecsó", "Rántott hal"))
-        viewModel = ProfileViewModel(account, account, recipes)
+        viewModel = ProfileViewModel(account, account, recipes, auth)
         scope.launch { viewModel.events.collect { events += it } }
     }
 
@@ -143,7 +146,14 @@ class ProfileViewModelTest {
         assertThat(account.deletions).isEqualTo(0)
         act(ProfileAction.OnDeleteClick, ProfileAction.OnDeleteConfirm)
         assertThat(account.deletions).isEqualTo(1)
-        assertThat(events).containsExactly(ProfileEvent.AccountDeleted)
+        assertThat(auth.session.value).isEqualTo(SessionState.SIGNED_OUT)
+    }
+
+    @Test
+    fun signOut_endsTheSessionAtOnce() {
+        act(ProfileAction.OnSignOutClick)
+        assertThat(auth.session.value).isEqualTo(SessionState.SIGNED_OUT)
+        assertThat(account.deletions).isEqualTo(0)
     }
 
     @Test
@@ -152,5 +162,6 @@ class ProfileViewModelTest {
         act(ProfileAction.OnDeleteClick, ProfileAction.OnDeleteConfirm)
         assertThat(events).containsExactly(ProfileEvent.DeleteFailed)
         assertThat(state).isEqualTo(ProfileState())
+        assertThat(auth.session.value).isEqualTo(SessionState.SIGNED_IN)
     }
 }

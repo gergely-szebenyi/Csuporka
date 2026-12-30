@@ -83,8 +83,6 @@ internal fun AppNavigation(
                 profileGraph(
                     navController = navController,
                     onOpenRecipes = { navController.navigate(RecipeListRoute) { launchSingleTop = true } },
-                    // Until there is a sign-in screen to go to.
-                    onAccountDeleted = { navController.selectTab(TopLevelTab.PLANNER, TopLevelTab.PROFILE) },
                     extraDestinations = { recipesScreens(navController) },
                 )
             }

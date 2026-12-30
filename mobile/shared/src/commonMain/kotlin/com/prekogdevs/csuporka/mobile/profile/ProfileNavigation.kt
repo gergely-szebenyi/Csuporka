@@ -32,7 +32,7 @@ private const val SCANNED_INVITE = "scannedInvite"
 
 /**
  * Adds the Profil tab's screens to the navigation graph.
- * [onOpenRecipes] opens the recipe collection, and [onAccountDeleted] leaves the deleted account.
+ * [onOpenRecipes] opens the recipe collection.
  * [extraDestinations] are added inside the tab's graph: the recipe screens, which are a feature of
  * their own.
  *
@@ -42,7 +42,6 @@ private const val SCANNED_INVITE = "scannedInvite"
 internal fun NavGraphBuilder.profileGraph(
     navController: NavHostController,
     onOpenRecipes: () -> Unit,
-    onAccountDeleted: () -> Unit,
     extraDestinations: NavGraphBuilder.() -> Unit = {},
 ) {
     navigation<ProfileGraph>(startDestination = ProfileRoute) {
@@ -55,7 +54,6 @@ internal fun NavGraphBuilder.profileGraph(
                 onCreateHousehold = { navController.navigate(CreateHouseholdRoute) { launchSingleTop = true } },
                 onScanInvite = { navController.navigate(ScannerRoute) { launchSingleTop = true } },
                 onInvite = { navController.navigate(InviteRoute) { launchSingleTop = true } },
-                onAccountDeleted = onAccountDeleted,
             )
         }
         composable<CreateHouseholdRoute> {

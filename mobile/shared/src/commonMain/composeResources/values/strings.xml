@@ -36,6 +36,15 @@
     <string name="designsystem_failed_connection">Úgy tűnik, nincs internetkapcsolat. Ha újra van, próbáld meg még egyszer.</string>
     <string name="designsystem_failed_other">Valami hiba történt. Próbáld meg egy kicsit később.</string>
 
+    <!-- Sign-in. -->
+    <string name="sign_in_app_name">Csuporka</string>
+    <string name="sign_in_tagline">Heti menü az egész háztartásnak.</string>
+    <string name="sign_in_google">Folytatás Google-fiókkal</string>
+    <string name="sign_in_apple">Folytatás Apple-fiókkal</string>
+    <string name="sign_in_running">Bejelentkezés…</string>
+    <string name="sign_in_failed">A bejelentkezés nem sikerült. Ellenőrizd az internetkapcsolatot, és próbáld újra.</string>
+    <string name="sign_in_privacy">A folytatással elfogadod az Adatkezelési tájékoztatót.</string>
+
     <!-- Recipe collection. -->
     <string name="recipes_title">Receptek</string>
     <string name="recipes_count">%1$d recept a háztartásban</string>
@@ -196,6 +205,7 @@
     <string name="profile_loading">Betöltjük a profilodat…</string>
     <string name="profile_load_failed">Most nem érjük el a profilodat</string>
     <string name="profile_refresh_failed">Nem sikerült frissíteni a profilt, lehet, hogy közben változott.</string>
+    <string name="profile_sign_out">Kijelentkezés</string>
     <string name="profile_delete">Fiók törlése</string>
     <string name="profile_delete_title">Törlöd a fiókodat?</string>
     <string name="profile_delete_body_shared">A fiókod és a bejelentkezésed végleg törlődik. A közös háztartás receptjei a többi tagnál megmaradnak.</string>

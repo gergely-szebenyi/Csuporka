@@ -19,6 +19,7 @@ android-targetSdk = "37"
 androidx-activity = "1.13.1"
 androidx-camera = "1.6.1"
 androidx-compose = "1.13.0"
+androidx-credentials = "1.6.0"
 androidx-lifecycle = "2.11.1"
 androidx-testRunner = "1.7.0"
 composeMultiplatform = "1.13.0"
@@ -28,6 +29,7 @@ navigationCompose = "2.10.0"
 navigationEvent = "1.1.0"
 ktor = "3.6.3"
 kotlinxCoroutines = "1.11.0"
+googleid = "1.2.1"
 mlkitBarcodeScanning = "17.3.0"
 qrose = "1.1.2"
 
@@ -78,6 +80,9 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-camera" }
 androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-camera" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "androidx-camera" }
+androidx-credentials = { module = "androidx.credentials:credentials", version.ref = "androidx-credentials" }
+androidx-credentials-playServices = { module = "androidx.credentials:credentials-play-services-auth", version.ref = "androidx-credentials" }
+googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
 mlkit-barcodeScanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "mlkitBarcodeScanning" }
 qrose = { module = "io.github.alexzhirkevich:qrose", version.ref = "qrose" }
 compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "composeMultiplatform" }

@@ -13,3 +13,14 @@ CSUPORKA_ENVIRONMENT=local
 // Host of the local backend in a `local` build. Empty means localhost, which works on the simulator.
 // For a physical iPhone, set the Mac's Bonjour name, such as my-mac.local.
 CSUPORKA_LOCAL_HOST=
+
+// Sign-in, empty until the providers are set up; a local build then signs in with a sample account.
+// The values are your own: put them into Local.xcconfig next to this file, which git ignores.
+// Google: the iOS client ID, and the same ID with its parts reversed (com.googleusercontent.apps.…).
+CSUPORKA_GOOGLE_CLIENT_ID=
+CSUPORKA_GOOGLE_URL_SCHEME=
+// Apple: the bundle ID. It also needs the entitlements: iosApp/iosApp.entitlements.
+CSUPORKA_APPLE_CLIENT_ID=
+CODE_SIGN_ENTITLEMENTS=
+
+#include? "Local.xcconfig"

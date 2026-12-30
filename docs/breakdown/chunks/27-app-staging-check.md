@@ -37,3 +37,7 @@ Deploy the finished backend to staging and run every flow on Android and iOS aga
 ## Open questions for the deep-dive session
 - Production cut-over checklist
 - Test accounts and test households on staging
+
+## Notes from `app-auth-ui`
+- Sign in with Apple on Android is not built. It needs a change of its own before this chunk: the web flow in the app and its callback in the backend (`app-auth-ui` D2)
+- The privacy notice needs an address, and the sign-in screen a link to it, before the first release (`app-auth-ui` D9)

@@ -1,5 +1,10 @@
 package com.prekogdevs.csuporka.mobile.designsystem.component
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,10 +25,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -49,13 +58,16 @@ private val DefaultIconSize = 20.dp
 private val SmallIconSize = 18.dp
 private val UnderlineOffset = 11.dp
 private val UnderlineThickness = 2.dp
+private const val LoadingAlpha = 0.85f
+private const val LoadingRoundMillis = 1_000
 
 /**
  * The design system's button (Figma "Button"), with the hand-drawn corners 12/14/12/15.
  *
  * A disabled button of any [variant] takes the look of the Figma Disabled variant in its own
- * [size], cannot be tapped and is announced as disabled (D21). There is no loading state; a
- * feature disables the button while a request runs (D20). An optional [icon] sits before the
+ * [size], cannot be tapped and is announced as disabled (D21).
+ * While [isLoading] it shows a ring in place of its [icon] and cannot be tapped (Figma 1.2); a
+ * feature may also just disable the button while a request runs (D20). An optional [icon] sits before the
  * text, tinted like the text, except the Google logo, which keeps its own colors.
  */
 @Composable
@@ -67,6 +79,7 @@ internal fun AppButton(
     size: ButtonSize = ButtonSize.Default,
     enabled: Boolean = true,
     icon: DrawableResource? = null,
+    isLoading: Boolean = false,
 ) {
     val colors = CsuporkaTheme.colors
     val spacing = CsuporkaTheme.spacing
@@ -96,8 +109,9 @@ internal fun AppButton(
     ) {
         CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides Dp.Unspecified) {
             Button(
-                onClick = onClick,
+                onClick = { if (!isLoading) onClick() },
                 modifier = Modifier
+                    .then(if (isLoading) Modifier.alpha(LoadingAlpha).semantics { disabled() } else Modifier)
                     .then(if (look.shadow != null) Modifier.csuporkaShadow(look.shadow, shape) else Modifier)
                     .then(if (look.underline != null) Modifier.underline(look.underline, inset = spacing.space8) else Modifier)
                     .heightIn(min = height),
@@ -113,7 +127,10 @@ internal fun AppButton(
                 border = border,
                 contentPadding = PaddingValues(horizontal = horizontalPadding),
             ) {
-                if (icon != null) {
+                if (isLoading) {
+                    LoadingRing(Modifier.size(if (size == ButtonSize.Default) DefaultIconSize else SmallIconSize))
+                    Spacer(Modifier.width(spacing.space8))
+                } else if (icon != null) {
                     val keepsOwnColors = enabled && variant == ButtonVariant.Google
                     Icon(
                         painter = painterResource(icon),
@@ -127,6 +144,26 @@ internal fun AppButton(
             }
         }
     }
+}
+
+/** Icon/spinner in the text's color. It turns, except under reduced motion. */
+@Composable
+private fun LoadingRing(modifier: Modifier) {
+    val angle = if (CsuporkaTheme.reducedMotion) {
+        null
+    } else {
+        rememberInfiniteTransition(label = "loading").animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = LoadingRoundMillis, easing = LinearEasing)),
+            label = "angle",
+        )
+    }
+    Icon(
+        painter = painterResource(CsuporkaIcons.spinner),
+        contentDescription = null,
+        modifier = modifier.graphicsLayer { rotationZ = angle?.value ?: 0f },
+    )
 }
 
 /** What a variant draws when enabled; a disabled button has only the Disabled colors. */

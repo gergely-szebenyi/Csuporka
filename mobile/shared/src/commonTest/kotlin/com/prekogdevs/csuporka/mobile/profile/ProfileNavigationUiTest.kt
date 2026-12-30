@@ -15,12 +15,17 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
+import assertk.assertThat
+import assertk.assertions.isEqualTo
 import com.prekogdevs.csuporka.mobile.app.NARROW_WIDTH_DP
 import com.prekogdevs.csuporka.mobile.app.ShellContent
 import com.prekogdevs.csuporka.mobile.app.TopLevelTab
 import com.prekogdevs.csuporka.mobile.app.appModules
 import com.prekogdevs.csuporka.mobile.app.firstScreen
 import com.prekogdevs.csuporka.mobile.app.tab
+import com.prekogdevs.csuporka.mobile.auth.AuthRepository
+import com.prekogdevs.csuporka.mobile.auth.FakeAuthRepository
+import com.prekogdevs.csuporka.mobile.auth.SessionState
 import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
@@ -72,13 +77,15 @@ class ProfileNavigationUiTest {
     }
 
     @Test
-    fun deletedAccount_isLeft() = runComposeUiTest {
-        startKoin { modules(appModules) }
+    fun deletedAccount_endsTheSession() = runComposeUiTest {
+        val auth = FakeAuthRepository()
+        startKoin { modules(appModules + module { single<AuthRepository> { auth } }) }
         showProfileTab()
 
         confirmDeletion()
 
-        tab(TopLevelTab.PLANNER).assertIsSelected()
+        waitForIdle()
+        assertThat(auth.session.value).isEqualTo(SessionState.SIGNED_OUT)
     }
 
     @Test

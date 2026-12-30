@@ -59,3 +59,8 @@ Reference only, not decisions.
 
 ## Notes from `be-profile`
 - `SignInRequestDto.name` is the name Apple gave at this sign-in, otherwise `null`; always `null` for Google
+
+## Notes from `app-auth-ui`
+- Replace `InMemoryAuthRepository`. Start with `SessionState.RESTORING`; `SessionGate` does the rest
+- Keep `ProviderToken.name` in the secure storage until a sign-in request succeeds: Apple does not give it again
+- The in-memory repositories of the features keep their data after a sign-out; they go away with their connect chunks

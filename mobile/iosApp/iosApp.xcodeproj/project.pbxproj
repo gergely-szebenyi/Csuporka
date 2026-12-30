@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A1C5000000000000000000B1 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A1C5000000000000000000B2 /* GoogleSignIn */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		20AA530A920EE749A6CBDBE6 /* Csuporka.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Csuporka.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -41,6 +45,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1C5000000000000000000B1 /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -85,6 +90,7 @@
 			);
 			name = iosApp;
 			packageProductDependencies = (
+				A1C5000000000000000000B2 /* GoogleSignIn */,
 			);
 			productName = iosApp;
 			productReference = 20AA530A920EE749A6CBDBE6 /* Csuporka.app */;
@@ -114,6 +120,9 @@
 			);
 			mainGroup = 308C09251E2287E6EE4607F3;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A1C5000000000000000000B3 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 57D9C1E0D3683D60DA4FC74C /* Products */;
 			projectDirPath = "";
@@ -152,7 +161,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode -Pcsuporka.environment=\"$CSUPORKA_ENVIRONMENT\" -Pcsuporka.localHost=\"$CSUPORKA_LOCAL_HOST\"\n";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode -Pcsuporka.environment=\"$CSUPORKA_ENVIRONMENT\" -Pcsuporka.localHost=\"$CSUPORKA_LOCAL_HOST\" -Pcsuporka.googleClientId=\"$CSUPORKA_GOOGLE_CLIENT_ID\" -Pcsuporka.appleClientId=\"$CSUPORKA_APPLE_CLIENT_ID\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -368,6 +377,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A1C5000000000000000000B3 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = exactVersion;
+				version = 10.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A1C5000000000000000000B2 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1C5000000000000000000B3 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 2DF862425873178334B7EFF3 /* Project object */;
 }

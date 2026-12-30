@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
 import kotlin.test.AfterTest
@@ -49,5 +50,19 @@ class AppNavigationRestorationUiTest {
         firstScreen(TopLevelTab.SHOPPING).assertIsDisplayed()
         tab(TopLevelTab.PLANNER).performClick()
         onNodeWithText(SUB_SCREEN_TEXT).assertIsDisplayed()
+    }
+
+    @Test
+    fun stateRestoration_keepsTheSessionAndTheTab() = runComposeUiTest {
+        val restorationTester = StateRestorationTester(this)
+        restorationTester.setContent { App() }
+        // Signs in through the stand-in, so that a sign-out before the session is part of the test.
+        onNodeWithText("Folytatás Google-fiókkal").performScrollTo().performClick()
+        tab(TopLevelTab.SHOPPING).performClick()
+
+        restorationTester.emulateSaveAndRestore()
+
+        tab(TopLevelTab.SHOPPING).assertIsSelected()
+        firstScreen(TopLevelTab.SHOPPING).assertIsDisplayed()
     }
 }

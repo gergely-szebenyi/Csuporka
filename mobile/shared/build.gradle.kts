@@ -10,8 +10,10 @@ plugins {
 
 /**
  * Writes `BuildEnvironment.kt`, which holds the [environment] this build belongs to and the
- * [localHost] of its local backend. The values come from the Gradle properties
- * `csuporka.environment` and `csuporka.localHost`; an empty host means the platform's default.
+ * [localHost] of its local backend, and the app's client IDs at the sign-in providers. The values
+ * come from the Gradle properties `csuporka.environment`, `csuporka.localHost`,
+ * `csuporka.googleClientId` and `csuporka.appleClientId`. An empty host means the platform's
+ * default, an empty client ID a provider that is not set up.
  */
 abstract class GenerateBuildEnvironment : DefaultTask() {
     @get:Input
@@ -19,6 +21,12 @@ abstract class GenerateBuildEnvironment : DefaultTask() {
 
     @get:Input
     abstract val localHost: Property<String>
+
+    @get:Input
+    abstract val googleClientId: Property<String>
+
+    @get:Input
+    abstract val appleClientId: Property<String>
 
     @get:OutputDirectory
     abstract val outputDirectory: DirectoryProperty
@@ -39,6 +47,11 @@ abstract class GenerateBuildEnvironment : DefaultTask() {
                     "without http:// and without a port."
             )
         }
+        val googleId = googleClientId.get()
+        val appleId = appleClientId.get()
+        listOf("googleClientId" to googleId, "appleClientId" to appleId).forEach { (name, id) ->
+            if (!id.matches(Regex("[A-Za-z0-9._-]*"))) throw GradleException("Invalid csuporka.$name.")
+        }
         val packageDirectory = outputDirectory.get().asFile.resolve("com/prekogdevs/csuporka/mobile/config")
         outputDirectory.get().asFile.deleteRecursively()
         packageDirectory.mkdirs()
@@ -50,6 +63,10 @@ abstract class GenerateBuildEnvironment : DefaultTask() {
             |internal val buildEnvironment: Environment = Environment.${value.uppercase()}
             |
             |internal const val buildLocalHost: String = "$host"
+            |
+            |internal const val buildGoogleClientId: String = "$googleId"
+            |
+            |internal const val buildAppleClientId: String = "$appleId"
             |""".trimMargin()
         )
     }
@@ -58,6 +75,8 @@ abstract class GenerateBuildEnvironment : DefaultTask() {
 val generateBuildEnvironment = tasks.register<GenerateBuildEnvironment>("generateBuildEnvironment") {
     environment = providers.gradleProperty("csuporka.environment").orElse("local")
     localHost = providers.gradleProperty("csuporka.localHost").orElse("")
+    googleClientId = providers.gradleProperty("csuporka.googleClientId").orElse("")
+    appleClientId = providers.gradleProperty("csuporka.appleClientId").orElse("")
     outputDirectory = layout.buildDirectory.dir("generated/csuporka/commonMain/kotlin")
 }
 
@@ -111,6 +130,9 @@ kotlin {
             implementation(libs.androidx.camera.compose)
             implementation(libs.androidx.camera.lifecycle)
             implementation(libs.mlkit.barcodeScanning)
+            implementation(libs.androidx.credentials)
+            implementation(libs.androidx.credentials.playServices)
+            implementation(libs.googleid)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)

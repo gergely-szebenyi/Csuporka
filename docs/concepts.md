@@ -173,3 +173,12 @@ Mit használunk a projektben, és miért, egy-egy mondatban, a breakdown hullám
 - **Életciklushoz kötött erőforrás:** a kamera csak addig megy, amíg a képernyő látszik, különben melegít és más app nem kapja meg.
 - **QR-kód hibajavítása:** a kódban tartalék adat van, ezért akkor is olvasható, ha a közepét kitakarja a logó.
 - **Slot (tartalom paraméterként):** a képernyő kívülről kapja a kameraképet, így a teszt egy szöveget tesz a helyére.
+
+### App (`app-auth-ui`)
+
+- ⭐ **ID token (OpenID Connect):** a Google vagy az Apple aláírt igazolása arról, ki a felhasználó; az app ezt küldi majd a backendnek.
+- ⭐ **Nonce:** egyszer használt véletlen szám, amelynek a hash-e bekerül a tokenbe, ezért egy ellopott token nem használható fel újra.
+- ⭐ **Hash (SHA-256):** egyirányú ujjlenyomat; a szolgáltató csak ezt látja, az eredeti nonce-t nem.
+- ⭐ **Munkamenet-kapu (session gate):** egyetlen helyen dől el, hogy a bejelentkezés vagy az app látszik, így a képernyőknek nem kell odanavigálniuk.
+- **`ViewModelStore`:** a ViewModelek tárolója; kijelentkezéskor kiürítjük, hogy a következő felhasználó ne lássa az előző adatait.
+- **Swift-híd:** a Kotlin egy interfészt ír le, a Swift kód megvalósítja, így egy csak Swiftből hívható SDK is használható.

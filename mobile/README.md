@@ -39,8 +39,9 @@ Run from `mobile/`:
 Build the iOS app for the simulator without opening Xcode:
 
 ```sh
-xcodebuild -project iosApp/iosApp.xcodeproj -target iosApp -configuration Debug \
-  -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug \
+  -destination 'generic/platform=iOS Simulator' -derivedDataPath iosApp/build \
+  CODE_SIGNING_ALLOWED=NO build
 ```
 
 Kotlin compiler warnings fail the build.
@@ -70,6 +71,25 @@ start it). The emulator and the simulator find it without any setting. A phone n
 The app logs no requests. If every request fails with "no connection", check that the backend runs,
 that the host is right, and that it is `10.0.2.2`, `localhost` or a `.local` name: plain HTTP to
 anything else is blocked.
+
+### Sign-in providers
+
+Without client IDs a `local` build signs in with a sample account, and a `staging` or `production`
+build cannot sign in. The IDs are not committed:
+
+- Android: `csuporka.googleClientId` in `~/.gradle/gradle.properties` or with `-P`. It is the ID of
+  the **web** client in Google Cloud. An Android client with the package `com.prekogdevs.csuporka`
+  and the SHA-1 of the signing key must exist beside it.
+- iOS: `iosApp/Configuration/Local.xcconfig`, which git ignores:
+
+  ```
+  CSUPORKA_GOOGLE_CLIENT_ID=<iOS client ID>
+  CSUPORKA_GOOGLE_URL_SCHEME=<the same ID with its parts reversed>
+  CSUPORKA_APPLE_CLIENT_ID=com.prekogdevs.csuporka
+  CODE_SIGN_ENTITLEMENTS=iosApp/iosApp.entitlements
+  ```
+
+  Sign in with Apple also needs the capability on the app ID in the Apple Developer account.
 
 ## Run
 
