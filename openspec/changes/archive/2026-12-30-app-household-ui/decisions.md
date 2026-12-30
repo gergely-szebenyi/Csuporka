@@ -1,7 +1,7 @@
 # Decisions: app-household-ui
 
 Chunk: app-household-ui
-**Not yet reviewed by the user**, except D5's libraries, which the user approved on 2026-12-30. Chosen by the agent at the user's request: no decision interview, the recommended options, to be corrected later if needed.
+**Accepted by the user on 2026-12-30, all together, after a summary of the most visible ones.** The user had approved D5's libraries before, on the same day. Chosen by the agent at the user's request: no decision interview, the recommended options, to be corrected later if needed.
 
 ## Summary
 

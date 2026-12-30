@@ -1,7 +1,7 @@
 # Decisions: app-recipes-picker
 
 Chunk: app-recipes-ui
-**Not yet reviewed by the user.** Chosen by the agent on 2026-12-29 at the user's request: no decision interview, the recommended options, to be corrected later if needed. Every decision below is therefore "chosen by the agent at the user's request".
+**Accepted by the user on 2026-12-30, all together, after a summary of the most visible ones.** Chosen by the agent on 2026-12-29 at the user's request: no decision interview, the recommended options, to be corrected later if needed. Every decision below is therefore "chosen by the agent at the user's request".
 
 ## Summary
 

@@ -1,7 +1,7 @@
 # Decisions: be-recipes
 
 Chunk: be-recipes
-Chosen by the agent on 2026-12-29 at the user's request: the user asked to skip decision interviews and take the recommended options, to be corrected later if needed. Not yet reviewed by the user.
+Chosen by the agent on 2026-12-29 at the user's request: the user asked to skip decision interviews and take the recommended options, to be corrected later if needed. Accepted by the user on 2026-12-30, all together, after a summary of the most visible ones.
 
 ## Summary
 
