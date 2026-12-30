@@ -455,6 +455,10 @@ table.tt{width:100%;border-collapse:collapse}
 .cols{padding:22px 22px 34px;gap:44px}
 .on .hd::after{content:"✓ Döntés";margin-left:auto;font:800 13px/1 "Nunito";background:#4F7356;color:#fff;border-radius:999px;padding:6px 11px}
 .on .pick{background:#4F7356;border-color:#4F7356;color:#fff}
+.v3 .rrow.two{min-height:62px;padding:9px 0}
+.rcats{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:3px;font-weight:700;font-size:12.5px;color:var(--muted)}
+.rcats span{display:inline-flex;align-items:center;gap:5px}
+.pick[hidden]{display:block;visibility:hidden}.ttlrow .ttl{padding-right:4px}
 </style></head><body>
 <header class="top"><h1>Egyszerűbb képernyők</h1>
 <span class="seg" role="group" aria-label="Téma"><button data-t="light">Világos</button><button data-t="dark">Sötét</button></span>
@@ -797,20 +801,25 @@ const form2=v=>{
   :base.replace(`<span class="act">${save}</span>`,'').replace(/<\/div>$/,'<div class="savebar"><span class="btn honey full">Mentés</span></div></div>');
 };
 const profile2=()=>profile(0).replace(bar(),'').replace('>14<svg','><svg');
-const planner3=()=>{
+I.history=ln('<path d="M4.3 12.4a7.8 7.8 0 1 0 2.5-6.1L4.4 8.5"/><path d="M4.2 4.4v4.3h4.3"/><path d="M12.2 7.9v4.5l3.1 1.9"/>',24,1.9);
+const planner3=(v=6)=>{
+ const past=v===8,cover=past?{...COVER,rizs:1,krumpli:0}:COVER,head=past?{date:'nov. 28. – dec. 4.',h:'Korábbi napok'}:ICONROW;
+ const top=v===6?ttl(head):`<div class="ttlrow">${ttl(head)}<span class="iconbtn" role="img" aria-label="Korábbi napok">${I.history}</span></div>`;
  const row=d=>{
   const brk=d.brk?`<div class="softbrk"><b>${d.brk[0]}</b> ${d.brk[1]}</div>`:'';
   const dm=`<div class="dm"><span>${d.today?'ma':d.s}</span><b>${d.d}</b></div>`;
-  return `${brk}<div class="row${d.empty?' empty':''}${d.today?' now':''}${d.cont?' cont':''}">${dm}<div class="rb">${d.empty?`<span class="plus">${I.plusc(26)}</span><span class="addtxt">Recept hozzáadása</span>`:`<span class="doo">${ico(d.c,26,1.5)}</span><div class="rn">${d.r}</div>`}</div></div>`;
+  return `${brk}<div class="row${d.empty?' empty':''}${d.past?' past':''}${d.today?' now':''}${d.cont?' cont':''}">${dm}<div class="rb">${d.empty&&d.past?'<span class="addtxt">nem volt tervezve</span>':d.empty?`<span class="plus">${I.plusc(26)}</span><span class="addtxt">Recept hozzáadása</span>`:`<span class="doo">${ico(d.c,26,1.5)}</span><div class="rn">${d.r}</div>`}</div></div>`;
  };
- return sheet(ttl(ICONROW)+`<div class="blockpad" style="padding-top:14px"><div class="vhead">Változatosság</div><div class="vcols">${CATK.map(k=>`<div class="${COVER[k]?'':'no'}"><span>${ico(k,24,1.6)}</span>${CAT[k]}</div>`).join('')}</div></div><div class="rows" style="margin-top:10px">${WEEK.map(row).join('')}</div>`);
+ return sheet(top+`<div class="blockpad" style="padding-top:14px"><div class="vhead">Változatosság</div><div class="vcols">${CATK.map(k=>`<div class="${cover[k]?'':'no'}"><span>${ico(k,24,1.6)}</span>${CAT[k]}</div>`).join('')}</div></div><div class="rows" style="margin-top:10px">${(past?[...PAST.map(d=>({...d,past:1})),...WEEK]:WEEK).map(row).join('')}</div>`);
 };
 I.check=ln('<path d="M4.6 12.8c1.9 1.6 3.5 3.3 4.9 5.2 2.7-4.7 5.8-8.5 9.9-12"/>',26,2.4);
 const form3=()=>form2(4).replace('<span class="btn text">Mentés</span>',`<span class="iconbtn" style="color:var(--rust)" role="img" aria-label="Recept törlése">${I.trash(23)}</span><span class="iconbtn" role="img" aria-label="Mentés">${I.check}</span>`).replace(delBtn,'');
+const MULTI={'Bableves':['fozelek','hus'],'Brassói aprópecsenye':['hus','krumpli'],'Lecsó kolbásszal':['fozelek','hus'],'Lencsefőzelék fasírttal':['fozelek','hus'],'Paprikás csirke nokedlivel':['hus','teszta'],'Rántott hal krumplipürével':['hal','krumpli'],'Rizibizi csirkemellel':['hus','rizs'],'Töltött paprika':['hus','rizs']};
+const recipes2=()=>backBar('',`<span class="iconbtn">${I.search(22)}</span>${plusIcon}`)+sheet(ttl({h:'Receptek'})+`<div style="margin-top:10px">${RECIPES.flatMap(([,rs])=>rs).map(([n,c])=>`<div class="rrow two"><div><div class="rn">${n}</div><div class="rcats">${(MULTI[n]||[c]).map(k=>`<span>${ico(k,19,1.6)}${CAT[k]}</span>`).join('')}</div></div></div>`).join('')}</div>`);
 const NEW=[
- [v=>v===6?planner3():planner2(v),['Piktogramok a sorokban, dátum mindkét hétnél. A változatosság hat piktogram: ami hiányzik, piros és szaggatott karikában van.','Ugyanez, de a változatosság egy rövid mondat, és csak akkor látszik, ha hiányzik valami.','A 4. alapján: a mai nap ugyanakkora, mint a többi, csak színes. A változatosságnak címe van, a piktogramok alatt a nevük. Az üres napnál ott a „Recept hozzáadása”.']],
+ [v=>v>5?planner3(v):planner2(v),['Piktogramok a sorokban, dátum mindkét hétnél. A változatosság hat piktogram: ami hiányzik, piros és szaggatott karikában van.','Ugyanez, de a változatosság egy rövid mondat, és csak akkor látszik, ha hiányzik valami.','A 4. alapján: a mai nap ugyanakkora, mint a többi, csak színes. A változatosságnak címe van, a piktogramok alatt a nevük. Az üres napnál ott a „Recept hozzáadása”.','A 6., a cím mellett egy kis ikonnal: ezzel nyílnak meg a korábbi napok.','Koppintás után: az előző hét halványan, a cím és a változatosság is arról a hétről szól. Újabb koppintás még egy hetet hoz, lefelé görgetve visszajutsz a mai naphoz.']],
  [shop2,['Összesített lista, alatta a receptek egyenként összecsukva. A „2/5 megvan” csukva is látszik. Koppints rájuk!','Az egész „Receptek szerint” rész egyetlen összecsukott sor. Koppints rá!']],
- null,
+ [recipes2,['A minimál, a név alatt a recept összes kategóriája, piktogrammal és névvel.']],
  [recipe2,['A minimál, megmaradtak a piktogramos kategóriák.']],
  [link2,['Ugyanúgy, mint az „Egy recept”.']],
  [v=>v===6?form3():form2(v),['Van címe. A Mentés egyszerű felirat, nem sötét gomb.','Van címe. A Mentés alul van, teljes szélességben.','A 4. alapján: a mentés egy pipa jobb felül, mellette a piros kuka a törléshez. Lent nincs törlés.']],
@@ -818,16 +827,16 @@ const NEW=[
  [()=>settings(0),['A mostani képernyő, sima háttérrel.']],
 ];
 NEW.forEach((n,i)=>{if(!n)return;const [,old,,notes]=SCREENS[i];SCREENS[i][1]=v=>v>3?n[0](v):old(v);notes.push(...n[1])});
-const plain=notes=>[6,4,5,3].filter(v=>v<notes.length),older=[0,1,2];
+const plain=notes=>[7,8,6,4,5,3].filter(v=>v<notes.length),older=[0,1,2];
 
-const st={theme:'light',big:false,pick:{0:6,5:6,1:4,2:3,3:4,4:4,6:4,7:4},open:{}};
+const st={theme:'light',big:false,pick:{0:7,5:6,1:4,2:4,3:4,4:4,6:4,7:4},open:{}};
 const esc=s=>s.replace(/"/g,'&quot;');
 function draw(){
  const sc=st.big?1:.74;
  document.getElementById('app').innerHTML=SCREENS.map(([name,fn,navKey,notes],i)=>`<section class="cmp"><h2>${name}</h2>${[plain(notes),older].map((list,part)=>{const cols=`<div class="cols">${list.map(v=>{
   const html=device({nav:navKey,body:()=>fn(v)},'lg',st.theme==='dark').replace('class="dev ',`class="dev v${v}${v>3?' v3 v4':''} `);
   const on=st.pick[i]===v;
-  return `<figure class="${on?'on':''}"><div class="hd"><b>${v>3?v+'. változat':NAMES[v]}</b>${v>3?(v===6?'<em>Új</em>':''):`<span>${SUBS[v]}</span>`}</div>${scaled(html,'lg',sc)}<figcaption style="width:${Math.round(393*sc)}px">${notes[v]}</figcaption><button class="pick" data-i="${i}" data-v="${v}" aria-pressed="${on}" aria-label="${esc(name+': '+NAMES[v])}">${on?'✓ Ezt választottam':v?'Ezt választom':'Maradjon így'}</button></figure>`}).join('')}</div>`;return part?`<details class="old" data-o="${i}"${st.open[i]?' open':''}><summary>A mostani képernyő és a korábbi, füzetes hátterű változatok (Most, 1., 2.)</summary>${cols}</details>`:cols}).join('')}</section>`).join('');
+  return `<figure class="${on?'on':''}"><div class="hd"><b>${v===8?'7. koppintás után':v>3?v+'. változat':NAMES[v]}</b>${v>3?(i===0&&v>6?'<em>Új</em>':''):`<span>${SUBS[v]}</span>`}</div>${scaled(html,'lg',sc)}<figcaption style="width:${Math.round(393*sc)}px">${notes[v]}</figcaption><button class="pick"${v===8?' hidden':''} data-i="${i}" data-v="${v}" aria-pressed="${on}" aria-label="${esc(name+': '+NAMES[v])}">${on?'✓ Ezt választottam':v?'Ezt választom':'Maradjon így'}</button></figure>`}).join('')}</div>`;return part?`<details class="old" data-o="${i}"${st.open[i]?' open':''}><summary>A mostani képernyő és a korábbi, füzetes hátterű változatok (Most, 1., 2.)</summary>${cols}</details>`:cols}).join('')}</section>`).join('');
  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.theme));
  document.querySelectorAll('[data-b]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.b==='1')===st.big));
  sum();
