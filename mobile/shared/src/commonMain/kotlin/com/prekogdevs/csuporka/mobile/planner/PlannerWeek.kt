@@ -14,7 +14,7 @@ import kotlinx.datetime.plus
 /** Today and the six days after it can be planned. */
 internal const val PLANNING_WINDOW_DAYS = 7
 
-/** A tap on "korábbi napok" adds this many past days. */
+/** A tap on the clock icon adds this many past days. */
 internal const val EARLIER_DAYS = 7
 
 /**

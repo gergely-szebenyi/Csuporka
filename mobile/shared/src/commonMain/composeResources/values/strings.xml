@@ -117,12 +117,10 @@
     <string name="planner_next_week">Jövő hét</string>
     <string name="planner_last_week">Múlt hét</string>
     <string name="planner_past_empty">nem volt tervezve</string>
-    <string name="planner_earlier">↑ korábbi napok</string>
-    <string name="planner_earlier_label">korábbi napok</string>
+    <string name="planner_earlier_label">Korábbi napok</string>
     <string name="planner_earlier_title">Korábbi napok</string>
     <string name="planner_earlier_loading">Betöltjük a korábbi napokat…</string>
     <string name="planner_earlier_failed">Nem sikerült betölteni a korábbi napokat.</string>
-    <string name="planner_window_end">egy hétre előre lehet tervezni</string>
     <string name="planner_variety">Változatosság</string>
     <!-- Read by screen readers after a category's name. -->
     <string name="planner_variety_covered">van a tervben</string>

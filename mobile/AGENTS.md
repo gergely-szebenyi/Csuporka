@@ -206,13 +206,20 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - A tap on a message opens Tervező (`openPlanner`). A message that arrives while the app is open is
     not shown.
 - **Decided in `app-planner-history`** (decisions of that OpenSpec change):
-  - The button "korábbi napok" loads seven more past days; the list never loads them by itself. A
+  - The clock icon beside the title loads seven more past days; the list never loads them by itself. A
     past day can be opened but not changed.
   - A reload also covers the past days shown, and the state changes once, when both answers are
     there.
   - `PlannerHeader` describes the seven days from the first one on the screen, and never starts after
     today. It stays above the days from a window height of 560dp divided by the text scale; below
     that it scrolls with them.
+- **Decided in `app-planner-simple`** (decisions of that OpenSpec change), the first simplified screen:
+  - A simplified screen stands `CsuporkaTheme.layout.pageEdge` (24) from both edges. Until every
+    screen does, `AppPageTitle`, `AppLoading`, `AppEmptyState` and `AppLoadFailed` take it as
+    `startInset`; the last simplifying change removes the parameter.
+  - `VarietyBlock` is hidden while no shown day has a recipe, and takes two rows when a name does
+    not fit in a sixth of the width.
+  - `ScrollToAddedDays` brings added past days on the screen; coming back to it does not scroll.
 - **Decided in `app-recipes-tablet`** (decisions of that OpenSpec change):
   - Two screens stand side by side when the room beside the rail, divided by the text scale, is at
     least 680dp (`hasRoomForPanes`). `AppNavigation` measures it once and provides `LocalHasPanes`.

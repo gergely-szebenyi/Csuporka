@@ -6,7 +6,6 @@ import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.resources.Res
 import com.prekogdevs.csuporka.mobile.resources.box_mark_checked
 import com.prekogdevs.csuporka.mobile.resources.box_mark_empty
-import com.prekogdevs.csuporka.mobile.resources.box_mark_missing
 import com.prekogdevs.csuporka.mobile.resources.decor_avatar_ring
 import com.prekogdevs.csuporka.mobile.resources.decor_nav_underline
 import com.prekogdevs.csuporka.mobile.resources.decor_sheet_handle
@@ -28,6 +27,7 @@ import com.prekogdevs.csuporka.mobile.resources.icon_clock
 import com.prekogdevs.csuporka.mobile.resources.icon_close
 import com.prekogdevs.csuporka.mobile.resources.icon_ext
 import com.prekogdevs.csuporka.mobile.resources.icon_google
+import com.prekogdevs.csuporka.mobile.resources.icon_history
 import com.prekogdevs.csuporka.mobile.resources.icon_info
 import com.prekogdevs.csuporka.mobile.resources.icon_link
 import com.prekogdevs.csuporka.mobile.resources.icon_lock
@@ -89,6 +89,7 @@ internal object CsuporkaIcons {
     val users: DrawableResource = Res.drawable.icon_users
     val out: DrawableResource = Res.drawable.icon_out
     val clock: DrawableResource = Res.drawable.icon_clock
+    val history: DrawableResource = Res.drawable.icon_history
     val warn: DrawableResource = Res.drawable.icon_warn
     val info: DrawableResource = Res.drawable.icon_info
     val cam: DrawableResource = Res.drawable.icon_cam
@@ -125,8 +126,6 @@ internal object CsuporkaIcons {
         val empty: DrawableResource = Res.drawable.box_mark_empty
         /** State=Checked */
         val checked: DrawableResource = Res.drawable.box_mark_checked
-        /** State=Missing */
-        val missing: DrawableResource = Res.drawable.box_mark_missing
     }
 
     /** Illustration/…: the 120-point pictures of the empty and loading states. */

@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import kotlin.math.PI
@@ -51,16 +52,20 @@ private const val WaveRoundMillis = 1_500
 
 /**
  * The loading state (Figma "Loading"): the half-full pot and the feature's [caption], centered
- * beside the left column. A wave runs along the honey's top from left to right; under reduced
+ * in the room after [startInset]. A wave runs along the honey's top from left to right; under reduced
  * motion the honey is still, as Figma draws it (D25). Screen readers read only the caption.
  */
 @Composable
-internal fun AppLoading(caption: String, modifier: Modifier = Modifier) {
+internal fun AppLoading(
+    caption: String,
+    modifier: Modifier = Modifier,
+    startInset: Dp = CsuporkaTheme.layout.marginColumn,
+) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(
-                start = CsuporkaTheme.layout.marginColumn,
+                start = startInset,
                 end = CsuporkaTheme.layout.screenEdge,
                 top = LoadingTopPadding,
             )

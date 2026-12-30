@@ -23,8 +23,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 
-/** The Figma Box Mark states: not done, done, and a missing category (a circle with an X). */
-internal enum class BoxMarkState { Empty, Checked, Missing }
+/** The Figma Box Mark states: not done and done. */
+internal enum class BoxMarkState { Empty, Checked }
 
 /** Figma "Box Mark": 24 by default, strokes 1.7 and 2.2 for the check; they keep their width when resized. */
 private val BoxMarkSize = 24.dp
@@ -53,14 +53,13 @@ internal fun AppBoxMark(
         animationSpec = if (drawsCheck) tween(durationMillis = CheckDrawMillis) else snap(),
         label = "check",
     )
-    Box(modifier.size(BoxMarkSize).boxMark(state, color, check))
+    Box(modifier.size(BoxMarkSize).boxMark(color, check))
 }
 
-private fun Modifier.boxMark(state: BoxMarkState, color: Color, check: State<Float>): Modifier =
+private fun Modifier.boxMark(color: Color, check: State<Float>): Modifier =
     drawWithCache {
         val scale = Matrix().apply { scale(size.width / BoxMarkViewport, size.height / BoxMarkViewport) }
-        val outline = scaled(if (state == BoxMarkState.Missing) BoxMarkPaths.circle else BoxMarkPaths.box, scale)
-        val cross = scaled(BoxMarkPaths.cross, scale)
+        val outline = scaled(BoxMarkPaths.box, scale)
         val tick = scaled(BoxMarkPaths.check, scale)
         val tickMeasure = PathMeasure().apply { setPath(tick, forceClosed = false) }
         val tickPart = Path()
@@ -68,16 +67,11 @@ private fun Modifier.boxMark(state: BoxMarkState, color: Color, check: State<Flo
         val checkStroke = Stroke(width = BoxMarkCheckStroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         onDrawBehind {
             drawPath(outline, color, style = stroke)
-            when (state) {
-                BoxMarkState.Missing -> drawPath(cross, color, style = stroke)
-                else -> {
-                    val drawn = check.value
-                    if (drawn > 0f) {
-                        tickPart.reset()
-                        tickMeasure.getSegment(0f, tickMeasure.length * drawn, tickPart, startWithMoveTo = true)
-                        drawPath(tickPart, color, style = checkStroke)
-                    }
-                }
+            val drawn = check.value
+            if (drawn > 0f) {
+                tickPart.reset()
+                tickMeasure.getSegment(0f, tickMeasure.length * drawn, tickPart, startWithMoveTo = true)
+                drawPath(tickPart, color, style = checkStroke)
             }
         }
     }
@@ -87,12 +81,10 @@ private fun scaled(source: Path, matrix: Matrix): Path = Path().apply {
     transform(matrix)
 }
 
-/** The paths of `box_mark_empty.xml`, `box_mark_checked.xml` and `box_mark_missing.xml`, in 24 units. */
+/** The paths of `box_mark_empty.xml` and `box_mark_checked.xml`, in 24 units. */
 private object BoxMarkPaths {
     val box: Path = path("M4.2,4.9C9.4,4.4 14.6,4.5 19.6,4.8C20.1,9.8 20,14.6 19.7,19.6C14.6,20 9.5,20 4.4,19.7C4,14.8 3.9,9.8 4.2,4.9Z")
     val check: Path = path("M7.6,12.3C9.2,13.7 10.2,15.1 11.1,16.7C13.4,12 16.5,8.1 20.7,4.5")
-    val circle: Path = path("M12,3.2C17.3,3 20.9,7 20.8,12.1C20.6,17.1 16.8,20.9 11.8,20.8C6.9,20.7 3.4,16.9 3.4,11.9C3.5,7 7,3.3 12,3.2Z")
-    val cross: Path = path("M8.6,8.4L15.5,15.6M15.4,8.5L8.6,15.5")
 
     private fun path(data: String): Path = PathParser().parsePathString(data).toPath()
 }
@@ -102,8 +94,6 @@ private fun BoxMarkSamples() {
     Row(horizontalArrangement = Arrangement.spacedBy(CsuporkaTheme.spacing.space16)) {
         AppBoxMark(BoxMarkState.Empty)
         AppBoxMark(BoxMarkState.Checked)
-        AppBoxMark(BoxMarkState.Missing)
-        AppBoxMark(BoxMarkState.Missing, color = CsuporkaTheme.colors.rust)
         AppBoxMark(BoxMarkState.Checked, Modifier.size(20.dp))
     }
 }

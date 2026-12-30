@@ -142,9 +142,9 @@ internal fun AppButton(
     }
 }
 
-/** Icon/spinner in the text's color. It turns, except under reduced motion. */
+/** Icon/spinner in the text's color, or in [tint]. It turns, except under reduced motion. */
 @Composable
-private fun LoadingRing(modifier: Modifier) {
+internal fun LoadingRing(modifier: Modifier = Modifier, tint: Color = LocalContentColor.current) {
     val angle = if (CsuporkaTheme.reducedMotion) {
         null
     } else {
@@ -159,6 +159,7 @@ private fun LoadingRing(modifier: Modifier) {
         painter = painterResource(CsuporkaIcons.spinner),
         contentDescription = null,
         modifier = modifier.graphicsLayer { rotationZ = angle?.value ?: 0f },
+        tint = tint,
     )
 }
 
