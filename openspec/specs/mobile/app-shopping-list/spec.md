@@ -6,31 +6,9 @@ Defines what the app's shopping list shows, how its items are checked, how manua
 
 ## Requirements
 
-### Requirement: The list holds the ingredients of the coming seven days
-
-The Bevásárlás tab SHALL show the recipes planned for the days of the loaded list, by their first day, each once, with its days and its ingredients. The days SHALL come from the list, not from the device's clock.
-
-#### Scenario: Recipe on two neighbouring days
-- **GIVEN** a recipe is planned for Sunday and Monday
-- **WHEN** the list is shown
-- **THEN** the recipe stands on it once, with "V–H" beside its name
-
-#### Scenario: The days covered
-- **WHEN** the list lasts from December 5 to December 11
-- **THEN** the title's date is "dec. 5–11., a tervből"
-
-### Requirement: A recipe without ingredients shows its description
-
-A recipe without ingredients SHALL show "Nincs hozzávalólista." with its description, if any, and SHALL offer to open the description's links in the browser.
-
-#### Scenario: Description with a link
-- **GIVEN** a planned recipe has no ingredients, and "streetkitchen.hu/hal" is in its description
-- **WHEN** the user taps the link
-- **THEN** the browser opens the address
-
 ### Requirement: A check mark is shown at once
 
-A tap on an item SHALL check or uncheck it at once and save it. When saving fails, the item SHALL return to its earlier state and the app SHALL say "Nem sikerült menteni a pipát. Próbáld újra." A list loaded meanwhile SHALL NOT overwrite a mark that is still being saved.
+A tap on a row SHALL check or uncheck all its items at once and save them. An item that cannot be saved SHALL return to its earlier state, and the app SHALL say once "Nem sikerült menteni a pipát. Próbáld újra." A list loaded meanwhile SHALL NOT overwrite a mark that is still being saved.
 
 #### Scenario: No connection
 - **WHEN** the user checks an item and saving fails
@@ -40,9 +18,14 @@ A tap on an item SHALL check or uncheck it at once and save it. When saving fail
 - **WHEN** the user checks an item and unchecks it before the first is saved
 - **THEN** both are saved in that order, and the item stays unchecked
 
+#### Scenario: Ingredient of two recipes
+- **GIVEN** "Tejföl" is one row for two recipes
+- **WHEN** the user taps it
+- **THEN** it is checked under both recipes
+
 ### Requirement: Manual items are added on a sheet
 
-"Új tétel" SHALL open a sheet with a text field. An item of 1-100 characters, without the spaces around it, SHALL be added to the group "Saját tételek", above the recipes. When adding fails, the sheet SHALL stay open with the text and the reason.
+"Új tétel" SHALL open a sheet with a text field. An item of 1-100 characters, without the spaces around it, SHALL be added to the end of the list. When adding fails, the sheet SHALL stay open with the text and the reason.
 
 #### Scenario: Adding an item
 - **WHEN** the user types "2 csomag WC-papír" and taps "Hozzáadás"
@@ -56,14 +39,14 @@ A tap on an item SHALL check or uncheck it at once and save it. When saving fail
 - **WHEN** the list already holds 100 manual items and the user adds another
 - **THEN** the sheet says that at most 100 fit
 
-### Requirement: Checked manual items can be removed
+### Requirement: Checked manual items are removed together
 
-While a manual item is checked, the group SHALL offer "Kipipáltak törlése", which SHALL delete the checked manual items and no other item.
+While a manual item is checked, the open "Kipipálva" SHALL offer "Kipipált saját tételek törlése", which SHALL delete the checked manual items and no other item.
 
 #### Scenario: One of two is checked
-- **GIVEN** "Tej" is checked and "WC-papír" is not
-- **WHEN** the user taps "Kipipáltak törlése"
-- **THEN** only "WC-papír" stays in the group
+- **GIVEN** "Tej" and "WC-papír" were added by hand, and only "Tej" is checked
+- **WHEN** the user taps "Kipipált saját tételek törlése"
+- **THEN** "Tej" is gone, and "WC-papír" and the checked ingredients stay
 
 ### Requirement: An empty list leads to the planner
 
@@ -89,16 +72,15 @@ The list SHALL be loaded each time the tab appears and when it is pulled down, w
 
 ### Requirement: A wide shopping list has two columns
 
-When the page is at least 560dp wide at the text scale, the shopping list SHALL show its groups in two columns that scroll together. The order SHALL go down the first column and then down the second, and a group SHALL NOT be split.
+When the page is at least 560dp wide at the text scale, the merged list with "Kipipálva" SHALL be the first column and "Receptek szerint" the second (Figma `59:2017`). They SHALL scroll together.
 
 #### Scenario: Tablet
-- **GIVEN** four planned recipes with five, one, four and four rows
 - **WHEN** the shopping list tab is shown in a window 820dp wide
-- **THEN** the first two are in the first column and the last two in the second
+- **THEN** "Receptek szerint" stands beside the merged list
 
 #### Scenario: Phone
 - **WHEN** the shopping list is shown in a window 393dp wide
-- **THEN** all groups are in one column
+- **THEN** "Receptek szerint" stands below the merged list
 
 ### Requirement: The list beside the planner only shows and marks
 
@@ -107,3 +89,48 @@ Beside the planner the shopping list SHALL have its title but no button for a ne
 #### Scenario: Mark beside the planner
 - **WHEN** the user marks "Tejföl" beside the planner and opens the tab Bevásárlás
 - **THEN** "Tejföl" is marked there too
+
+### Requirement: The same ingredient is one row
+
+The Bevásárlás tab SHALL show the ingredients of the recipes on the loaded list in one list (Figma `27:248`). Unchecked ingredients whose names differ only in case or surrounding spaces SHALL be one row with their quantities joined by " + ". Ingredients SHALL stand in the order of the Hungarian alphabet, and manual items after them, each in its own row.
+
+#### Scenario: Two recipes need sour cream
+- **GIVEN** two planned recipes need 400 g "Tejföl" each
+- **WHEN** the list is shown
+- **THEN** "Tejföl" stands on it once with "400 g + 400 g"
+
+#### Scenario: Manual item with an ingredient's name
+- **GIVEN** a recipe needs "Tejföl", and "Tejföl" was also added by hand
+- **WHEN** the list is shown
+- **THEN** there are two rows, and the one added by hand stands after the ingredients
+
+### Requirement: Checked items stand under "Kipipálva"
+
+Checked items SHALL stand below the list in the part "Kipipálva" with the number of its rows. It SHALL be folded until the user opens it, but open when nothing is left to buy and the user has not folded it. Without checked items it SHALL NOT be shown.
+
+#### Scenario: Buying something
+- **WHEN** the user taps "Burgonya" on the list
+- **THEN** it leaves the list, and the number beside "Kipipálva" grows by one
+
+#### Scenario: One of two parts is bought
+- **GIVEN** the "Tejföl" of one recipe is checked and that of another is not
+- **WHEN** the user opens "Kipipálva"
+- **THEN** the list has "Tejföl" with the missing quantity, and "Kipipálva" has it with the quantity that is bought
+
+#### Scenario: Everything is bought
+- **WHEN** the last item is checked
+- **THEN** "Kipipálva" is open and shows every item (Figma `27:444`)
+
+### Requirement: The recipes stand folded below the list
+
+Under "Receptek szerint" every recipe of the list SHALL stand once, folded, with how many of its ingredients are checked. An open recipe SHALL show its ingredients, which can be checked one by one. A recipe without ingredients SHALL show "link" when its description has one; open, it SHALL show "Nincs hozzávalólista." with the description, if any, and SHALL open the links in the browser.
+
+#### Scenario: Partly bought
+- **GIVEN** two of the five ingredients of "Lencsefőzelék fasírttal" are checked
+- **WHEN** the list is shown
+- **THEN** the recipe says "2/5 megvan"
+
+#### Scenario: Recipe with a link
+- **GIVEN** a planned recipe has no ingredients, and "streetkitchen.hu/hal" is in its description
+- **WHEN** the user opens the recipe and taps the link
+- **THEN** the browser opens the address
