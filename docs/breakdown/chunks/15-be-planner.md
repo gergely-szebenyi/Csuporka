@@ -39,6 +39,7 @@ Household meal plan: day assignments, assigning a recipe to N consecutive days, 
 - One plan per household, shared by all members
 
 ## Open questions for the deep-dive session
+- The longest date range of one request: when the app reloads, it asks for all past days on the screen at once, and each tap on "korábbi napok" adds seven (`app-planner-history` D7)
 - Conflicts when consecutive days are already assigned
 - One or several meals per day (brief implies one)
 - Random plan generation: which days it fills, whether it replaces existing entries, saving vs. preview, how variety is measured, recipes without categories, too few recipes

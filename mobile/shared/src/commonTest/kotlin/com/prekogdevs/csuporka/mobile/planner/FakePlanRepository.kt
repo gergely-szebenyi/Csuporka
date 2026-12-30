@@ -14,14 +14,18 @@ import kotlinx.datetime.LocalDate
 internal class FakePlanRepository : PlanRepository {
 
     var plan: Result<Plan, DataError> = Result.Success(plan(SATURDAY))
+    /** The answer to a call with dates; without one it is [plan]. */
+    var past: Result<Plan, DataError>? = null
     var hold: CompletableDeferred<Unit>? = null
+    val ranges = mutableListOf<Pair<LocalDate, LocalDate>>()
 
     var calls = 0
         private set
 
     override suspend fun getPlan(from: LocalDate?, to: LocalDate?): Result<Plan, DataError> {
         calls++
-        val answer = plan
+        if (from != null && to != null) ranges += from to to
+        val answer = past?.takeIf { from != null } ?: plan
         hold?.await()
         return answer
     }

@@ -40,10 +40,7 @@ FCM integration on Android and iOS (APNs), notification permission flow, device 
 - Server push via FCM rather than local notifications (no offline data to check)
 - UI chunks build screens, ViewModels and the feature's repository interface on the app's domain models, tested with test doubles. There is no fake API layer (decided 2026-12-17)
 
-## Open questions for the deep-dive session
-- Firebase project setup ownership (shared with `be-notifications`)
-- APNs key and Apple developer account
-- Where the settings screen lives (inside Profile?)
-
-## Notes from `app-household-ui`
-- Add the row "Értesítések" with the reminder time (Figma 6.1, icon `bell`) to `ProfileScreen`, under "Receptek"
+## Decisions from `app-notifications-ui`
+- The settings open from the profile's row "Értesítések"
+- The user sets up the Firebase project, the APNs key and the Apple Developer account
+- A device is known by its Firebase installation ID, not by the registration token, which Firebase deprecated in 2026

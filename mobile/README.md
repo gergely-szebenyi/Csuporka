@@ -91,6 +91,17 @@ build cannot sign in. The IDs are not committed:
 
   Sign in with Apple also needs the capability on the app ID in the Apple Developer account.
 
+### Push messages
+
+Without Firebase's files the app builds and runs, but gets no push messages. The files are not
+committed; git ignores them:
+
+- Android: `androidApp/google-services.json`, for the package `com.prekogdevs.csuporka`.
+- iOS: `iosApp/iosApp/GoogleService-Info.plist`, for the bundle ID `com.prekogdevs.csuporka`. It also
+  needs an APNs key in the Firebase console, the Push Notifications capability on the app ID, and
+  the entitlements in `Local.xcconfig` (see above). The simulator and a build without signing get no
+  messages.
+
 ## Run
 
 - Android: open `mobile/` in Android Studio and run the `androidApp` configuration on an emulator

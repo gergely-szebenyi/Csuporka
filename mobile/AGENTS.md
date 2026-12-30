@@ -181,7 +181,6 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
     `WindowInsets.safeDrawing.asPaddingValues()`, not with `safeDrawingPadding()`.
   - A screen gives its result back through the `savedStateHandle` of the entry that opened it
     (`leaveInvite`).
-  - The row "Értesítések" of Figma 6.1 comes with `app-notifications-ui`.
   - To try the scanner on an emulator, start it with `-camera-back virtualscene
     -virtualscene-poster table=<QR code>.png`, open the scanner and play the emulator's macro
     `Walk_to_image_room` (`adb emu automation play <full path>`).
@@ -195,6 +194,24 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - Client IDs come from `csuporka.googleClientId` and `csuporka.appleClientId` (see `README.md`).
     Without one, only a `local` build signs in, with a sample token (`ConfiguredProviderSignIn`).
   - The provider gets the hash of the nonce, the repository the raw nonce.
+- **Decided in `app-notifications-ui`** (decisions of that OpenSpec change):
+  - Firebase Cloud Messaging carries the push messages: `PushService` and `CsuporkaApplication` on
+    Android, `AppDelegate.swift` on iOS. Both hand what they hear to `PushMessages`. Its settings
+    files are never committed; without them the app builds and gets no messages (see `README.md`).
+  - Firebase knows a device by its installation ID. Do not use its older registration token.
+  - `ReminderPrompt` explains the reminder once per device, between the sign-in and `AppNavigation`.
+  - `NotificationAccess` is the phone's permission. It comes from Koin as `NotificationAccessSource`;
+    a test that shows `App()` adds `notificationAccess()` to its modules.
+  - A tap on a message opens Tervező (`openPlanner`). A message that arrives while the app is open is
+    not shown.
+- **Decided in `app-planner-history`** (decisions of that OpenSpec change):
+  - The button "korábbi napok" loads seven more past days; the list never loads them by itself. A
+    past day can be opened but not changed.
+  - A reload also covers the past days shown, and the state changes once, when both answers are
+    there.
+  - `PlannerHeader` describes the seven days from the first one on the screen, and never starts after
+    today. It stays above the days from a window height of 560dp divided by the text scale; below
+    that it scrolls with them.
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
   and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
   `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds
@@ -203,8 +220,8 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   `commonMain`, built from `../contract`. Modules refer to each other through typesafe accessors
   (`projects.shared`). The app shows the Figma Bottom Nav or Nav Rail on the paper. `.designsystem` holds the theme, the icons and the shared components. Koin
   provides the `Environment`, the `HttpClient`, the `ApiClient` and the repositories and
-  ViewModels of the sign-in, the recipes, the planner, the shopping list and the profile. The app opens on the sign-in (`.auth`), whose session is in memory, so every start asks again. Tervező shows the coming seven days (`.planner`) from a
-  sample week in memory; past days and planning are not built yet. Bevásárlás
+  ViewModels of the sign-in, the recipes, the planner, the shopping list, the profile and the notifications. The app opens on the sign-in (`.auth`), whose session is in memory, so every start asks again. Tervező shows the coming seven days (`.planner`) from a
+  sample week in memory, and past days seven at a time; planning is not built yet. Bevásárlás
   (`.shopping`) builds its list from that week, with check marks and manual items in memory. `.domain`
   holds the `Result` and error types, the domain models, the recipe check and the category and unit
   labels. Profil (`.profile`) shows a sample

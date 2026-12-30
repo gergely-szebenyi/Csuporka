@@ -28,7 +28,7 @@ The planner can show the days before today, a week at a time, as far back as the
 ### D3: What the header follows
 
 - **Question**: What do the title and the chips say while the user scrolls?
-- **Decision**: They stay above the list. While the first day on the screen is today or later: "Ez a hét", today's date and the chips of the planning window. While it is a past day: "Korábbi napok", the dates of the seven days from it, such as "nov. 28. – dec. 4.", and the chips of those seven days.
+- **Decision**: They stay above the list. While the first day on the screen is today or later: "Ez a hét", today's date and the chips of the planning window. While it is a past day: "Korábbi napok", the dates of the seven days from it, such as "nov. 28. – dec. 4.", and the chips of those seven days. At the end of a scrolled list it is always the first, because on a high screen a past day can still be visible there.
 - **Alternatives**: A header that scrolls away with the days.
 - **Why**: Figma's note: the chips always follow the seven days on the screen.
 - **Depends on**: none

@@ -47,6 +47,8 @@ import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.user.Profile
 import com.prekogdevs.csuporka.mobile.domain.user.SignInProvider
+import com.prekogdevs.csuporka.mobile.notifications.NotificationSettings
+import com.prekogdevs.csuporka.mobile.notifications.asClock
 import com.prekogdevs.csuporka.mobile.resources.Res
 import com.prekogdevs.csuporka.mobile.resources.household_create
 import com.prekogdevs.csuporka.mobile.resources.household_invite
@@ -55,6 +57,8 @@ import com.prekogdevs.csuporka.mobile.resources.household_member_count
 import com.prekogdevs.csuporka.mobile.resources.household_personal
 import com.prekogdevs.csuporka.mobile.resources.household_title
 import com.prekogdevs.csuporka.mobile.resources.join_invite_failed
+import com.prekogdevs.csuporka.mobile.resources.notifications_off
+import com.prekogdevs.csuporka.mobile.resources.notifications_title
 import com.prekogdevs.csuporka.mobile.resources.profile_delete
 import com.prekogdevs.csuporka.mobile.resources.profile_delete_body_personal
 import com.prekogdevs.csuporka.mobile.resources.profile_delete_body_shared
@@ -82,6 +86,7 @@ internal fun ProfileRoot(
     scannedInvite: InviteCode?,
     onInviteTaken: () -> Unit,
     onOpenRecipes: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onCreateHousehold: () -> Unit,
     onScanInvite: () -> Unit,
     onInvite: () -> Unit,
@@ -109,15 +114,16 @@ internal fun ProfileRoot(
             onInviteTaken()
         }
     }
-    ProfileScreen(state, viewModel::onAction, onOpenRecipes, onCreateHousehold, onScanInvite, onInvite, toasts)
+    ProfileScreen(state, viewModel::onAction, onOpenRecipes, onOpenNotifications, onCreateHousehold, onScanInvite, onInvite, toasts)
 }
 
-/** The user, their household and the way to their recipes (Figma 6.1, 6.2, 6.6 and 6.7). */
+/** The user, their household and the way to their recipes and settings (Figma 6.1, 6.2, 6.6 and 6.7). */
 @Composable
 internal fun ProfileScreen(
     state: ProfileState,
     onAction: (ProfileAction) -> Unit,
     onOpenRecipes: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onCreateHousehold: () -> Unit,
     onScanInvite: () -> Unit,
     onInvite: () -> Unit,
@@ -156,6 +162,16 @@ internal fun ProfileScreen(
                             onClick = onOpenRecipes,
                             modifier = Modifier.padding(top = CsuporkaTheme.spacing.space18),
                             value = content.recipeCount.toString(),
+                        )
+                        AppListRow(
+                            title = stringResource(Res.string.notifications_title),
+                            icon = CsuporkaIcons.bell,
+                            onClick = onOpenNotifications,
+                            value = if (content.reminder.isEnabled) {
+                                content.reminder.time.asClock()
+                            } else {
+                                stringResource(Res.string.notifications_off)
+                            },
                         )
                         AppListRow(
                             title = stringResource(Res.string.profile_sign_out),
@@ -282,6 +298,7 @@ private val previewPersonal = ProfileContent(
     profile = Profile("Teszt Elek", "teszt.elek@example.com", SignInProvider.GOOGLE),
     household = HouseholdInfo(Household.Personal(HouseholdId(Uuid.NIL)), listOf(previewUser)),
     recipeCount = 14,
+    reminder = NotificationSettings(),
 )
 private val previewShared = previewPersonal.copy(
     household = HouseholdInfo(
@@ -298,6 +315,7 @@ private fun ProfilePreview(state: ProfileState, darkTheme: Boolean) {
                 state = state,
                 onAction = {},
                 onOpenRecipes = {},
+                onOpenNotifications = {},
                 onCreateHousehold = {},
                 onScanInvite = {},
                 onInvite = {},

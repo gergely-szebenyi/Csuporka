@@ -11,6 +11,8 @@ import com.prekogdevs.csuporka.mobile.domain.result.Result
 import com.prekogdevs.csuporka.mobile.domain.result.onFailure
 import com.prekogdevs.csuporka.mobile.domain.result.onSuccess
 import com.prekogdevs.csuporka.mobile.domain.user.Profile
+import com.prekogdevs.csuporka.mobile.notifications.NotificationRepository
+import com.prekogdevs.csuporka.mobile.notifications.NotificationSettings
 import com.prekogdevs.csuporka.mobile.recipes.RecipeRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -37,7 +39,12 @@ internal data class ProfileState(
     val isDeleting: Boolean = false,
 )
 
-internal data class ProfileContent(val profile: Profile, val household: HouseholdInfo, val recipeCount: Int)
+internal data class ProfileContent(
+    val profile: Profile,
+    val household: HouseholdInfo,
+    val recipeCount: Int,
+    val reminder: NotificationSettings,
+)
 
 /** @property error why joining failed; `null` while joining. */
 internal data class Invitation(
@@ -74,6 +81,7 @@ internal class ProfileViewModel(
     private val profiles: ProfileRepository,
     private val households: HouseholdRepository,
     private val recipes: RecipeRepository,
+    private val notifications: NotificationRepository,
     private val auth: AuthRepository,
 ) : ViewModel() {
 
@@ -115,6 +123,7 @@ internal class ProfileViewModel(
         val profile = async { profiles.getProfile() }
         val household = async { households.getHousehold() }
         val all = async { recipes.getRecipes() }
+        val reminder = async { notifications.getSettings() }
         Result.Success(
             ProfileContent(
                 profile = when (val result = profile.await()) {
@@ -128,6 +137,10 @@ internal class ProfileViewModel(
                 recipeCount = when (val result = all.await()) {
                     is Result.Error -> return@coroutineScope result
                     is Result.Success -> result.data.size
+                },
+                reminder = when (val result = reminder.await()) {
+                    is Result.Error -> return@coroutineScope result
+                    is Result.Success -> result.data
                 },
             ),
         )

@@ -18,6 +18,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,11 +37,12 @@ private val ListRowIconStart = 30.dp
 private val ListRowIconSize = 22.dp
 private val ListRowChevronSize = 18.dp
 private val ListRowTextGap = 1.dp
+private const val DisabledRowAlpha = 0.45f
 
 /**
  * A settings or menu row (Figma "List Row") that opens something: the [icon] in the margin, the
  * [title] with an optional [subtitle], an optional [value] and the chevron. The whole row is one
- * button.
+ * button. [isValueLarge] writes the value as the row's main content. A disabled row is pale.
  */
 @Composable
 internal fun AppListRow(
@@ -52,16 +54,23 @@ internal fun AppListRow(
     value: String? = null,
     showChevron: Boolean = true,
     tone: ListRowTone = ListRowTone.Default,
+    isValueLarge: Boolean = false,
+    enabled: Boolean = true,
 ) {
     ListRowLayout(
         title = title,
         icon = icon,
         subtitle = subtitle,
         tone = tone,
-        modifier = modifier,
-        interaction = Modifier.clickable(interactionSource = null, indication = ripple(), onClick = onClick),
+        modifier = modifier.alpha(if (enabled) 1f else DisabledRowAlpha),
+        interaction = Modifier.clickable(
+            interactionSource = null,
+            indication = ripple(),
+            enabled = enabled,
+            onClick = onClick,
+        ),
     ) {
-        if (value != null) ListRowValue(value)
+        if (value != null) ListRowValue(value, isValueLarge)
         if (showChevron) {
             Icon(
                 painter = painterResource(CsuporkaIcons.chev),
@@ -75,7 +84,7 @@ internal fun AppListRow(
 
 /**
  * A settings row with a toggle (Figma "List Row" with Show Toggle). The whole row is one switch
- * that screen readers announce with the [title] and its state (D34).
+ * that screen readers announce with the [title] and its state (D34). In a disabled row only the toggle is pale.
  */
 @Composable
 internal fun AppListRow(
@@ -86,6 +95,7 @@ internal fun AppListRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     tone: ListRowTone = ListRowTone.Default,
+    enabled: Boolean = true,
 ) {
     ListRowLayout(
         title = title,
@@ -95,13 +105,14 @@ internal fun AppListRow(
         modifier = modifier,
         interaction = Modifier.toggleable(
             value = checked,
+            enabled = enabled,
             role = Role.Switch,
             interactionSource = null,
             indication = ripple(),
             onValueChange = onCheckedChange,
         ),
     ) {
-        ToggleTrack(checked)
+        ToggleTrack(checked, Modifier.alpha(if (enabled) 1f else DisabledAlpha))
     }
 }
 
@@ -153,11 +164,11 @@ private fun ListRowLayout(
 }
 
 @Composable
-private fun ListRowValue(value: String) {
+private fun ListRowValue(value: String, isLarge: Boolean) {
     Text(
         text = value,
-        style = CsuporkaTheme.typography.labelChip,
-        color = CsuporkaTheme.colors.onSurfaceVariant,
+        style = if (isLarge) CsuporkaTheme.typography.displayNote else CsuporkaTheme.typography.labelChip,
+        color = if (isLarge) CsuporkaTheme.colors.onSurface else CsuporkaTheme.colors.onSurfaceVariant,
         maxLines = 1,
     )
 }

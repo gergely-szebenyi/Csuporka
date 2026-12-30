@@ -25,7 +25,7 @@ private val TrackWidth = 52.dp
 private val TrackHeight = 30.dp
 private val KnobSize = 21.dp
 private val KnobInset = 4.6.dp
-private const val DisabledAlpha = 0.4f
+internal const val DisabledAlpha = 0.4f
 
 /**
  * The 52 by 30 switch with the ink outline (Figma "Toggle"). On has the honey track with the knob

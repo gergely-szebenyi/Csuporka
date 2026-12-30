@@ -16,7 +16,7 @@ import com.prekogdevs.csuporka.mobile.app.NARROW_WIDTH_DP
 import com.prekogdevs.csuporka.mobile.app.ShellContent
 import com.prekogdevs.csuporka.mobile.app.TopLevelTab
 import com.prekogdevs.csuporka.mobile.app.appModules
-import com.prekogdevs.csuporka.mobile.app.isFirstScreen
+import com.prekogdevs.csuporka.mobile.app.firstScreen
 import com.prekogdevs.csuporka.mobile.app.string
 import com.prekogdevs.csuporka.mobile.app.tab
 import com.prekogdevs.csuporka.mobile.resources.Res
@@ -82,8 +82,7 @@ class PlannerNavigationUiTest {
         tab(TopLevelTab.PLANNER).performClick()
         onNodeWithText("Rakott krumpli").assertIsDisplayed()
         back()
-        // The week keeps its place, so on a small screen the title may be scrolled away.
-        onNode(hasScrollToNodeAction()).performScrollToNode(isFirstScreen(TopLevelTab.PLANNER))
+        firstScreen(TopLevelTab.PLANNER).assertIsDisplayed()
     }
 
     private fun ComposeUiTest.setShell() {

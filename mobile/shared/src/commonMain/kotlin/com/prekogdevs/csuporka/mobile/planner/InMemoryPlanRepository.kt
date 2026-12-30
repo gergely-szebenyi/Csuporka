@@ -18,8 +18,8 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
 
 /**
- * Stands in for the backend so that the planner can be tried: the week of Figma 2.1, starting
- * today, with the recipes of [recipes]. A recipe deleted there leaves the plan too.
+ * Stands in for the backend so that the planner can be tried: the days of Figma 2.1 and 2.2
+ * around today, with the recipes of [recipes]. A recipe deleted there leaves the plan too.
  *
  * It plays the backend's part, so it is the only place that asks [clock] for the day.
  * `app-planner-connect` replaces it with the real repository and deletes it.
@@ -45,8 +45,14 @@ internal class InMemoryPlanRepository(
     }
 }
 
-/** The planned recipe by the number of days after today. */
+/** The planned recipe by the number of days after today; past days are negative. */
 private val sampleWeek: List<Pair<Int, RecipeId>> = listOf(
+    -7 to "Gulyásleves",
+    -6 to "Gulyásleves",
+    -5 to "Spenótfőzelék tükörtojással",
+    -3 to "Sajtos tészta",
+    -2 to "Tejfölös hal",
+    -1 to "Rizibizi csirkemellel",
     0 to "Lencsefőzelék fasírttal",
     1 to "Rántott hal krumplipürével",
     2 to "Rántott hal krumplipürével",
@@ -55,4 +61,4 @@ private val sampleWeek: List<Pair<Int, RecipeId>> = listOf(
 ).map { (daysAhead, name) -> daysAhead to sampleRecipes.first { it.name == name }.id }
 
 private fun sampleEntryId(daysAhead: Int) =
-    PlanEntryId(Uuid.parse("00000000-0000-4000-9000-${daysAhead.toString().padStart(12, '0')}"))
+    PlanEntryId(Uuid.parse("00000000-0000-4000-9000-${(daysAhead + EARLIER_DAYS).toString().padStart(12, '0')}"))

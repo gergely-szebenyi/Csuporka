@@ -19,6 +19,7 @@ import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.user.Profile
 import com.prekogdevs.csuporka.mobile.domain.user.SignInProvider
+import com.prekogdevs.csuporka.mobile.notifications.NotificationSettings
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -28,7 +29,7 @@ class ProfileScreenUiTest {
     private val actions = mutableListOf<ProfileAction>()
     private val opened = mutableListOf<String>()
 
-    private val personal = ProfileContent(testProfile, personalHousehold, recipeCount = 14)
+    private val personal = ProfileContent(testProfile, personalHousehold, recipeCount = 14, reminder = NotificationSettings())
     private val shared = personal.copy(household = sharedHousehold)
 
     @Test
@@ -127,6 +128,7 @@ class ProfileScreenUiTest {
                     state = state,
                     onAction = { actions += it },
                     onOpenRecipes = { opened += "recipes" },
+                    onOpenNotifications = { opened += "notifications" },
                     onCreateHousehold = { opened += "create" },
                     onScanInvite = { opened += "scan" },
                     onInvite = { opened += "invite" },

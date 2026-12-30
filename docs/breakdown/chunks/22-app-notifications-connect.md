@@ -37,3 +37,7 @@ Device token registration and notification preferences wired to the backend.
 
 ## Open questions for the deep-dive session
 - When the token is registered (after sign-in, on token refresh) and removed (logout)
+
+## Notes from `app-notifications-ui`
+- Replace `InMemoryNotificationRepository`. `ReminderViewModel` calls `registerDevice` after each sign-in and when the installation ID changes; a failed call is not repeated until the next start
+- Decide how a device is removed at sign-out: nothing does it yet

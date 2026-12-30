@@ -7,6 +7,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
+import com.prekogdevs.csuporka.mobile.notifications.NotificationSettingsRoot
 import kotlinx.serialization.Serializable
 
 /** The graph of the Profil tab. */
@@ -19,6 +20,9 @@ data object ProfileRoute
 
 @Serializable
 internal data object CreateHouseholdRoute
+
+@Serializable
+internal data object NotificationSettingsRoute
 
 @Serializable
 internal data object InviteRoute
@@ -51,6 +55,7 @@ internal fun NavGraphBuilder.profileGraph(
                 scannedInvite = scanned?.let(::InviteCode),
                 onInviteTaken = { entry.savedStateHandle[SCANNED_INVITE] = null },
                 onOpenRecipes = onOpenRecipes,
+                onOpenNotifications = { navController.navigate(NotificationSettingsRoute) { launchSingleTop = true } },
                 onCreateHousehold = { navController.navigate(CreateHouseholdRoute) { launchSingleTop = true } },
                 onScanInvite = { navController.navigate(ScannerRoute) { launchSingleTop = true } },
                 onInvite = { navController.navigate(InviteRoute) { launchSingleTop = true } },
@@ -58,6 +63,9 @@ internal fun NavGraphBuilder.profileGraph(
         }
         composable<CreateHouseholdRoute> {
             CreateHouseholdRoot(onClose = { navController.popBackStack<CreateHouseholdRoute>(inclusive = true) })
+        }
+        composable<NotificationSettingsRoute> {
+            NotificationSettingsRoot(onBackClick = { navController.popBackStack<NotificationSettingsRoute>(inclusive = true) })
         }
         composable<InviteRoute> {
             InviteRoot(onBackClick = { navController.popBackStack<InviteRoute>(inclusive = true) })

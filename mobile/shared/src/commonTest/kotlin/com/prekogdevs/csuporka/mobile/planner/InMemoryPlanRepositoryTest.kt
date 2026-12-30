@@ -70,4 +70,13 @@ class InMemoryPlanRepositoryTest {
         assertThat(InMemoryPlanRepository(failing, Clock.System).getPlan())
             .isEqualTo(Result.Error(DataError.NoConnection))
     }
+
+    @Test
+    fun pastDays_areThoseOfFigma_andOlderOnesAreEmpty() = runTest {
+        val past = repository().getPlan(LocalDate(2026, 11, 28), LocalDate(2026, 12, 4)).plan()
+        assertThat(past.entries.map { it.date.day }).containsExactly(28, 29, 30, 2, 3, 4)
+        assertThat(past.entries.first().recipe.name).isEqualTo("Gulyásleves")
+
+        assertThat(repository().getPlan(LocalDate(2026, 11, 21), LocalDate(2026, 11, 27)).plan().entries.size).isEqualTo(0)
+    }
 }

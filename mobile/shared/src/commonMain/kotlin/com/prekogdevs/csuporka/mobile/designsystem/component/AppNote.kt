@@ -1,6 +1,7 @@
 package com.prekogdevs.csuporka.mobile.designsystem.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,10 +10,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
@@ -32,6 +37,7 @@ private val NoteVerticalPadding = 11.dp
 
 /**
  * An inline note (Figma "Note"): an icon and the wrapping [text] on the [tone]'s background.
+ * With an [actionText], which is underlined below the text, the whole note is one button.
  * It takes the width it is given; Figma puts it in a container with the 78/16 insets.
  */
 @Composable
@@ -39,6 +45,8 @@ internal fun AppNote(
     text: String,
     modifier: Modifier = Modifier,
     tone: NoteTone = NoteTone.Honey,
+    actionText: String? = null,
+    onActionClick: () -> Unit = {},
 ) {
     val radius = CsuporkaTheme.radius
     val look = noteLook(tone, CsuporkaTheme.colors)
@@ -51,6 +59,18 @@ internal fun AppNote(
     Row(
         modifier = modifier
             .background(look.container, shape)
+            .then(
+                if (actionText == null) {
+                    Modifier
+                } else {
+                    Modifier.clip(shape).clickable(
+                        interactionSource = null,
+                        indication = ripple(),
+                        role = Role.Button,
+                        onClick = onActionClick,
+                    )
+                },
+            )
             .padding(horizontal = NoteHorizontalPadding, vertical = NoteVerticalPadding),
         horizontalArrangement = Arrangement.spacedBy(NoteGap),
         verticalAlignment = Alignment.Top,
@@ -61,12 +81,17 @@ internal fun AppNote(
             tint = look.content,
             modifier = Modifier.size(NoteIconSize),
         )
-        Text(
-            text = text,
-            modifier = Modifier.weight(1f),
-            style = CsuporkaTheme.typography.labelDefault,
-            color = look.content,
-        )
+        Column(Modifier.weight(1f)) {
+            Text(text = text, style = CsuporkaTheme.typography.labelDefault, color = look.content)
+            if (actionText != null) {
+                Text(
+                    text = actionText,
+                    style = CsuporkaTheme.typography.labelDefault,
+                    color = look.content,
+                    textDecoration = TextDecoration.Underline,
+                )
+            }
+        }
     }
 }
 

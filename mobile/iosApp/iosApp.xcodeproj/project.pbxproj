@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A1C5000000000000000000B1 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A1C5000000000000000000B2 /* GoogleSignIn */; };
+		A1C5000000000000000000C1 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = A1C5000000000000000000C2 /* FirebaseMessaging */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +47,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1C5000000000000000000B1 /* GoogleSignIn in Frameworks */,
+				A1C5000000000000000000C1 /* FirebaseMessaging in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -91,6 +93,7 @@
 			name = iosApp;
 			packageProductDependencies = (
 				A1C5000000000000000000B2 /* GoogleSignIn */,
+				A1C5000000000000000000C2 /* FirebaseMessaging */,
 			);
 			productName = iosApp;
 			productReference = 20AA530A920EE749A6CBDBE6 /* Csuporka.app */;
@@ -122,6 +125,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				A1C5000000000000000000B3 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				A1C5000000000000000000C3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 57D9C1E0D3683D60DA4FC74C /* Products */;
@@ -384,7 +388,15 @@
 			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
 			requirement = {
 				kind = exactVersion;
-				version = 10.0.0;
+				version = 10.1.0;
+			};
+		};
+		A1C5000000000000000000C3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 13.3.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -394,6 +406,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A1C5000000000000000000B3 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
 			productName = GoogleSignIn;
+		};
+		A1C5000000000000000000C2 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1C5000000000000000000C3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

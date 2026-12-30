@@ -12,6 +12,10 @@ import com.prekogdevs.csuporka.mobile.auth.SessionState
 import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
+import com.prekogdevs.csuporka.mobile.notifications.FakeNotificationRepository
+import com.prekogdevs.csuporka.mobile.notifications.NotificationSettings
+import com.prekogdevs.csuporka.mobile.recipes.FakeRecipeRepository
+import com.prekogdevs.csuporka.mobile.recipes.summaries
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -24,8 +28,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import com.prekogdevs.csuporka.mobile.recipes.FakeRecipeRepository
-import com.prekogdevs.csuporka.mobile.recipes.summaries
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModelTest {
@@ -34,7 +36,7 @@ class ProfileViewModelTest {
     private val recipes = FakeRecipeRepository()
     private val auth = FakeAuthRepository()
     private val code = InviteCode("abc123")
-    private val content = ProfileContent(testProfile, personalHousehold, recipeCount = 2)
+    private val content = ProfileContent(testProfile, personalHousehold, recipeCount = 2, reminder = NotificationSettings())
 
     private lateinit var scope: CoroutineScope
     private lateinit var viewModel: ProfileViewModel
@@ -47,7 +49,7 @@ class ProfileViewModelTest {
         Dispatchers.setMain(dispatcher)
         scope = CoroutineScope(dispatcher)
         recipes.recipes = Result.Success(summaries("Lecsó", "Rántott hal"))
-        viewModel = ProfileViewModel(account, account, recipes, auth)
+        viewModel = ProfileViewModel(account, account, recipes, FakeNotificationRepository(), auth)
         scope.launch { viewModel.events.collect { events += it } }
     }
 

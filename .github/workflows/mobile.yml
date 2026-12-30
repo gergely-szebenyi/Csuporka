@@ -77,7 +77,7 @@ jobs:
       - name: Run the shared tests on the iOS simulator
         run: ./gradlew :shared:iosSimulatorArm64Test
 
-      # No shared Xcode scheme exists, so the build names the target.
+      # The Swift packages build only through a scheme.
       - name: Build the iOS app for the simulator
         run: >-
           xcodebuild

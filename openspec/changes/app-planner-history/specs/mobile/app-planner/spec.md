@@ -30,7 +30,7 @@ A day before today SHALL show its recipe's name, or "nem volt tervezve" when it 
 
 ### Requirement: The header follows the days on the screen
 
-The title, its date and the variety block SHALL describe the days on the screen. When the first one is a past day, the title SHALL be "Korábbi napok" with the dates of the seven days from it, and the variety SHALL be that of those seven days. Otherwise they SHALL describe the seven days from today.
+The title, its date and the variety block SHALL describe the days on the screen. When the first one is a past day, the title SHALL be "Korábbi napok" with the dates of the seven days from it, and the variety SHALL be that of those seven days. Otherwise, and at the end of a scrolled list, they SHALL describe the seven days from today.
 
 #### Scenario: Past days on the screen
 - **WHEN** November 28 is the first day on the screen
@@ -39,6 +39,11 @@ The title, its date and the variety block SHALL describe the days on the screen.
 #### Scenario: Back at today
 - **WHEN** the user scrolls down until today is the first day on the screen
 - **THEN** the title is "Ez a hét" again with today's date
+
+#### Scenario: End of the list on a high screen
+- **GIVEN** the screen is so high that a past day is still visible at the end of the list
+- **WHEN** the user scrolls to the end
+- **THEN** the title is "Ez a hét" with today's date
 
 ### Requirement: The header leaves room for the days
 

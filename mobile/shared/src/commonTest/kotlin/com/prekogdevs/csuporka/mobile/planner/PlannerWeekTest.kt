@@ -4,7 +4,6 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsOnly
 import assertk.assertions.isEqualTo
-import assertk.assertions.isNull
 import com.prekogdevs.csuporka.mobile.domain.recipe.Category
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeSummary
 import com.prekogdevs.csuporka.mobile.recipes.recipeId
@@ -63,13 +62,15 @@ class PlannerWeekTest {
 
     @Test
     fun nextWeek_startsOnTheMondayInTheList() {
-        assertThat(plan(SATURDAY).plannerDays().nextWeekStart()).isEqualTo(LocalDate(2026, 12, 7))
-        assertThat(plan(LocalDate(2026, 12, 6)).plannerDays().nextWeekStart()).isEqualTo(LocalDate(2026, 12, 7))
+        assertThat(plan(SATURDAY).plannerDays().weekBreaks(SATURDAY)).isEqualTo(mapOf(LocalDate(2026, 12, 7) to WeekName.NEXT))
+        val sunday = LocalDate(2026, 12, 6)
+        assertThat(plan(sunday).plannerDays().weekBreaks(sunday)).isEqualTo(mapOf(LocalDate(2026, 12, 7) to WeekName.NEXT))
     }
 
     @Test
     fun todayIsMonday_hasNoNextWeek() {
-        assertThat(plan(LocalDate(2026, 12, 7)).plannerDays().nextWeekStart()).isNull()
+        val monday = LocalDate(2026, 12, 7)
+        assertThat(plan(monday).plannerDays().weekBreaks(monday)).isEqualTo(emptyMap())
     }
 
     @Test
@@ -77,7 +78,7 @@ class PlannerWeekTest {
         val days = plan(LocalDate(2026, 12, 30)).plannerDays()
 
         assertThat(days.last().date).isEqualTo(LocalDate(2027, 1, 5))
-        assertThat(days.nextWeekStart()).isEqualTo(LocalDate(2027, 1, 4))
+        assertThat(days.weekBreaks(LocalDate(2026, 12, 30)).keys).containsOnly(LocalDate(2027, 1, 4))
     }
 
     @Test
@@ -100,5 +101,41 @@ class PlannerWeekTest {
 
         assertThat(plan(SATURDAY, SATURDAY to plain).plannerDays().variety().values.toSet())
             .containsOnly(VarietyMark.MISSING)
+    }
+
+    @Test
+    fun pastDays_comeBeforeToday_andOnlyTheyArePast() {
+        val from = LocalDate(2026, 11, 28)
+        val past = plan(SATURDAY, LocalDate(2026, 12, 3) to fish).entries
+        val days = plan(SATURDAY, SATURDAY to lentils).plannerDays(from, past)
+
+        assertThat(days.size).isEqualTo(14)
+        assertThat(days.first().date).isEqualTo(from)
+        assertThat(days.filter { it.isPast }.map { it.date }.last()).isEqualTo(LocalDate(2026, 12, 4))
+        assertThat(days.filter { it.recipe != null }.map { it.date }).containsExactly(LocalDate(2026, 12, 3), SATURDAY)
+    }
+
+    @Test
+    fun weekBreaks_nameTheWeeksSeenFromToday() {
+        val days = plan(SATURDAY).plannerDays(from = LocalDate(2026, 11, 14))
+
+        assertThat(days.weekBreaks(SATURDAY)).isEqualTo(
+            mapOf(
+                LocalDate(2026, 11, 16) to WeekName.OLDER,
+                LocalDate(2026, 11, 23) to WeekName.LAST,
+                LocalDate(2026, 11, 30) to WeekName.THIS,
+                LocalDate(2026, 12, 7) to WeekName.NEXT,
+            ),
+        )
+    }
+
+    @Test
+    fun header_describesSevenDaysFromTheFirstOnTheScreen_butNeverFromAfterToday() {
+        val days = plan(SATURDAY).plannerDays(from = LocalDate(2026, 11, 28))
+
+        fun range(first: LocalDate) = days.headerDays(first, SATURDAY).run { first().date to last().date }
+        assertThat(range(LocalDate(2026, 11, 28))).isEqualTo(LocalDate(2026, 11, 28) to LocalDate(2026, 12, 4))
+        assertThat(range(LocalDate(2026, 12, 2))).isEqualTo(LocalDate(2026, 12, 2) to LocalDate(2026, 12, 8))
+        assertThat(range(LocalDate(2026, 12, 9))).isEqualTo(SATURDAY to LocalDate(2026, 12, 11))
     }
 }

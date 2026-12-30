@@ -182,3 +182,20 @@ Mit használunk a projektben, és miért, egy-egy mondatban, a breakdown hullám
 - ⭐ **Munkamenet-kapu (session gate):** egyetlen helyen dől el, hogy a bejelentkezés vagy az app látszik, így a képernyőknek nem kell odanavigálniuk.
 - **`ViewModelStore`:** a ViewModelek tárolója; kijelentkezéskor kiürítjük, hogy a következő felhasználó ne lássa az előző adatait.
 - **Swift-híd:** a Kotlin egy interfészt ír le, a Swift kód megvalósítja, így egy csak Swiftből hívható SDK is használható.
+
+### App (`app-notifications-ui`)
+
+- ⭐ **Push értesítés útja (FCM, APNs):** a backend a Firebase-nek küldi az üzenetet, az továbbítja a telefonnak (iOS-en az Apple APNs szolgáltatásán át), ezért akkor is megérkezik, ha az app nem fut.
+- ⭐ **Futásidejű engedély előzetes magyarázattal:** a rendszer csak egyszer kérdez, ezért előbb az app mondja el, mire kell az engedély.
+- ⭐ **Optimista frissítés:** a kapcsoló azonnal átáll, a mentés a háttérben fut, hiba esetén visszaáll.
+- **`Mutex` korutinok között:** a mentések sorban, egymás után futnak, így biztosan a legutolsó módosítás marad meg.
+- **`NonCancellable`:** a már elindult mentés akkor is befejeződik, ha a felhasználó közben elhagyja a képernyőt.
+- **Conflated csatorna:** egyetlen elemet őriz meg, amíg valaki ki nem olvassa; így várja meg az értesítésre koppintás a bejelentkezést.
+- **Értesítési csatorna (Android):** az értesítések fajtánként külön kapcsolhatók a telefon beállításaiban.
+
+### App (`app-planner-history`)
+
+- ⭐ **`derivedStateOf`:** a gyorsan változó görgetési állapotból egy ritkán változó értéket számol, így a fejléc csak akkor rajzolódik újra, amikor másik nap lesz az első.
+- ⭐ **Stabil kulcs a `LazyColumn`-ban:** a lista a kulcsa alapján tartja a helyén az első látható elemet, ezért az új napok beszúrása nem ugrasztja el a képet.
+- ⭐ **Visszacsatolás az elrendezésben:** ha egy elem magassága attól függ, mennyi hely jut a listának, a lista helye pedig az elem magasságától, a két állapot végtelenül váltogathatja egymást; ezért a fejléc magassága nem csökkenhet.
+- **Lapozás dátum szerint:** nem oldalszámot kérünk, hanem egy dátumtól dátumig tartó szakaszt, így közben beszúrt adat sem tolja el az oldalakat.

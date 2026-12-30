@@ -62,13 +62,13 @@ After the first sign-in the app explains the daily reminder and asks for the per
 - **Question**: What receives the messages?
 - **Decision**: Firebase Cloud Messaging: its Android library, and its Swift package on iOS.
 - **Alternatives**: A shared wrapper such as KMPNotifier.
-- **Why**: The breakdown decided on FCM. The wrapper is one person's project.
+- **Why**: The breakdown decided on FCM. The wrapper is one person's project. The device is known by its Firebase installation ID: Firebase deprecated the older registration token in 2026.
 - **Depends on**: none
 
 ### D8: Building without the Firebase files
 
 - **Question**: The Firebase project does not exist yet, and its files are never committed. How does the app build?
-- **Decision**: Without the files the app builds and runs, but gets no device token and no messages.
+- **Decision**: Without the files the app builds and runs, but is not registered and gets no messages.
 - **Alternatives**: Placeholder files in the repository.
 - **Why**: CI and a fresh checkout must build.
 - **Depends on**: D7
@@ -100,12 +100,12 @@ After the first sign-in the app explains the daily reminder and asks for the per
 ## Facts
 
 - Texts and states: `docs/design/design.html`, screens 7.1-7.5. The Figma frames have to be read before the screens are built.
-- The app stores nothing on the device yet. D2 needs one flag: `SharedPreferences` on Android, `NSUserDefaults` on iOS, without a library.
+- The app stores nothing on the device yet. D2 needs one flag: a file that is not backed up on Android, `NSUserDefaults` on iOS, without a library.
 - `POST_NOTIFICATIONS` is asked for from Android 13 (API 33); the app's minimum is API 28.
 
 ## Out of scope
 
-- Sending the token and the settings to the backend: `app-notifications-connect`.
+- Sending the installation ID and the settings to the backend: `app-notifications-connect`.
 - Deciding when a reminder is due, and its text: `be-notifications`.
 
 ## Deferred

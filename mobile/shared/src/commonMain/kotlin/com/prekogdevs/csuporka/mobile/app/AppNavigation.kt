@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
@@ -29,6 +30,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.AppNavItem
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppNavPotItem
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppNavRail
 import com.prekogdevs.csuporka.mobile.designsystem.component.NavPlacement
+import com.prekogdevs.csuporka.mobile.notifications.PushMessages
 import com.prekogdevs.csuporka.mobile.planner.PlannerGraph
 import com.prekogdevs.csuporka.mobile.planner.plannerGraph
 import com.prekogdevs.csuporka.mobile.profile.ScannerRoute
@@ -39,6 +41,7 @@ import com.prekogdevs.csuporka.mobile.recipes.openRecipe
 import com.prekogdevs.csuporka.mobile.recipes.recipesScreens
 import com.prekogdevs.csuporka.mobile.shopping.shoppingGraph
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 
 /** From this window width the app shows the Nav Rail instead of the Bottom Nav (D13). */
 private val RailFromWidth = 600.dp
@@ -47,6 +50,7 @@ private val RailFromWidth = 600.dp
  * The tabs and their screens: the Bottom Nav below 600dp, the Nav Rail from 600dp (D13). The
  * screens keep clear of the system bars on every edge that the bar or the rail does not pad (D16).
  * It draws no background, and it needs [com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme] around it.
+ * A tap on a reminder, which comes from [push], opens the Tervező tab.
  * [extraDestinations] are added inside the Tervező tab's graph; only tests pass them.
  */
 @Composable
@@ -54,6 +58,7 @@ internal fun AppNavigation(
     navController: NavHostController,
     modifier: Modifier = Modifier,
     extraDestinations: NavGraphBuilder.() -> Unit = {},
+    push: PushMessages = koinInject(),
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val destination = backStackEntry?.destination
@@ -88,6 +93,7 @@ internal fun AppNavigation(
             }
         }
     }
+    LaunchedEffect(navController, push) { push.taps.collect { navController.openPlanner() } }
     val onSelect = { tab: TopLevelTab -> navController.selectTab(tab, selectedTab) }
 
     if (isFullScreen) {
@@ -145,6 +151,13 @@ private fun TabItem(
         null -> AppNavPotItem(label, selected, { onSelect(tab) }, modifier, placement)
         else -> AppNavItem(label, icon, selected, { onSelect(tab) }, modifier, placement)
     }
+}
+
+/** Opens the first screen of Tervező. Another tab keeps its screens, as when the user leaves it. */
+private fun NavHostController.openPlanner() {
+    val isInPlanner = currentDestination?.hierarchy?.any { it.hasRoute(TopLevelTab.PLANNER.graph::class) } == true
+    if (!isInPlanner) selectTab(TopLevelTab.PLANNER, selectedTab = null)
+    popBackStack(TopLevelTab.PLANNER.rootRoute, inclusive = false)
 }
 
 /**

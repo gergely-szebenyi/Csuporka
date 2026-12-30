@@ -7,6 +7,7 @@ import androidx.navigation.compose.rememberNavController
 import com.prekogdevs.csuporka.mobile.auth.SignInRoot
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppPaperBackground
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
+import com.prekogdevs.csuporka.mobile.notifications.ReminderPrompt
 import org.koin.compose.koinInject
 
 /**
@@ -20,7 +21,7 @@ fun App() {
             SessionGate(
                 auth = koinInject(),
                 signedOut = { SignInRoot() },
-                signedIn = { AppNavigation(navController = rememberNavController()) },
+                signedIn = { ReminderPrompt { AppNavigation(navController = rememberNavController()) } },
             )
         }
     }

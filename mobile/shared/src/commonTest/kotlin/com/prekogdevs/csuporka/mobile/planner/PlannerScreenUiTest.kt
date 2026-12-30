@@ -1,8 +1,13 @@
 package com.prekogdevs.csuporka.mobile.planner
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -20,14 +25,20 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import assertk.assertThat
-import assertk.assertions.containsExactly
 import assertk.assertions.contains
+import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import com.prekogdevs.csuporka.mobile.app.NARROW_WIDTH_DP
+import com.prekogdevs.csuporka.mobile.app.WithWindowWidth
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.domain.recipe.Category
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeId
@@ -158,6 +169,110 @@ class PlannerScreenUiTest {
         onNode(hasScrollToNodeAction()).performTouchInput { swipeDown() }
 
         runOnIdle { assertThat(actions).containsExactly(PlannerAction.OnRefresh) }
+    }
+
+    private val goulash = recipe(3, "Gulyásleves", Category.MEAT)
+    private val november28 = LocalDate(2026, 11, 28)
+    private val withPast = PlannerState(
+        plan = plan(SATURDAY, SATURDAY to lentils),
+        past = plan(SATURDAY, november28 to goulash).entries,
+        pastFrom = november28,
+    )
+
+    @Test
+    fun earlier_asksForOlderDays_andTheyAppearBelowIt() = runComposeUiTest {
+        showInPhone(PlannerState(plan(SATURDAY, SATURDAY to lentils)))
+        onNodeWithContentDescription("korábbi napok").assertIsDisplayed().performClick()
+        runOnIdle { assertThat(actions).containsExactly(PlannerAction.OnEarlierClick) }
+
+        state = state.copy(isLoadingPast = true)
+        onNodeWithText("Betöltjük a korábbi napokat…").assertIsDisplayed()
+        onNodeWithContentDescription("korábbi napok").assertDoesNotExist()
+
+        state = withPast
+        onNodeWithContentDescription("korábbi napok").assertIsDisplayed()
+        onNodeWithContentDescription("Szombat, november 28. Gulyásleves").assertIsDisplayed()
+        onNodeWithText("Korábbi napok").assertIsDisplayed()
+        onNodeWithText("nov. 28. – dec. 4.").assertIsDisplayed()
+        category("Hús", "van a tervben").assertIsDisplayed()
+        category("Főzelék", "hiányzik").assertIsDisplayed()
+    }
+
+    @Test
+    fun failedEarlier_saysSo_andCanBeTriedAgain() = runComposeUiTest {
+        showInPhone(PlannerState(plan(SATURDAY), hasPastFailed = true))
+        onNodeWithText("Nem sikerült betölteni a korábbi napokat.").assertIsDisplayed()
+        onNodeWithContentDescription("korábbi napok").performClick()
+        runOnIdle { assertThat(actions).containsExactly(PlannerAction.OnEarlierClick) }
+    }
+
+    @Test
+    fun pastDays_canBeOpened_andAnEmptyOneInvitesToNothing() = runComposeUiTest {
+        showInPhone(withPast)
+        day("Kedd, december 1. nem volt tervezve").assertHasNoClickAction()
+        day("Szombat, november 28. Gulyásleves").performClick()
+        runOnIdle { assertThat(opened).containsExactly(goulash.id) }
+    }
+
+    @Test
+    fun header_staysAndFollowsTheDays_thereAndBack() = runComposeUiTest {
+        showInPhone(withPast.copy(past = emptyList(), pastFrom = null))
+        onNodeWithText("Szombat, december 5.").assertIsDisplayed()
+        state = withPast
+        val list = onNode(hasScrollToNodeAction())
+        // The items are the hint, seven past days, this week and the end note.
+        list.performScrollToIndex(15)
+        onNodeWithText("Szombat, december 5.").assertIsDisplayed()
+        category("Főzelék", "van a tervben").assertIsDisplayed()
+
+        list.performScrollToIndex(1)
+        onNodeWithText("Korábbi napok").assertIsDisplayed()
+        onNodeWithText("Szombat, december 5.").assertDoesNotExist()
+    }
+
+    @Test
+    fun header_settlesOnThisWeek_atTheEndOfTheList_onScreensOfAnyHeight() = runComposeUiTest {
+        var height by mutableStateOf(600.dp)
+        showInPhone(withPast.copy(past = emptyList(), pastFrom = null)) { height }
+        onNodeWithText("Szombat, december 5.").assertIsDisplayed()
+        // The earlier days load below the header of this week, as in the app.
+        state = withPast
+        for (step in 0..12) {
+            height = 600.dp + 50.dp * step
+            onNode(hasScrollToNodeAction()).performScrollToIndex(1)
+            // A box higher than the device's screen has its header outside it.
+            onNodeWithText("Korábbi napok").assertExists("At $height.")
+            onNode(hasScrollToNodeAction()).performScrollToIndex(15)
+            onNodeWithText("Szombat, december 5.").assertExists("At $height.")
+        }
+    }
+
+    @Test
+    fun withTheLargestText_theHeaderScrollsAway() = runComposeUiTest {
+        showInPhone(withPast, fontScale = 2f)
+        onNodeWithText("Változatosság").assertIsDisplayed()
+        onNode(hasScrollToNodeAction()).performScrollToIndex(6)
+        onNodeWithText("Változatosság").assertDoesNotExist()
+    }
+
+    /** In the window of a usual phone, whatever device runs the test. */
+    private fun ComposeUiTest.showInPhone(
+        initial: PlannerState,
+        fontScale: Float = 1f,
+        height: () -> Dp = { 800.dp },
+    ) {
+        state = initial
+        setContent {
+            WithWindowWidth(NARROW_WIDTH_DP) {
+                CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                    CsuporkaTheme(darkTheme = false) {
+                        Box(Modifier.requiredSize(NARROW_WIDTH_DP.dp, height())) {
+                            PlannerScreen(state, onAction = { actions += it }, onRecipeClick = { opened += it })
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun ComposeUiTest.show(initial: PlannerState) {

@@ -43,3 +43,7 @@ Device token registry, notification preferences (time, default 10:00, in Budapes
 
 ## Notes from `contract-auth-recipe-api`
 - This chunk adds its own request and response types, paths, limits and validators to `contract/` in its own change, following `contract/AGENTS.md` §4 (`<Area>Paths`, `<Area>Limits`, `validate<Request>()`), and settles their open questions in the same interview (`openspec/changes/archive/2026-12-19-contract-auth-recipe-api/decisions.md` D2)
+
+## Notes from `app-notifications-ui`
+- The app registers a device with its Firebase installation ID (FID). Send with the field `fid` of the HTTP v1 API; the registration token is deprecated
+- The app opens Tervező on a tap by itself. The message needs only a title and a text (Figma 7.5), sent as a notification message, so that the system shows it

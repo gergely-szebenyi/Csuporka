@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
+import com.prekogdevs.csuporka.mobile.notifications.notificationAccess
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -26,7 +27,7 @@ class AppNavigationRestorationUiTest {
 
     @BeforeTest
     fun setUp() {
-        startKoin { modules(appModules) }
+        startKoin { modules(appModules + notificationAccess()) }
     }
 
     @AfterTest

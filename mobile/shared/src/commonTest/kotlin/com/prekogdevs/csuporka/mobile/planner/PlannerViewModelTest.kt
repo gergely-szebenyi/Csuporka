@@ -1,6 +1,7 @@
 package com.prekogdevs.csuporka.mobile.planner
 
 import assertk.assertThat
+import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
@@ -14,6 +15,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlannerViewModelTest {
@@ -127,5 +129,103 @@ class PlannerViewModelTest {
 
         assertThat(repository.calls).isEqualTo(2)
         assertThat(state).isEqualTo(PlannerState(plan = week))
+    }
+
+    private val friday = LocalDate(2026, 12, 4)
+    private val lastWeek = plan(SATURDAY, friday to summaries("Tejfölös hal").single())
+    private val withPast = PlannerState(week, past = lastWeek.entries, pastFrom = LocalDate(2026, 11, 28))
+
+    private fun showPast() {
+        showWeek()
+        repository.past = Result.Success(lastWeek)
+        viewModel.onAction(PlannerAction.OnEarlierClick)
+    }
+
+    @Test
+    fun earlier_addsSevenDaysWithEachTap() {
+        showPast()
+        assertThat(state).isEqualTo(withPast)
+
+        val older = plan(SATURDAY, LocalDate(2026, 11, 22) to summaries("Lecsó").single())
+        repository.past = Result.Success(older)
+        viewModel.onAction(PlannerAction.OnEarlierClick)
+
+        assertThat(state).isEqualTo(withPast.copy(past = older.entries + lastWeek.entries, pastFrom = LocalDate(2026, 11, 21)))
+        assertThat(repository.ranges).containsExactly(
+            LocalDate(2026, 11, 28) to friday,
+            LocalDate(2026, 11, 21) to LocalDate(2026, 11, 27),
+        )
+    }
+
+    @Test
+    fun earlier_beforeTheFirstPlanOrWhileLoading_doesNothing() {
+        viewModel.onAction(PlannerAction.OnEarlierClick)
+        assertThat(repository.calls).isEqualTo(0)
+
+        showWeek()
+        repository.hold = CompletableDeferred()
+        viewModel.onAction(PlannerAction.OnEarlierClick)
+        viewModel.onAction(PlannerAction.OnEarlierClick)
+        assertThat(state).isEqualTo(PlannerState(week, isLoadingPast = true))
+        assertThat(repository.ranges.size).isEqualTo(1)
+    }
+
+    @Test
+    fun failedEarlier_keepsTheWeek_andTheSameTapTriesAgain() {
+        showWeek()
+        repository.past = Result.Error(DataError.NoConnection)
+        viewModel.onAction(PlannerAction.OnEarlierClick)
+        assertThat(state).isEqualTo(PlannerState(week, hasPastFailed = true))
+
+        repository.past = Result.Success(lastWeek)
+        viewModel.onAction(PlannerAction.OnEarlierClick)
+        assertThat(state).isEqualTo(withPast)
+    }
+
+    @Test
+    fun reload_coversThePastDaysShown_andChangesEverythingAtOnce() {
+        showPast()
+        val hold = CompletableDeferred<Unit>().also { repository.hold = it }
+        repository.plan = Result.Success(changedWeek)
+        repository.past = Result.Success(plan(SATURDAY))
+        viewModel.onAction(PlannerAction.OnShow)
+        assertThat(state).isEqualTo(withPast)
+
+        hold.complete(Unit)
+        assertThat(state).isEqualTo(withPast.copy(plan = changedWeek, past = emptyList()))
+        assertThat(repository.ranges.last()).isEqualTo(LocalDate(2026, 11, 28) to friday)
+    }
+
+    @Test
+    fun reloadThatFailsForThePast_changesNothing() {
+        showPast()
+        repository.plan = Result.Success(changedWeek)
+        repository.past = Result.Error(DataError.Timeout)
+        viewModel.onAction(PlannerAction.OnRefresh)
+        assertThat(state).isEqualTo(withPast.copy(error = DataError.Timeout))
+    }
+
+    @Test
+    fun earlierDuringAReload_waitsForIt() {
+        showPast()
+        val hold = CompletableDeferred<Unit>().also { repository.hold = it }
+        viewModel.onAction(PlannerAction.OnShow)
+        viewModel.onAction(PlannerAction.OnEarlierClick)
+        assertThat(state).isEqualTo(withPast.copy(isLoadingPast = true))
+
+        hold.complete(Unit)
+        assertThat(state.pastFrom).isEqualTo(LocalDate(2026, 11, 21))
+        assertThat(state.isLoadingPast).isEqualTo(false)
+    }
+
+    @Test
+    fun reloadDuringEarlier_dropsTheOlderDays() {
+        showWeek()
+        val hold = CompletableDeferred<Unit>().also { repository.hold = it }
+        viewModel.onAction(PlannerAction.OnEarlierClick)
+        repository.hold = null
+        viewModel.onAction(PlannerAction.OnShow)
+        hold.complete(Unit)
+        assertThat(state).isEqualTo(PlannerState(week))
     }
 }

@@ -18,3 +18,5 @@ captures
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
 iosApp/Configuration/Local.xcconfig
+androidApp/google-services.json
+iosApp/iosApp/GoogleService-Info.plist

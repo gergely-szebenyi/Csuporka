@@ -4,6 +4,8 @@ import Shared
 
 @main
 struct iOSApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     init() {
         InitKoin_iosKt.doInitKoin(googleSignIn: GoogleSignInProvider())
     }

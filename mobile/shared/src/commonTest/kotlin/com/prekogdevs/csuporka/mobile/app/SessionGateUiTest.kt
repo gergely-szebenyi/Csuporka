@@ -20,6 +20,7 @@ import com.prekogdevs.csuporka.mobile.auth.FakeAuthRepository
 import com.prekogdevs.csuporka.mobile.auth.FakeProviderSignIn
 import com.prekogdevs.csuporka.mobile.auth.ProviderSignIn
 import com.prekogdevs.csuporka.mobile.auth.SessionState
+import com.prekogdevs.csuporka.mobile.notifications.notificationAccess
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import org.koin.core.context.startKoin
@@ -76,7 +77,7 @@ class SessionGateUiTest {
     @Test
     fun app_asksForASignIn_andStartsOnThePlannerAfterEachOne() = runComposeUiTest {
         startKoin {
-            modules(appModules + module { single<ProviderSignIn> { FakeProviderSignIn() } })
+            modules(appModules + notificationAccess() + module { single<ProviderSignIn> { FakeProviderSignIn() } })
         }
         setContent { App() }
         onNodeWithText("Profil").assertDoesNotExist()
@@ -92,7 +93,7 @@ class SessionGateUiTest {
     @Test
     fun app_withASession_showsNoSignIn() = runComposeUiTest {
         auth.session.value = SessionState.SIGNED_IN
-        startKoin { modules(appModules + module { single<AuthRepository> { auth } }) }
+        startKoin { modules(appModules + notificationAccess() + module { single<AuthRepository> { auth } }) }
         setContent { App() }
         firstScreen(TopLevelTab.PLANNER).assertIsDisplayed()
         onNodeWithText(google).assertDoesNotExist()

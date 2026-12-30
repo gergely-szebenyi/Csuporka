@@ -27,6 +27,7 @@
 
 - `PlannerHeader(days, today)` is one composable, placed above the `LazyColumn` or as its first item. The choice is a pure function of the window's height and the text scale.
 - The first day on the screen comes from the list state through `derivedStateOf`: the first visible item whose key is a date. The header is recomposed only when that day changes.
+- The header never gets lower than it has been in the window. A lower title would move the end of the list, which decides the title, so at the end of the list the two titles would replace each other forever.
 
 ### Position (D1)
 
