@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -75,7 +76,7 @@ internal fun AppNavPotItem(
         else -> LargePot
     }
     val interactionSource = remember { MutableInteractionSource() }
-    NavItemColumn(selected, onClick, placement, modifier, interactionSource) {
+    NavItemColumn(selected, onClick, placement, modifier, interactionSource, indication = null) {
         Box(Modifier.size(size.roomWidth, size.roomHeight)) {
             Box(
                 modifier = Modifier
@@ -93,7 +94,16 @@ internal fun AppNavPotItem(
                     // The circle is drawn outside the item's column where it rises above the bar,
                     // and that part takes taps for the tab. The column carries the tab's semantics.
                     .clearAndSetSemantics {}
-                    .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
+                    // A press anywhere on the item shows on the circle.
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = ripple(
+                            bounded = false,
+                            radius = size.circle / 2,
+                            color = CsuporkaTheme.colors.onPotContainer,
+                        ),
+                        onClick = onClick,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(

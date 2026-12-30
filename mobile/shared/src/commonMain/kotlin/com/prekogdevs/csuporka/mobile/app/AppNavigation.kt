@@ -37,6 +37,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.AppNavRail
 import com.prekogdevs.csuporka.mobile.designsystem.component.NavPlacement
 import com.prekogdevs.csuporka.mobile.designsystem.component.NavRailWidth
 import com.prekogdevs.csuporka.mobile.designsystem.component.hasRoomForPanes
+import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.notifications.PushMessages
 import com.prekogdevs.csuporka.mobile.panes.LocalHasPanes
 import com.prekogdevs.csuporka.mobile.planner.PlannerGraph
@@ -84,7 +85,19 @@ internal fun AppNavigation(
     // and when the bar or the rail gives way to a task.
     val screens = remember(navController) {
         movableContentOf { contentModifier: Modifier ->
-            NavHost(navController = navController, startDestination = PlannerGraph, modifier = contentModifier) {
+            val reducedMotion = CsuporkaTheme.reducedMotion
+            val transitions = remember(reducedMotion) { ScreenTransitions(reducedMotion) }
+            NavHost(
+                navController = navController,
+                startDestination = PlannerGraph,
+                modifier = contentModifier,
+                enterTransition = { transitions.enter },
+                exitTransition = { transitions.exit },
+                popEnterTransition = { transitions.enter },
+                popExitTransition = { transitions.exit },
+                predictivePopEnterTransition = { transitions.enter },
+                predictivePopExitTransition = { transitions.exit },
+            ) {
                 plannerGraph(
                     navController = navController,
                     shoppingList = { ShoppingListPane() },

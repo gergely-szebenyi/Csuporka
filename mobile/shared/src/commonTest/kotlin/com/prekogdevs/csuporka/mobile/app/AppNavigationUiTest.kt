@@ -173,6 +173,22 @@ class AppNavigationUiTest {
         setContent { ShellContent(widthDp = widthDp(), onNavController = { navController = it }) }
     }
 
+    /** The library's own transitions keep both screens on top of each other for half a second or more. */
+    @Test
+    fun selectingATab_leavesOnlyItsScreen_inAFifthOfASecond() = runComposeUiTest {
+        setShell()
+        waitForIdle()
+        mainClock.autoAdvance = false
+
+        tab(TopLevelTab.PROFILE).performClick()
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeBy(200)
+
+        onAllNodes(isFirstScreen(TopLevelTab.PLANNER)).assertCountEquals(0)
+        firstScreen(TopLevelTab.PROFILE).assertIsDisplayed()
+    }
+
     private fun ComposeUiTest.openSubScreen() = openSubScreen { navController }
 
     /** One row, left to right in [TopLevelTab.BAR_ORDER], below the content. */

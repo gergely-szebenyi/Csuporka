@@ -15,12 +15,15 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
+import com.prekogdevs.csuporka.mobile.auth.FakeProviderSignIn
+import com.prekogdevs.csuporka.mobile.auth.ProviderSignIn
 import com.prekogdevs.csuporka.mobile.notifications.notificationAccess
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
+import org.koin.dsl.module
 
 /**
  * Android only: Compose Multiplatform 1.13.0 does not implement [StateRestorationTester] on iOS,
@@ -33,7 +36,7 @@ class AppNavigationRestorationUiTest {
 
     @BeforeTest
     fun setUp() {
-        startKoin { modules(appModules + notificationAccess()) }
+        startKoin { modules(appModules + notificationAccess() + module { single<ProviderSignIn> { FakeProviderSignIn() } }) }
     }
 
     @AfterTest
@@ -63,7 +66,7 @@ class AppNavigationRestorationUiTest {
     fun stateRestoration_keepsTheSessionAndTheTab() = runComposeUiTest {
         val restorationTester = StateRestorationTester(this)
         restorationTester.setContent { App() }
-        // Signs in through the stand-in, so that a sign-out before the session is part of the test.
+        // Signs in, so that a sign-out before the session is part of the test.
         onNodeWithText("Folytatás Google-fiókkal").performScrollTo().performClick()
         tab(TopLevelTab.SHOPPING).performClick()
 

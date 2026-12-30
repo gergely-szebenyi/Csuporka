@@ -1,6 +1,7 @@
 package com.prekogdevs.csuporka.mobile.designsystem.component
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +46,9 @@ private val NavUnderlineHeight = 6.dp
 private val BarItemGap = 4.dp
 private val RailItemGap = 5.dp
 
+/** The press reaches this far from the item's center: around the icon and the label, inside the bar. */
+private val NavPressRadius = 28.dp
+
 /** The smallest a label shrinks to when the system text size makes it wider than its item (D42). */
 private val NavLabelMinFontSize = 6.sp
 
@@ -71,7 +75,7 @@ internal fun AppNavItem(
     modifier: Modifier = Modifier,
     placement: NavPlacement = NavPlacement.Bar,
 ) {
-    NavItemColumn(selected, onClick, placement, modifier, interactionSource = null) {
+    NavItemColumn(selected, onClick, placement, modifier) {
         Icon(
             painter = painterResource(icon),
             contentDescription = null,
@@ -84,8 +88,8 @@ internal fun AppNavItem(
 
 /**
  * The column every navigation item shares: selectable as one tab, centered, with the gap of
- * [placement]. [interactionSource] lets a part drawn outside the column, the raised pot, show the
- * same press.
+ * [placement]. The press shows as [indication]; with [interactionSource] another part, the pot's
+ * circle, can show it instead.
  */
 @Composable
 internal fun NavItemColumn(
@@ -93,14 +97,15 @@ internal fun NavItemColumn(
     onClick: () -> Unit,
     placement: NavPlacement,
     modifier: Modifier,
-    interactionSource: MutableInteractionSource?,
+    interactionSource: MutableInteractionSource? = null,
+    indication: Indication? = ripple(bounded = false, radius = NavPressRadius),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier = modifier.selectable(
             selected = selected,
             interactionSource = interactionSource,
-            indication = ripple(bounded = false),
+            indication = indication,
             role = Role.Tab,
             onClick = onClick,
         ),
