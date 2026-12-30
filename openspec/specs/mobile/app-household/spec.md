@@ -7,7 +7,7 @@ Defines what the Profil tab shows about the user and their household, and how a 
 ## Requirements
 
 ### Requirement: The profile shows the user and their household
-The Profil tab SHALL show the user's name, email address and sign-in provider, and the number of the household's recipes in the row that opens them. In a shared household it SHALL show the household's name, the number of members and each member. A missing name SHALL read "Névtelen felhasználó", and a missing address SHALL be left out.
+The Profil tab SHALL show the user's name, email address and sign-in provider, and a row that opens the household's recipes, without their number. In a shared household it SHALL show the household's name, the number of members and each member. A missing name SHALL read "Névtelen felhasználó", and a missing address SHALL be left out.
 
 #### Scenario: Shared household
 - **WHEN** a member of `Teszt család`, which has 3 members, opens the Profil tab
@@ -16,6 +16,11 @@ The Profil tab SHALL show the user's name, email address and sign-in provider, a
 #### Scenario: No name known
 - **WHEN** the user's name is `null`
 - **THEN** the profile says "Névtelen felhasználó"
+
+#### Scenario: Recipes
+- **GIVEN** the household has 14 recipes
+- **WHEN** the user opens the Profil tab
+- **THEN** the row "Receptek" shows no number, and a tap on it opens the recipes
 
 ### Requirement: What can be done depends on the household
 A user in a personal household SHALL be offered to create a household and to join one, and SHALL NOT be offered to invite. A member of a shared household SHALL be offered to invite, and SHALL NOT be offered to create, join or leave a household.
