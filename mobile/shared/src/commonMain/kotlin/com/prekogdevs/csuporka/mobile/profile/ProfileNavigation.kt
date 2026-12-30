@@ -1,6 +1,9 @@
 package com.prekogdevs.csuporka.mobile.profile
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -8,6 +11,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
 import com.prekogdevs.csuporka.mobile.notifications.NotificationSettingsRoot
+import com.prekogdevs.csuporka.mobile.panes.DetailPanes
+import com.prekogdevs.csuporka.mobile.panes.MoveToPaneWhenWide
 import kotlinx.serialization.Serializable
 
 /** The graph of the Profil tab. */
@@ -34,6 +39,9 @@ internal data object ScannerRoute
 /** Under this key the scanner leaves the invite code for the profile. */
 private const val SCANNED_INVITE = "scannedInvite"
 
+/** What is open beside the profile: only the notification settings can be. */
+private const val NOTIFICATIONS = "notifications"
+
 /**
  * Adds the Profil tab's screens to the navigation graph.
  * [onOpenRecipes] opens the recipe collection.
@@ -51,20 +59,31 @@ internal fun NavGraphBuilder.profileGraph(
     navigation<ProfileGraph>(startDestination = ProfileRoute) {
         composable<ProfileRoute> { entry ->
             val scanned by entry.savedStateHandle.getStateFlow<String?>(SCANNED_INVITE, null).collectAsStateWithLifecycle()
-            ProfileRoot(
-                scannedInvite = scanned?.let(::InviteCode),
-                onInviteTaken = { entry.savedStateHandle[SCANNED_INVITE] = null },
-                onOpenRecipes = onOpenRecipes,
-                onOpenNotifications = { navController.navigate(NotificationSettingsRoute) { launchSingleTop = true } },
-                onCreateHousehold = { navController.navigate(CreateHouseholdRoute) { launchSingleTop = true } },
-                onScanInvite = { navController.navigate(ScannerRoute) { launchSingleTop = true } },
-                onInvite = { navController.navigate(InviteRoute) { launchSingleTop = true } },
-            )
+            // Counts the settings saved beside the profile, which shows them too.
+            var savedSettings by remember { mutableIntStateOf(0) }
+            DetailPanes(
+                navController = navController,
+                entry = entry,
+                navigateTo = { navController.navigate(NotificationSettingsRoute) { launchSingleTop = true } },
+                detail = { _, close -> NotificationSettingsRoot(onBackClick = close, onSaved = { savedSettings++ }) },
+            ) { open ->
+                ProfileRoot(
+                    scannedInvite = scanned?.let(::InviteCode),
+                    onInviteTaken = { entry.savedStateHandle[SCANNED_INVITE] = null },
+                    onOpenRecipes = onOpenRecipes,
+                    onOpenNotifications = { open(NOTIFICATIONS) },
+                    onCreateHousehold = { navController.navigate(CreateHouseholdRoute) { launchSingleTop = true } },
+                    onScanInvite = { navController.navigate(ScannerRoute) { launchSingleTop = true } },
+                    onInvite = { navController.navigate(InviteRoute) { launchSingleTop = true } },
+                    savedSettings = savedSettings,
+                )
+            }
         }
         composable<CreateHouseholdRoute> {
             CreateHouseholdRoot(onClose = { navController.popBackStack<CreateHouseholdRoute>(inclusive = true) })
         }
-        composable<NotificationSettingsRoute> {
+        composable<NotificationSettingsRoute> { entry ->
+            MoveToPaneWhenWide(navController, entry, opened = NOTIFICATIONS)
             NotificationSettingsRoot(onBackClick = { navController.popBackStack<NotificationSettingsRoute>(inclusive = true) })
         }
         composable<InviteRoute> {

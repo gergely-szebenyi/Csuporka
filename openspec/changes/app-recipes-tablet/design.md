@@ -24,11 +24,11 @@ Phones navigate with routes: `RecipeDetailRoute` and `NotificationSettingsRoute`
 
 - In a wide window, what is open is kept in the `savedStateHandle` of the entry of the first screen (the recipe's ID, or a flag for the notifications), as `leaveInvite` does. It survives leaving the tab and the process.
 - When the window gets narrow, the first screen's destination takes the value out and navigates to the route. When it gets wide, the route's destination puts the value into the entry below it and leaves. So on a phone nothing ever reads the handle.
-- The detail's ViewModel lives in a `ViewModelStore` of its own, one per open recipe, which is cleared when the pane closes or shows another one.
+- `DetailPanes` in the new package `.panes` does this for all pairs. The detail's ViewModel lives in a `ViewModelStore` of its own, one per open recipe, which is cleared when the pane closes or shows another one.
 
 ### Two columns (D9)
 
-- A pure function shares the groups by their row counts. The two columns are one `LazyColumn` item per column pair: a list is at most a week of recipes and 100 manual items, so it need not be lazy when it is wide.
+- A pure function shares the groups by their row counts. The two columns are one `LazyColumn` item: a list is at most a week of recipes and 100 manual items, so it need not be lazy when it is wide.
 
 ## Risks / Trade-offs
 

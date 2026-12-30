@@ -144,7 +144,7 @@ class NotificationsTest {
 
         assertThat(viewModel.state.value.settings).isEqualTo(off.copy(time = time))
         assertThat(repository.settings).isEqualTo(Result.Success(off.copy(time = time)))
-        assertThat(events).isEmpty()
+        assertThat(events).containsExactly(NotificationSettingsEvent.Saved)
     }
 
     @Test
@@ -160,5 +160,6 @@ class NotificationsTest {
         viewModel.onAction(NotificationSettingsAction.OnTimeSave(LocalTime(8, 35)))
         assertThat(viewModel.state.value).isEqualTo(NotificationSettingsState(on.copy(time = LocalTime(8, 35))))
         assertThat(repository.saves).containsExactly(on.copy(time = LocalTime(8, 35)))
+        assertThat(events).containsExactly(NotificationSettingsEvent.Saved)
     }
 }

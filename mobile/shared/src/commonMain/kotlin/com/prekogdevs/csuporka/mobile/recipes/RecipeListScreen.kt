@@ -63,11 +63,13 @@ internal fun RecipeListRoot(
     onBackClick: () -> Unit,
     onAddClick: () -> Unit,
     onRecipeClick: (RecipeId) -> Unit,
+    deletions: Int = 0,
     viewModel: RecipeListViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // Runs each time the screen appears, also when the user comes back to it.
-    LaunchedEffect(viewModel) { viewModel.onAction(RecipeListAction.OnShow) }
+    // Runs each time the screen appears, also when the user comes back to it, and after each
+    // of the [deletions] of recipes beside it.
+    LaunchedEffect(viewModel, deletions) { viewModel.onAction(RecipeListAction.OnShow) }
     RecipeListScreen(
         state = state,
         onAction = viewModel::onAction,

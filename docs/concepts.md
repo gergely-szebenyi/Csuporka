@@ -199,3 +199,11 @@ Mit használunk a projektben, és miért, egy-egy mondatban, a breakdown hullám
 - ⭐ **Stabil kulcs a `LazyColumn`-ban:** a lista a kulcsa alapján tartja a helyén az első látható elemet, ezért az új napok beszúrása nem ugrasztja el a képet.
 - ⭐ **Visszacsatolás az elrendezésben:** ha egy elem magassága attól függ, mennyi hely jut a listának, a lista helye pedig az elem magasságától, a két állapot végtelenül váltogathatja egymást; ezért a fejléc magassága nem csökkenhet.
 - **Lapozás dátum szerint:** nem oldalszámot kérünk, hanem egy dátumtól dátumig tartó szakaszt, így közben beszúrt adat sem tolja el az oldalakat.
+
+### App (`app-recipes-tablet`)
+
+- ⭐ **Adaptív elrendezés (list-detail):** ugyanaz a két képernyő telefonon egymás után, tableten egymás mellett látszik; a rendelkezésre álló hely dönt, nem az eszköz típusa.
+- ⭐ **`CompositionLocal`:** egy fent kiszámolt értéket (van-e hely két panelnek) minden lentebbi képernyő elér, anélkül hogy paraméterként végigadnánk.
+- ⭐ **`ViewModelStoreOwner` panelenként:** a megnyitott receptnek saját ViewModel-tárolója van, amely a panel bezárásakor kiürül, így a következő recept tiszta állapottal indul.
+- **`movableContentOf`:** a képernyők megőrzik az állapotukat, amikor átméretezéskor máshová kerülnek az elrendezésben.
+- **Betűméret és hely:** nagyobb betűnél ugyanaz a szélesség kevesebbet ér, ezért a helyet a betűmérettel osztjuk.

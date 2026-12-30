@@ -90,6 +90,7 @@ internal fun ProfileRoot(
     onCreateHousehold: () -> Unit,
     onScanInvite: () -> Unit,
     onInvite: () -> Unit,
+    savedSettings: Int = 0,
     viewModel: ProfileViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -106,8 +107,9 @@ internal fun ProfileRoot(
             toasts.showSnackbar(getString(failure))
         }
     }
-    // Runs each time the screen appears, also when the user comes back to it.
-    LaunchedEffect(viewModel) { viewModel.onAction(ProfileAction.OnShow) }
+    // Runs each time the screen appears, also when the user comes back to it, and after each
+    // of the [savedSettings] beside it.
+    LaunchedEffect(viewModel, savedSettings) { viewModel.onAction(ProfileAction.OnShow) }
     LaunchedEffect(viewModel, scannedInvite) {
         if (scannedInvite != null) {
             viewModel.onAction(ProfileAction.OnInviteScanned(scannedInvite))

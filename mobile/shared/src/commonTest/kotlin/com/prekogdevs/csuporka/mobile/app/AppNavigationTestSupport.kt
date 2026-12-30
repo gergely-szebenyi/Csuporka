@@ -1,6 +1,7 @@
 package com.prekogdevs.csuporka.mobile.app
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -92,6 +94,18 @@ internal fun WithWindowWidth(widthDp: Int, content: @Composable () -> Unit) {
         }
     }
     CompositionLocalProvider(LocalWindowInfo provides windowInfo, content = content)
+}
+
+/**
+ * [WithWindowWidth], but the content also gets the whole [widthDp] to lay itself out, on a screen of
+ * any size: everything is drawn smaller. For tests in which two screens stand beside each other.
+ */
+@Composable
+internal fun WithFittedWindow(widthDp: Int, fontScale: Float = 1f, content: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val density = Density(constraints.maxWidth / widthDp.toFloat(), fontScale)
+        CompositionLocalProvider(LocalDensity provides density) { WithWindowWidth(widthDp, content) }
+    }
 }
 
 /** Opens the test sub-screen in the Tervező tab. */

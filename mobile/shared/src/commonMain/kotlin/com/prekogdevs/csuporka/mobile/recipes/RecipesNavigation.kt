@@ -1,10 +1,18 @@
 package com.prekogdevs.csuporka.mobile.recipes
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeId
+import com.prekogdevs.csuporka.mobile.panes.DetailPanes
+import com.prekogdevs.csuporka.mobile.panes.MoveToPaneWhenWide
 import kotlin.uuid.Uuid
 import kotlinx.serialization.Serializable
 
@@ -28,19 +36,23 @@ internal data class RecipeFormRoute(val recipeId: String? = null)
  * still disappearing, does not leave the next one too.
  */
 internal fun NavGraphBuilder.recipesScreens(navController: NavHostController) {
-    composable<RecipeListRoute> {
-        RecipeListRoot(
-            onBackClick = { navController.popBackStack<RecipeListRoute>(inclusive = true) },
-            onAddClick = { navController.navigate(RecipeFormRoute()) { launchSingleTop = true } },
-            onRecipeClick = navController::openRecipe,
-        )
+    composable<RecipeListRoute> { entry ->
+        RecipePanes(navController, entry) { onRecipeClick, deletions ->
+            RecipeListRoot(
+                onBackClick = { navController.popBackStack<RecipeListRoute>(inclusive = true) },
+                onAddClick = { navController.navigate(RecipeFormRoute()) { launchSingleTop = true } },
+                onRecipeClick = onRecipeClick,
+                deletions = deletions,
+            )
+        }
     }
     composable<RecipeDetailRoute> { entry ->
         val recipeId = entry.toRoute<RecipeDetailRoute>().recipeId
+        MoveToPaneWhenWide(navController, entry, opened = recipeId)
         RecipeDetailRoot(
             recipeId = RecipeId(Uuid.parse(recipeId)),
             onBackClick = { navController.popBackStack<RecipeDetailRoute>(inclusive = true) },
-            onEditClick = { navController.navigate(RecipeFormRoute(recipeId)) { launchSingleTop = true } },
+            onEditClick = { navController.editRecipe(recipeId) },
             onBackToList = {
                 // A recipe opened from the planner has no collection below it.
                 if (!navController.popBackStack<RecipeListRoute>(inclusive = false)) {
@@ -57,7 +69,38 @@ internal fun NavGraphBuilder.recipesScreens(navController: NavHostController) {
     }
 }
 
-/** Opens a recipe's details in the current tab. */
-internal fun NavHostController.openRecipe(id: RecipeId) {
-    navigate(RecipeDetailRoute(id.value.toString())) { launchSingleTop = true }
+private fun NavHostController.editRecipe(recipeId: String) {
+    navigate(RecipeFormRoute(recipeId)) { launchSingleTop = true }
+}
+
+/**
+ * The screen of [entry], from which recipes are opened, with the open one: beside it in a wide
+ * window, over it in a narrow one. [first] gets the function that opens a recipe, and how many were
+ * deleted beside it, after which it has to load again.
+ */
+@Composable
+internal fun RecipePanes(
+    navController: NavHostController,
+    entry: NavBackStackEntry,
+    beside: (@Composable () -> Unit)? = null,
+    first: @Composable (onRecipeClick: (RecipeId) -> Unit, deletions: Int) -> Unit,
+) {
+    var deletions by remember { mutableIntStateOf(0) }
+    DetailPanes(
+        navController = navController,
+        entry = entry,
+        navigateTo = { recipeId -> navController.navigate(RecipeDetailRoute(recipeId)) { launchSingleTop = true } },
+        detail = { recipeId, close ->
+            RecipeDetailRoot(
+                recipeId = RecipeId(Uuid.parse(recipeId)),
+                onBackClick = close,
+                onEditClick = { navController.editRecipe(recipeId) },
+                onBackToList = {
+                    close()
+                    deletions++
+                },
+            )
+        },
+        beside = beside,
+    ) { open -> first({ open(it.value.toString()) }, deletions) }
 }

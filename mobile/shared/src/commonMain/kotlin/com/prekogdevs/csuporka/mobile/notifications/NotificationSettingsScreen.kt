@@ -61,6 +61,7 @@ internal fun LocalTime.asClock(): String = "$hour:${minute.toString().padStart(2
 @Composable
 internal fun NotificationSettingsRoot(
     onBackClick: () -> Unit,
+    onSaved: () -> Unit = {},
     viewModel: NotificationSettingsViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -68,12 +69,12 @@ internal fun NotificationSettingsRoot(
     val toasts = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     EventEffect(viewModel.events) { event ->
-        val failure = when (event) {
-            NotificationSettingsEvent.SaveFailed -> Res.string.notifications_save_failed
-        }
-        scope.launch {
-            toasts.currentSnackbarData?.dismiss()
-            toasts.showSnackbar(getString(failure))
+        when (event) {
+            NotificationSettingsEvent.Saved -> onSaved()
+            NotificationSettingsEvent.SaveFailed -> scope.launch {
+                toasts.currentSnackbarData?.dismiss()
+                toasts.showSnackbar(getString(Res.string.notifications_save_failed))
+            }
         }
     }
     LaunchedEffect(viewModel) { viewModel.onAction(NotificationSettingsAction.OnShow) }

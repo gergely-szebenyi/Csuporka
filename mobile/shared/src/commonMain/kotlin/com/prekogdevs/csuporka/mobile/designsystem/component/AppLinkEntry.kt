@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
@@ -110,6 +111,7 @@ private fun WavyLink(url: String) {
         modifier = Modifier.drawBehind { layout?.let { drawWave(it, honey) } },
         style = CsuporkaTheme.typography.labelChipLink.copy(textDecoration = TextDecoration.None),
         color = CsuporkaTheme.colors.honeyText,
+        overflow = TextOverflow.Ellipsis,
         maxLines = 1,
         onTextLayout = { layout = it },
     )

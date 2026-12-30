@@ -25,7 +25,7 @@ import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 
 /** Figma "Nav Rail": 108 wide, 56 above the first item and 26 between items (no tokens). */
-private val RailWidth = 108.dp
+internal val NavRailWidth = 108.dp
 private val RailTopPadding = 56.dp
 private val RailItemSpacing = 26.dp
 
@@ -53,7 +53,7 @@ internal fun AppNavRail(modifier: Modifier = Modifier, content: @Composable Colu
                 WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)
                     .union(WindowInsets(top = RailTopPadding))
             )
-            .width(RailWidth),
+            .width(NavRailWidth),
         verticalArrangement = Arrangement.spacedBy(RailItemSpacing),
         horizontalAlignment = Alignment.CenterHorizontally,
         content = content,

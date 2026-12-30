@@ -5,18 +5,23 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -30,15 +35,18 @@ import com.prekogdevs.csuporka.mobile.designsystem.component.AppNavItem
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppNavPotItem
 import com.prekogdevs.csuporka.mobile.designsystem.component.AppNavRail
 import com.prekogdevs.csuporka.mobile.designsystem.component.NavPlacement
+import com.prekogdevs.csuporka.mobile.designsystem.component.NavRailWidth
+import com.prekogdevs.csuporka.mobile.designsystem.component.hasRoomForPanes
 import com.prekogdevs.csuporka.mobile.notifications.PushMessages
+import com.prekogdevs.csuporka.mobile.panes.LocalHasPanes
 import com.prekogdevs.csuporka.mobile.planner.PlannerGraph
 import com.prekogdevs.csuporka.mobile.planner.plannerGraph
 import com.prekogdevs.csuporka.mobile.profile.ScannerRoute
 import com.prekogdevs.csuporka.mobile.profile.profileGraph
 import com.prekogdevs.csuporka.mobile.recipes.RecipeFormRoute
 import com.prekogdevs.csuporka.mobile.recipes.RecipeListRoute
-import com.prekogdevs.csuporka.mobile.recipes.openRecipe
 import com.prekogdevs.csuporka.mobile.recipes.recipesScreens
+import com.prekogdevs.csuporka.mobile.shopping.ShoppingListPane
 import com.prekogdevs.csuporka.mobile.shopping.shoppingGraph
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -70,13 +78,16 @@ internal fun AppNavigation(
     val isTask = destination?.hasRoute<RecipeFormRoute>() == true
     val isWide = LocalWindowInfo.current.containerDpSize.width >= RailFromWidth
 
+    val hasPanes = hasRoomForPanes(roomBesideRail(), LocalDensity.current.fontScale)
+
     // The screens stay the same composition when the window crosses 600dp, so they keep their state,
     // and when the bar or the rail gives way to a task.
     val screens = remember(navController) {
         movableContentOf { contentModifier: Modifier ->
             NavHost(navController = navController, startDestination = PlannerGraph, modifier = contentModifier) {
                 plannerGraph(
-                    onRecipeClick = navController::openRecipe,
+                    navController = navController,
+                    shoppingList = { ShoppingListPane() },
                     extraDestinations = {
                         recipesScreens(navController)
                         extraDestinations()
@@ -96,35 +107,45 @@ internal fun AppNavigation(
     LaunchedEffect(navController, push) { push.taps.collect { navController.openPlanner() } }
     val onSelect = { tab: TopLevelTab -> navController.selectTab(tab, selectedTab) }
 
-    if (isFullScreen) {
-        screens(modifier.fillMaxSize())
-    } else if (isTask) {
-        Box(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            screens(Modifier.fillMaxSize())
-        }
-    } else if (isWide) {
-        Row(modifier.fillMaxSize()) {
-            AppNavRail {
-                TopLevelTab.RAIL_ORDER.forEach { tab ->
-                    TabItem(tab, tab == selectedTab, onSelect, NavPlacement.Rail, Modifier.fillMaxWidth())
+    CompositionLocalProvider(LocalHasPanes provides hasPanes) {
+        if (isFullScreen) {
+            screens(modifier.fillMaxSize())
+        } else if (isTask) {
+            Box(modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                screens(Modifier.fillMaxSize())
+            }
+        } else if (isWide) {
+            Row(modifier.fillMaxSize()) {
+                AppNavRail {
+                    TopLevelTab.RAIL_ORDER.forEach { tab ->
+                        TabItem(tab, tab == selectedTab, onSelect, NavPlacement.Rail, Modifier.fillMaxWidth())
+                    }
+                }
+                Box(Modifier.weight(1f).windowInsetsPadding(WideContentInsets)) {
+                    screens(Modifier.fillMaxSize())
                 }
             }
-            Box(Modifier.weight(1f).windowInsetsPadding(WideContentInsets)) {
-                screens(Modifier.fillMaxSize())
-            }
-        }
-    } else {
-        Column(modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f).windowInsetsPadding(NarrowContentInsets)) {
-                screens(Modifier.fillMaxSize())
-            }
-            AppBottomNav {
-                TopLevelTab.BAR_ORDER.forEach { tab ->
-                    TabItem(tab, tab == selectedTab, onSelect, NavPlacement.Bar, Modifier.weight(1f))
+        } else {
+            Column(modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f).windowInsetsPadding(NarrowContentInsets)) {
+                    screens(Modifier.fillMaxSize())
+                }
+                AppBottomNav {
+                    TopLevelTab.BAR_ORDER.forEach { tab ->
+                        TabItem(tab, tab == selectedTab, onSelect, NavPlacement.Bar, Modifier.weight(1f))
+                    }
                 }
             }
         }
     }
+}
+
+/** The width that the Nav Rail and the system bars leave for the screens, also while a task covers the rail. */
+@Composable
+private fun roomBesideRail(): Dp {
+    val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
+    return LocalWindowInfo.current.containerDpSize.width - NavRailWidth -
+        insets.calculateLeftPadding(LayoutDirection.Ltr) - insets.calculateRightPadding(LayoutDirection.Ltr)
 }
 
 /** The screens' insets beside the Nav Rail, which pads the start and the vertical edges itself. */

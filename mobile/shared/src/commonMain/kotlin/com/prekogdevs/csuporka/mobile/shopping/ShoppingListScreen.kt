@@ -1,14 +1,16 @@
 package com.prekogdevs.csuporka.mobile.shopping
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -19,9 +21,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -80,8 +84,19 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+/** From this page width, divided by the text scale, the list has two columns. */
+private val TwoColumnsFrom = 560.dp
+
+/** The list beside the planner (Figma 2.1 on a tablet). New items are added on the list's own tab. */
 @Composable
-internal fun ShoppingListRoot(onOpenPlanner: () -> Unit, viewModel: ShoppingListViewModel = koinViewModel()) {
+internal fun ShoppingListPane() = ShoppingListRoot(onOpenPlanner = {}, isPane = true)
+
+@Composable
+internal fun ShoppingListRoot(
+    onOpenPlanner: () -> Unit,
+    isPane: Boolean = false,
+    viewModel: ShoppingListViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toasts = remember { SnackbarHostState() }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -99,12 +114,12 @@ internal fun ShoppingListRoot(onOpenPlanner: () -> Unit, viewModel: ShoppingList
     }
     // Runs each time the screen appears, also when the user comes back to it.
     LaunchedEffect(viewModel) { viewModel.onAction(ShoppingListAction.OnShow) }
-    ShoppingListScreen(state, viewModel::onAction, onOpenPlanner, toasts)
+    ShoppingListScreen(state, viewModel::onAction, onOpenPlanner, toasts, isPane)
 }
 
 /**
  * The household's shopping list (Figma 5.1-5.3): the manual items, then each planned recipe with
- * its ingredients, or with its description and links when it has none.
+ * its ingredients, or with its description and links when it has none. As a pane it has no top bar.
  */
 @Composable
 internal fun ShoppingListScreen(
@@ -112,6 +127,7 @@ internal fun ShoppingListScreen(
     onAction: (ShoppingListAction) -> Unit,
     onOpenPlanner: () -> Unit,
     toasts: SnackbarHostState = remember { SnackbarHostState() },
+    isPane: Boolean = false,
 ) {
     // Remembered here, so that the list keeps its place while another state is shown.
     val listState = rememberLazyListState()
@@ -125,7 +141,7 @@ internal fun ShoppingListScreen(
         )
     }
     Box(Modifier.fillMaxSize()) {
-        AppPage(topBar = { AppBrandTopBar(action = addButton.takeIf { state.list != null }) }) {
+        AppPage(topBar = { if (!isPane) AppBrandTopBar(action = addButton.takeIf { state.list != null }) }) {
             if (state.list == null) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                     AppPageTitle(title = stringResource(Res.string.shopping_title))
@@ -184,98 +200,141 @@ private fun Items(
     val manual = remember(list) { list.items.filterIsInstance<ShoppingItem.Manual>() }
     val byRecipe = remember(list) { list.items.filterIsInstance<ShoppingItem.FromRecipe>().groupBy { it.recipeId } }
     val isEmpty = manual.isEmpty() && list.recipes.isEmpty()
-    LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
-        item(key = "title") {
-            val dates = dateRange(list.from, list.to)
-            AppPageTitle(
-                title = stringResource(Res.string.shopping_title),
-                date = if (list.recipes.isEmpty()) dates else stringResource(Res.string.shopping_dates, dates),
-            )
-        }
-        if (hasRefreshFailed) {
-            item(key = "refresh failed") {
-                AppNote(
-                    text = stringResource(Res.string.shopping_refresh_failed),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = CsuporkaTheme.layout.contentInset, top = spacing.space14, end = spacing.space16),
-                    tone = NoteTone.Rust,
+    val groups = buildList {
+        if (manual.isNotEmpty()) add(manualGroup(manual, isRemoving, onAction))
+        list.recipes.forEach { recipe -> add(recipeGroup(recipe, byRecipe[recipe.id].orEmpty(), onAction)) }
+    }
+    BoxWithConstraints {
+        val hasTwoColumns = maxWidth / LocalDensity.current.fontScale >= TwoColumnsFrom
+        LazyColumn(modifier = Modifier.fillMaxSize(), state = listState) {
+            item(key = "title") {
+                val dates = dateRange(list.from, list.to)
+                AppPageTitle(
+                    title = stringResource(Res.string.shopping_title),
+                    date = if (list.recipes.isEmpty()) dates else stringResource(Res.string.shopping_dates, dates),
                 )
             }
-        }
-        if (isEmpty) {
-            item(key = "empty") {
-                AppEmptyState(
-                    illustration = CsuporkaIcons.Illustration.basket,
-                    title = stringResource(Res.string.shopping_empty_title),
-                    body = stringResource(Res.string.shopping_empty_body),
-                    actionText = stringResource(Res.string.shopping_empty_action),
-                    actionVariant = ButtonVariant.Primary,
-                    onActionClick = onOpenPlanner,
-                )
+            if (hasRefreshFailed) {
+                item(key = "refresh failed") {
+                    AppNote(
+                        text = stringResource(Res.string.shopping_refresh_failed),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = CsuporkaTheme.layout.contentInset, top = spacing.space14, end = spacing.space16),
+                        tone = NoteTone.Rust,
+                    )
+                }
             }
+            if (isEmpty) {
+                item(key = "empty") {
+                    AppEmptyState(
+                        illustration = CsuporkaIcons.Illustration.basket,
+                        title = stringResource(Res.string.shopping_empty_title),
+                        body = stringResource(Res.string.shopping_empty_body),
+                        actionText = stringResource(Res.string.shopping_empty_action),
+                        actionVariant = ButtonVariant.Primary,
+                        onActionClick = onOpenPlanner,
+                    )
+                }
+            }
+            if (hasTwoColumns) {
+                item(key = "columns") { TwoColumns(groups) }
+            } else {
+                items(groups.flatten(), key = { it.key }) { it.content() }
+            }
+            item(key = "end") { Box(Modifier.height(spacing.space24)) }
         }
-        if (manual.isNotEmpty()) manualItems(manual, isRemoving, onAction)
-        list.recipes.forEach { recipe -> recipeItems(recipe, byRecipe[recipe.id].orEmpty(), onAction) }
-        item(key = "end") { Box(Modifier.height(spacing.space24)) }
     }
 }
 
-private fun LazyListScope.manualItems(
+/** The groups down the first column and then down the second (Figma 5.1 on a tablet). */
+@Composable
+private fun TwoColumns(groups: List<List<ListRow>>) {
+    val firstColumn = groupsInFirstColumn(groups.map { it.size })
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(end = CsuporkaTheme.spacing.space16),
+        horizontalArrangement = Arrangement.spacedBy(CsuporkaTheme.spacing.space24),
+    ) {
+        listOf(groups.take(firstColumn), groups.drop(firstColumn)).forEach { column ->
+            Column(Modifier.weight(1f)) {
+                column.flatten().forEach { row -> key(row.key) { row.content() } }
+            }
+        }
+    }
+}
+
+/** A row of the list; its [key] is unique in the whole list. */
+private class ListRow(val key: String, val content: @Composable () -> Unit)
+
+private fun manualGroup(
     items: List<ShoppingItem.Manual>,
     isRemoving: Boolean,
     onAction: (ShoppingListAction) -> Unit,
-) {
-    item(key = "manual") {
-        AppGroupHeader(
-            days = "",
-            title = stringResource(Res.string.shopping_manual_title),
-            modifier = Modifier.padding(top = CsuporkaTheme.spacing.space16),
-        )
-    }
-    items(items, key = { it.id.key }) { item ->
-        AppShoppingItem(
-            name = item.text,
-            checked = item.checked,
-            onCheckedChange = { onAction(ShoppingListAction.OnCheckedChange(item.id, it)) },
+): List<ListRow> = buildList {
+    add(
+        ListRow("manual") {
+            AppGroupHeader(
+                days = "",
+                title = stringResource(Res.string.shopping_manual_title),
+                modifier = Modifier.padding(top = CsuporkaTheme.spacing.space16),
+            )
+        },
+    )
+    items.forEach { item ->
+        add(
+            ListRow(item.id.key) {
+                AppShoppingItem(
+                    name = item.text,
+                    checked = item.checked,
+                    onCheckedChange = { onAction(ShoppingListAction.OnCheckedChange(item.id, it)) },
+                )
+            },
         )
     }
     if (items.any { it.checked }) {
-        item(key = "remove checked") {
-            AppButton(
-                text = stringResource(Res.string.shopping_manual_remove_checked),
-                onClick = { onAction(ShoppingListAction.OnRemoveCheckedClick) },
-                modifier = Modifier.padding(start = CsuporkaTheme.layout.contentInset, top = CsuporkaTheme.spacing.space8),
-                variant = ButtonVariant.TextDanger,
-                enabled = !isRemoving,
-                icon = CsuporkaIcons.trash,
-            )
-        }
+        add(
+            ListRow("remove checked") {
+                AppButton(
+                    text = stringResource(Res.string.shopping_manual_remove_checked),
+                    onClick = { onAction(ShoppingListAction.OnRemoveCheckedClick) },
+                    modifier = Modifier.padding(start = CsuporkaTheme.layout.contentInset, top = CsuporkaTheme.spacing.space8),
+                    variant = ButtonVariant.TextDanger,
+                    enabled = !isRemoving,
+                    icon = CsuporkaIcons.trash,
+                )
+            },
+        )
     }
 }
 
-private fun LazyListScope.recipeItems(
+private fun recipeGroup(
     recipe: ShoppingRecipe,
     items: List<ShoppingItem.FromRecipe>,
     onAction: (ShoppingListAction) -> Unit,
-) {
-    item(key = "recipe ${recipe.id.value}") {
-        AppGroupHeader(
-            days = shortDays(recipe.days),
-            title = recipe.name,
-            modifier = Modifier.padding(top = CsuporkaTheme.spacing.space16),
-            daysDescription = spokenDays(recipe.days),
-        )
-    }
+): List<ListRow> = buildList {
+    add(
+        ListRow("recipe ${recipe.id.value}") {
+            AppGroupHeader(
+                days = shortDays(recipe.days),
+                title = recipe.name,
+                modifier = Modifier.padding(top = CsuporkaTheme.spacing.space16),
+                daysDescription = spokenDays(recipe.days),
+            )
+        },
+    )
     if (items.isEmpty()) {
-        item(key = "description ${recipe.id.value}") { RecipeWithoutIngredients(recipe) }
+        add(ListRow("description ${recipe.id.value}") { RecipeWithoutIngredients(recipe) })
     }
-    items(items, key = { it.id.key }) { item ->
-        AppShoppingItem(
-            name = item.ingredient.name,
-            checked = item.checked,
-            onCheckedChange = { onAction(ShoppingListAction.OnCheckedChange(item.id, it)) },
-            quantity = "${item.ingredient.quantity} ${stringResource(item.ingredient.unit.label)}",
+    items.forEach { item ->
+        add(
+            ListRow(item.id.key) {
+                AppShoppingItem(
+                    name = item.ingredient.name,
+                    checked = item.checked,
+                    onCheckedChange = { onAction(ShoppingListAction.OnCheckedChange(item.id, it)) },
+                    quantity = "${item.ingredient.quantity} ${stringResource(item.ingredient.unit.label)}",
+                )
+            },
         )
     }
 }

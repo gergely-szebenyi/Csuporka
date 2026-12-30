@@ -60,10 +60,15 @@ import org.koin.compose.viewmodel.koinViewModel
 private val FixedHeaderFrom = 560.dp
 
 @Composable
-internal fun PlannerRoot(onRecipeClick: (RecipeId) -> Unit, viewModel: PlannerViewModel = koinViewModel()) {
+internal fun PlannerRoot(
+    onRecipeClick: (RecipeId) -> Unit,
+    deletions: Int = 0,
+    viewModel: PlannerViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    // Runs each time the screen appears, also when the user comes back to it.
-    LaunchedEffect(viewModel) { viewModel.onAction(PlannerAction.OnShow) }
+    // Runs each time the screen appears, also when the user comes back to it, and after each
+    // of the [deletions] of recipes beside it.
+    LaunchedEffect(viewModel, deletions) { viewModel.onAction(PlannerAction.OnShow) }
     PlannerScreen(state, viewModel::onAction, onRecipeClick)
 }
 

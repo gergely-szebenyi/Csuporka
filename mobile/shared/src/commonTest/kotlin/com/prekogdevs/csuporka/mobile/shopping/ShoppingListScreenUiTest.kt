@@ -2,6 +2,7 @@ package com.prekogdevs.csuporka.mobile.shopping
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalUriHandler
@@ -31,6 +32,10 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import assertk.assertions.isGreaterThan
+import com.prekogdevs.csuporka.mobile.app.NARROW_WIDTH_DP
+import com.prekogdevs.csuporka.mobile.app.TABLET_WIDTH_DP
+import com.prekogdevs.csuporka.mobile.app.WithFittedWindow
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.shopping.ShoppingList
@@ -153,6 +158,57 @@ class ShoppingListScreenUiTest {
         add.assertIsNotEnabled()
         state = state.copy(isAdding = false, addError = DataError.LimitReached)
         onNodeWithText("Legfeljebb 100 saját tétel lehet a listán", substring = true).assertExists()
+    }
+
+    @Test
+    fun wideList_hasTwoColumns_andANarrowOneHasOne() = runComposeUiTest {
+        var widthDp by mutableIntStateOf(TABLET_WIDTH_DP)
+        val recipes = listOf("Bableves" to 5, "Rakott krumpli" to 1, "Sajtos tészta" to 4, "Tejfölös hal" to 4)
+        state = ShoppingListState(
+            shoppingList(
+                recipes.mapIndexed { index, (name, _) -> shoppingRecipe(index + 1, name, 5 + index) },
+                *recipes.flatMapIndexed { index, (_, rows) ->
+                    List(rows) { row -> recipeItem(10 * index + row, "Hozzávaló $index$row", recipe = index + 1) }
+                }.toTypedArray(),
+            ),
+        )
+        setContent {
+            WithFittedWindow(widthDp) {
+                CsuporkaTheme(darkTheme = false) { ShoppingListScreen(state, onAction = {}, onOpenPlanner = {}) }
+            }
+        }
+        fun bounds() = recipes.map { (name, _) -> onNodeWithText(name).fetchSemanticsNode().boundsInRoot }
+
+        val (soup, potatoes, pasta, fish) = bounds()
+        assertThat(potatoes.left).isEqualTo(soup.left)
+        assertThat(potatoes.top).isGreaterThan(soup.top)
+        assertThat(pasta.left).isGreaterThan(soup.right)
+        assertThat(pasta.top).isEqualTo(soup.top)
+        assertThat(fish.left).isEqualTo(pasta.left)
+        assertThat(fish.top).isGreaterThan(pasta.top)
+
+        widthDp = NARROW_WIDTH_DP
+        onNodeWithText("Bableves").assertIsDisplayed()
+        // Each is scrolled to by itself: a low window doesn't show both.
+        val (first, second) = listOf("Hozzávaló 10", "Hozzávaló 20").map { name ->
+            onNode(hasScrollToNodeAction()).performScrollToNode(hasText(name))
+            onNodeWithText(name).fetchSemanticsNode().boundsInRoot
+        }
+        assertThat(second.left).isEqualTo(first.left)
+    }
+
+    @Test
+    fun pane_hasATitleButNoButtonForANewItem() = runComposeUiTest {
+        state = ShoppingListState(shoppingList(listOf(stew), recipeItem(1, "Lencse")))
+        setContent {
+            CsuporkaTheme(darkTheme = false) {
+                ShoppingListScreen(state, onAction = { actions += it }, onOpenPlanner = {}, isPane = true)
+            }
+        }
+        onNodeWithText("dec. 5–11., a tervből").assertIsDisplayed()
+        onNodeWithText("Új tétel").assertDoesNotExist()
+        item("Lencse").performClick()
+        assertThat(actions).containsExactly(ShoppingListAction.OnCheckedChange(shoppingItemId(1), true))
     }
 
     private fun ComposeUiTest.show(list: ShoppingList?) {

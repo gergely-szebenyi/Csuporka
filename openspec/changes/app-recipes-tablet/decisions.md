@@ -12,7 +12,7 @@ A wide window shows two screens side by side, as Figma's tablet frames do: the p
 ### D1: Which screens stand side by side
 
 - **Question**: Which screens get a second pane?
-- **Decision**: The planner with the shopping list, and with a recipe instead of it when one is open; the recipe collection with an open recipe; the profile with the open notification settings. Every other screen stays alone, at most 600 wide: the forms, the household screens, the sign-in, and a planner without any recipe in it.
+- **Decision**: The planner with the shopping list, and with a recipe instead of it when one is open; the recipe collection with an open recipe; the profile with the open notification settings. Every other screen stays alone, at most 600 wide: the forms, the household screens, the sign-in, and a planner without any recipe from today on.
 - **Alternatives**: Only the recipes now, the rest later.
 - **Why**: This is what Figma draws (see Facts), and one mechanism serves all of them.
 - **Depends on**: none
@@ -60,7 +60,7 @@ A wide window shows two screens side by side, as Figma's tablet frames do: the p
 ### D7: Changes beside each other
 
 - **Question**: How does one pane learn what changed in the other?
-- **Decision**: After a recipe is deleted, the pane closes and the first screen loads again. A recipe is edited in the form, which covers both, and both load again when it closes. The shopping list beside the planner loads whenever it appears; nothing changes the plan beside it until `app-assign-ui`.
+- **Decision**: After a recipe is deleted, the pane closes and the first screen loads again. A recipe is edited in the form, which covers both, and both load again when it closes. The shopping list beside the planner loads whenever it appears; nothing changes the plan beside it until `app-assign-ui`. A setting saved beside the profile shows on the profile at once.
 - **Alternatives**: Repositories that announce changes.
 - **Why**: Every screen already loads when it appears.
 - **Depends on**: D1
@@ -68,7 +68,7 @@ A wide window shows two screens side by side, as Figma's tablet frames do: the p
 ### D8: The shopping list beside the planner
 
 - **Question**: What differs from the tab Bevásárlás?
-- **Decision**: It has no wordmark and no "Új tétel" button above it, only its title, as in Figma `60:5094`. Marking and removing work. New items are added on the tab.
+- **Decision**: It has no wordmark and no button for a new item above it, only its title, as in Figma `60:5094`. Marking and removing work. New items are added on the tab.
 - **Alternatives**: Keeping the button.
 - **Why**: Figma wins.
 - **Depends on**: D1
@@ -76,7 +76,7 @@ A wide window shows two screens side by side, as Figma's tablet frames do: the p
 ### D9: The shopping list in two columns
 
 - **Question**: How are the groups shared between two columns?
-- **Decision**: When the page is at least 480 wide at the text scale, the groups fill the first column until it holds half of the rows, and the rest go into the second, in the same order. A group is never split. Both columns scroll together. The first group with the manual items starts the first column.
+- **Decision**: When the page is at least 560 wide at the text scale, the first groups go into the first column and the rest into the second, in the same order, split where the columns are most equal. A group is never split. Both columns scroll together. The first group with the manual items starts the first column.
 - **Alternatives**: Groups left and right in turn, which breaks the order of the days.
 - **Why**: Figma 5.1 for the tablet (`59:2017`) reads down the first column, then the second.
 - **Depends on**: none
@@ -92,7 +92,8 @@ A wide window shows two screens side by side, as Figma's tablet frames do: the p
 ## Facts
 
 - Looked at on 2026-12-30, all 820 × 1180: 2.1 `60:5094` (planner and shopping list), 2.3 `60:5745` (empty plan, alone), 2.7 `60:6325` (planner and recipe), 4.1 `62:3571` (collection and recipe), 4.3 `62:4007` (recipe alone), 5.1 `59:2017` (two columns), 6.1 `63:3753`, 6.2 `63:3998` and 7.2 `64:1605` (profile and notifications), 6.3 `63:4227` and 6.4 `63:4314` (alone).
-- In `60:5094` the first pane is 370 wide, the second 342, with a dashed line of 1.5 in `line-2` on its left edge.
+- In `59:2017` the page is 600 wide, each column 280, with 24 between them and 16 after them. In `60:5094` the first pane is 370 wide, the second 342, with a dashed line of 1.5 in `line-2` on its left edge.
+- In `59:2017` a link that is too long for its column is cut in the middle of a letter group. The app ends it with "…".
 - 4.3 shows a recipe alone although 4.1 shows it beside the collection. The app shows it alone only in a narrow window (D2).
 
 ## Out of scope

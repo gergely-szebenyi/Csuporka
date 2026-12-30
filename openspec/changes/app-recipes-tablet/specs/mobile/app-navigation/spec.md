@@ -26,7 +26,7 @@ When the room beside the rail, divided by the text scale, is at least 680dp, a r
 
 ### Requirement: The planner has the shopping list beside it
 
-In a window with room for two screens, the planner SHALL have the shopping list beside it, or the open recipe instead. When no day on it has a recipe, the planner SHALL stand alone.
+In a window with room for two screens, the planner SHALL have the shopping list beside it, or the open recipe instead. When no day from today on has a recipe, the planner SHALL stand alone.
 
 #### Scenario: Planned week
 - **WHEN** the planner with a planned week is shown in a window 820dp wide
@@ -37,7 +37,7 @@ In a window with room for two screens, the planner SHALL have the shopping list 
 - **THEN** the recipe takes the shopping list's place, and then the shopping list is there again
 
 #### Scenario: Empty plan
-- **WHEN** no day has a recipe
+- **WHEN** no day from today on has a recipe
 - **THEN** the planner stands alone
 
 ### Requirement: Resizing keeps what is open
@@ -49,10 +49,14 @@ When the window gets narrower or wider, what is open SHALL stay open.
 - **WHEN** the window becomes 500dp wide and then 820dp again
 - **THEN** "Bableves" covers the collection first, and then stands beside it again
 
-### Requirement: Deleting a recipe beside its list updates the list
+### Requirement: A change in one pane shows in the other
 
-When a recipe is deleted in the second pane, the pane SHALL close and the screen beside it SHALL load again.
+When a recipe is deleted in the second pane, the pane SHALL close and the screen beside it SHALL load again. A notification setting saved beside the profile SHALL show on the profile.
 
 #### Scenario: Delete beside the collection
 - **WHEN** the user deletes "Bableves" beside the collection
 - **THEN** the pane closes and the collection no longer has "Bableves"
+
+#### Scenario: New reminder time
+- **WHEN** the user saves 11:30 beside the profile
+- **THEN** the profile's row "Értesítések" says 11:30

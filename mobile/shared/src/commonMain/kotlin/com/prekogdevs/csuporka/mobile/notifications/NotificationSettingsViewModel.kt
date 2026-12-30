@@ -40,6 +40,8 @@ internal sealed interface NotificationSettingsAction {
 internal sealed interface NotificationSettingsEvent {
     /** The last change was not saved, and the screen shows the settings from before it. */
     data object SaveFailed : NotificationSettingsEvent
+
+    data object Saved : NotificationSettingsEvent
 }
 
 /** A change shows at once and is saved behind the screen. */
@@ -97,7 +99,10 @@ internal class NotificationSettingsViewModel(private val notifications: Notifica
                 // One after the other, so that the newest change is the last one saved.
                 saving.withLock {
                     notifications.saveSettings(new)
-                        .onSuccess { saved = new }
+                        .onSuccess {
+                            saved = new
+                            _events.send(NotificationSettingsEvent.Saved)
+                        }
                         .onFailure {
                             // A newer change holds all the settings, and it says itself if it fails.
                             if (change == lastChange) {

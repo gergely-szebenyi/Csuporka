@@ -165,7 +165,7 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
     draw them.
   - Date texts come from `PlannerDates.kt` and the `date_*` resources, not from the platform.
   - The recipe screens are in the Tervező and the Profil graph, so a recipe opens in the tab it was
-    tapped in (`openRecipe`).
+    tapped in (`RecipePanes`).
   - `AppLoadFailed` is the state of every screen whose first load failed.
 - **Decided in `app-shopping-ui`** (decisions of that OpenSpec change):
   - Asking for the shopping list brings it up to date with the plan; there is no button for it.
@@ -212,6 +212,18 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - `PlannerHeader` describes the seven days from the first one on the screen, and never starts after
     today. It stays above the days from a window height of 560dp divided by the text scale; below
     that it scrolls with them.
+- **Decided in `app-recipes-tablet`** (decisions of that OpenSpec change):
+  - Two screens stand side by side when the room beside the rail, divided by the text scale, is at
+    least 680dp (`hasRoomForPanes`). `AppNavigation` measures it once and provides `LocalHasPanes`.
+  - `DetailPanes` in `.panes` shows a screen with what was opened from it: in the second pane, or as
+    a route in a narrow window. The route's destination calls `MoveToPaneWhenWide`, so what is open
+    stays open when the window is resized. `RecipePanes` is the same for recipes.
+  - What is open is kept in the first screen's `savedStateHandle`; its ViewModel lives until it
+    closes. The first screen loads again when its key changes (`deletions`, `savedSettings`).
+  - The planner has the shopping list beside it (`ShoppingListPane`), unless no day has a recipe. The
+    list's own tab has two columns from a page width of 560dp (`groupsInFirstColumn`).
+  - A UI test of two panes needs `WithFittedWindow`, which lays the shell out at the full width on a
+    screen of any size.
 - **Current state:** root project `Csuporka-mobile` with two modules: `:shared` (Android namespace
   and code package `com.prekogdevs.csuporka.mobile`) and `:androidApp` (namespace and package
   `com.prekogdevs.csuporka.mobile.android`), plus the Xcode project `iosApp/`, which embeds

@@ -4,7 +4,7 @@
 
 ### Requirement: A wide shopping list has two columns
 
-When the page is at least 480dp wide at the text scale, the shopping list SHALL show its groups in two columns that scroll together. The order SHALL go down the first column and then down the second, and a group SHALL NOT be split.
+When the page is at least 560dp wide at the text scale, the shopping list SHALL show its groups in two columns that scroll together. The order SHALL go down the first column and then down the second, and a group SHALL NOT be split.
 
 #### Scenario: Tablet
 - **GIVEN** four planned recipes with five, one, four and four rows
