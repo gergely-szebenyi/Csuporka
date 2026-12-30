@@ -154,8 +154,8 @@ internal data class RecipeFormProblems(
     val first: ProblemPlace?
         get() = when {
             name != null -> ProblemPlace.Name
-            description != null -> ProblemPlace.Description
             firstLine != null -> ProblemPlace.Line(firstLine)
+            description != null -> ProblemPlace.Description
             else -> null
         }
 }

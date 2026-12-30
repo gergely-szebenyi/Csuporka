@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -53,15 +54,15 @@ class RecipesNavigationUiTest {
     @Test
     fun backFromARecipe_leadsToTheCollectionAndThenToProfil() = runComposeUiTest {
         openCollection()
-        onNodeWithText(COUNT).assertIsDisplayed()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
         tab(TopLevelTab.PROFILE).assertIsSelected()
 
         openRecipe("Bableves")
-        onNodeWithText(DELETE).performScrollTo().assertIsDisplayed()
+        onNodeWithContentDescription(EDIT).assertIsDisplayed()
         tab(TopLevelTab.PROFILE).assertIsSelected()
 
         back()
-        onNodeWithText(COUNT).assertIsDisplayed()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
 
         back()
         firstScreen(TopLevelTab.PROFILE).assertIsDisplayed()
@@ -70,12 +71,13 @@ class RecipesNavigationUiTest {
     @Test
     fun searchText_staysWhenComingBackFromARecipe() = runComposeUiTest {
         openCollection()
+        onNodeWithContentDescription(SEARCH).performClick()
         searchField().performTextInput("paprika")
 
         openRecipe("Töltött paprika")
         back()
 
-        searchField().assert(hasText("paprika"))
+        searchField().assert(hasText("paprika")).assertIsNotFocused()
         onNodeWithText("Bableves").assertDoesNotExist()
     }
 
@@ -87,7 +89,7 @@ class RecipesNavigationUiTest {
         tab(TopLevelTab.SHOPPING).performClick()
         tab(TopLevelTab.PROFILE).performClick()
 
-        onNodeWithText(DELETE).performScrollTo().assertIsDisplayed()
+        onNodeWithContentDescription(EDIT).assertIsDisplayed()
     }
 
     @Test
@@ -95,23 +97,24 @@ class RecipesNavigationUiTest {
         openCollection()
         openRecipe("Bableves")
 
-        onNodeWithText(DELETE).performScrollTo().performClick()
+        onNodeWithContentDescription(EDIT).performClick()
+        onNodeWithContentDescription(DELETE).performClick()
         onNodeWithText("Törlés").performClick()
 
-        onNodeWithText("13 recept a háztartásban").assertIsDisplayed()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
+        onNodeWithText("Brassói aprópecsenye").assertIsDisplayed()
         onNodeWithText("Bableves").assertDoesNotExist()
     }
 
     @Test
     fun newRecipe_isInTheCollection_andTheFormCoversTheTabs() = runComposeUiTest {
         openCollection()
-        onNodeWithText("Új recept").performClick()
+        onNodeWithContentDescription("Új recept").performClick()
         tab(TopLevelTab.PROFILE).assertDoesNotExist()
 
         field("Név").performTextInput("Almás pite")
-        onNodeWithText("Mentés").performClick()
+        onNodeWithContentDescription("Mentés").performClick()
 
-        onNodeWithText("15 recept a háztartásban").assertIsDisplayed()
         onNodeWithText("Almás pite").assertIsDisplayed()
         tab(TopLevelTab.PROFILE).assertIsSelected()
     }
@@ -123,30 +126,30 @@ class RecipesNavigationUiTest {
         onNodeWithContentDescription(EDIT).performClick()
 
         field("Név").performTextReplacement("Babgulyás")
-        onNodeWithText("Mentés").performClick()
+        onNodeWithContentDescription("Mentés").performClick()
 
         onNodeWithText("Babgulyás").assertIsDisplayed()
         onNodeWithContentDescription(EDIT).assertIsDisplayed()
         back()
-        onNodeWithText(COUNT).assertIsDisplayed()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
         onNodeWithText("Babgulyás").assertIsDisplayed()
     }
 
     @Test
     fun missingName_getsTheCursor_andNothingIsSaved() = runComposeUiTest {
         openCollection()
-        onNodeWithText("Új recept").performClick()
+        onNodeWithContentDescription("Új recept").performClick()
 
-        onNodeWithText("Mentés").performClick()
+        onNodeWithContentDescription("Mentés").performClick()
 
         field("Név").assertIsDisplayed().assertIsFocused()
-        onNodeWithText("Mentés").assertIsNotEnabled()
+        onNodeWithContentDescription("Mentés").assertIsNotEnabled()
     }
 
     @Test
     fun changedForm_asksBeforeItCloses() = runComposeUiTest {
         openCollection()
-        onNodeWithText("Új recept").performClick()
+        onNodeWithContentDescription("Új recept").performClick()
         field("Név").performTextInput("Almás pite")
 
         onNodeWithContentDescription("Bezárás").performClick()
@@ -155,18 +158,18 @@ class RecipesNavigationUiTest {
 
         onNodeWithContentDescription("Bezárás").performClick()
         onNodeWithText("Elvetem").performClick()
-        onNodeWithText(COUNT).assertIsDisplayed()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
     }
 
     @Test
     fun formOnATablet_coversTheRail() = runComposeUiTest {
         openCollection(TABLET_WIDTH_DP)
-        onNodeWithText("Új recept").performClick()
+        onNodeWithContentDescription("Új recept").performClick()
         tab(TopLevelTab.PROFILE).assertDoesNotExist()
 
         onNodeWithContentDescription("Bezárás").performClick()
 
-        onNodeWithText(COUNT).assertIsDisplayed()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
         tab(TopLevelTab.PROFILE).assertIsSelected()
     }
 
@@ -190,7 +193,7 @@ class RecipesNavigationUiTest {
     private fun ComposeUiTest.searchField() = onNodeWithContentDescription(string(Res.string.recipes_search))
 
     private companion object {
-        const val COUNT = "14 recept a háztartásban"
+        const val SEARCH = "Keresés"
         const val DELETE = "Recept törlése"
         const val EDIT = "Recept szerkesztése"
     }

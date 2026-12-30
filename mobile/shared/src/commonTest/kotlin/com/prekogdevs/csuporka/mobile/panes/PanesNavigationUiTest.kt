@@ -64,20 +64,20 @@ class PanesNavigationUiTest {
     @Test
     fun recipe_opensBesideTheCollection_andAnotherOneTakesItsPlace() = runComposeUiTest {
         openCollection()
-        onNodeWithText(DELETE).assertDoesNotExist()
+        onNodeWithContentDescription(EDIT).assertDoesNotExist()
 
         onNodeWithText("Bableves").performClick()
         val name = onAllNodesWithText("Bableves").assertCountEquals(2).onLast().fetchSemanticsNode().boundsInRoot
-        val count = onNodeWithText(COUNT).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
-        assertThat(name.left).isGreaterThan(count.right)
+        val search = onNodeWithContentDescription(SEARCH).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertThat(name.left).isGreaterThan(search.right)
 
         onNodeWithText("Gulyásleves").performClick()
         onAllNodesWithText("Gulyásleves").assertCountEquals(2)
         onAllNodesWithText("Bableves").assertCountEquals(1)
 
         goBack()
-        onNodeWithText(DELETE).assertDoesNotExist()
-        onNodeWithText(COUNT).assertIsDisplayed()
+        onNodeWithContentDescription(EDIT).assertDoesNotExist()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
         goBack()
         firstScreen(TopLevelTab.PROFILE).assertIsDisplayed()
     }
@@ -89,8 +89,8 @@ class PanesNavigationUiTest {
 
         onAllNodesWithContentDescription(BACK).assertCountEquals(2).onLast().performClick()
 
-        onNodeWithText(DELETE).assertDoesNotExist()
-        onNodeWithText(COUNT).assertIsDisplayed()
+        onNodeWithContentDescription(EDIT).assertDoesNotExist()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
     }
 
     @Test
@@ -98,8 +98,8 @@ class PanesNavigationUiTest {
         openCollection(fontScale = 1.5f)
         onNodeWithText("Bableves").performClick()
 
-        onNodeWithText(DELETE).assertExists()
-        onNodeWithText(COUNT).assertDoesNotExist()
+        onNodeWithContentDescription(EDIT).assertExists()
+        onNodeWithContentDescription(SEARCH).assertDoesNotExist()
     }
 
     @Test
@@ -108,16 +108,16 @@ class PanesNavigationUiTest {
         onNodeWithText("Bableves").performClick()
 
         widthDp = 500
-        onNodeWithText(COUNT).assertDoesNotExist()
-        onNodeWithText(DELETE).assertExists()
+        onNodeWithContentDescription(SEARCH).assertDoesNotExist()
+        onNodeWithContentDescription(EDIT).assertExists()
 
         widthDp = TABLET_WIDTH_DP
-        onNodeWithText(COUNT).assertIsDisplayed()
-        onNodeWithText(DELETE).assertExists()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
+        onNodeWithContentDescription(EDIT).assertExists()
 
         goBack()
-        onNodeWithText(DELETE).assertDoesNotExist()
-        onNodeWithText(COUNT).assertIsDisplayed()
+        onNodeWithContentDescription(EDIT).assertDoesNotExist()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
     }
 
     @Test
@@ -125,22 +125,23 @@ class PanesNavigationUiTest {
         openCollection()
         onNodeWithText("Bableves").performClick()
 
-        onNodeWithText(DELETE).performScrollTo().performClick()
+        onNodeWithContentDescription(EDIT).performClick()
+        onNodeWithContentDescription("Recept törlése").performClick()
         onNodeWithText("Törlés").performClick()
 
-        onNodeWithText("13 recept a háztartásban").assertIsDisplayed()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
         onNodeWithText("Bableves").assertDoesNotExist()
-        onNodeWithText(DELETE).assertDoesNotExist()
+        onNodeWithContentDescription(EDIT).assertDoesNotExist()
     }
 
     @Test
     fun editedRecipe_hasItsNewNameInBothPanes() = runComposeUiTest {
         openCollection()
         onNodeWithText("Bableves").performClick()
-        onNodeWithContentDescription("Recept szerkesztése").performClick()
+        onNodeWithContentDescription(EDIT).performClick()
 
         onNode(hasContentDescription("Név") and hasSetTextAction()).performTextReplacement("Babgulyás")
-        onNodeWithText("Mentés").performClick()
+        onNodeWithContentDescription("Mentés").performClick()
 
         onAllNodesWithText("Babgulyás").assertCountEquals(2)
         onNodeWithText("Bableves").assertDoesNotExist()
@@ -154,8 +155,8 @@ class PanesNavigationUiTest {
         tab(TopLevelTab.SHOPPING).performClick()
         tab(TopLevelTab.PROFILE).performClick()
 
-        onNodeWithText(COUNT).assertIsDisplayed()
-        onNodeWithText(DELETE).assertExists()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
+        onNodeWithContentDescription(EDIT).assertExists()
     }
 
     @Test
@@ -171,11 +172,11 @@ class PanesNavigationUiTest {
         onNode(planned).performClick()
         firstScreen(TopLevelTab.PLANNER).assertIsDisplayed()
         firstScreen(TopLevelTab.SHOPPING).assertDoesNotExist()
-        onNodeWithText(DELETE).assertExists()
+        onNodeWithContentDescription(EDIT).assertExists()
 
         goBack()
         firstScreen(TopLevelTab.SHOPPING).assertIsDisplayed()
-        onNodeWithText(DELETE).assertDoesNotExist()
+        onNodeWithContentDescription(EDIT).assertDoesNotExist()
     }
 
     @Test
@@ -241,7 +242,7 @@ class PanesNavigationUiTest {
         showShell(fontScale = fontScale)
         tab(TopLevelTab.PROFILE).performClick()
         onNodeWithText("Receptek").performScrollTo().performClick()
-        onNodeWithText(COUNT).assertIsDisplayed()
+        onNodeWithContentDescription(SEARCH).assertIsDisplayed()
     }
 
     /** The system's back, not an arrow on the screen. */
@@ -251,8 +252,8 @@ class PanesNavigationUiTest {
     }
 
     private companion object {
-        const val COUNT = "14 recept a háztartásban"
-        const val DELETE = "Recept törlése"
+        const val SEARCH = "Keresés"
+        const val EDIT = "Recept szerkesztése"
         const val BACK = "Vissza"
         const val RAIL_WIDTH = 108f
     }

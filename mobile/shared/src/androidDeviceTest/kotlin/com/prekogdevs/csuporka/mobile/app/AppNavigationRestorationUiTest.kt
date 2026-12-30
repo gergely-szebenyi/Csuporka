@@ -2,11 +2,17 @@ package com.prekogdevs.csuporka.mobile.app
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.StateRestorationTester
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.navigation.NavHostController
 import com.prekogdevs.csuporka.mobile.notifications.notificationAccess
@@ -65,5 +71,21 @@ class AppNavigationRestorationUiTest {
 
         tab(TopLevelTab.SHOPPING).assertIsSelected()
         firstScreen(TopLevelTab.SHOPPING).assertIsDisplayed()
+    }
+
+    @Test
+    fun stateRestoration_keepsTheRecipeForm_withTheUnfoldedDescription() = runComposeUiTest {
+        val restorationTester = StateRestorationTester(this)
+        restorationTester.setContent { ShellContent(widthDp = NARROW_WIDTH_DP, onNavController = {}) }
+        tab(TopLevelTab.PROFILE).performClick()
+        onNodeWithText("Receptek").performScrollTo().performClick()
+        onNodeWithContentDescription("Új recept").performClick()
+        onNodeWithText("Leírás").performScrollTo().performClick()
+        val description = hasContentDescription("Leírás") and hasSetTextAction()
+        onNode(description).performTextInput("Babérral")
+
+        restorationTester.emulateSaveAndRestore()
+
+        onNode(description).assert(hasText("Babérral"))
     }
 }

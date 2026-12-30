@@ -141,7 +141,7 @@ class RecipeFormViewModelTest {
             assertThat(viewModel.state.value.saveError).isEqualTo(error)
             assertThat(viewModel.state.value.isSaving).isFalse()
             assertThat(viewModel.fields.name.text.toString()).isEqualTo("Lencse")
-            assertThat(events).containsExactly(RecipeFormEvent.SaveFailed)
+            assertThat(events).containsExactly(RecipeFormEvent.Failed)
 
             repository.saving = Result.Success(Unit)
             viewModel.onAction(RecipeFormAction.OnSaveClick)
@@ -187,5 +187,102 @@ class RecipeFormViewModelTest {
         viewModel.onAction(RecipeFormAction.OnDiscardConfirm)
         assertThat(events).containsExactly(RecipeFormEvent.Closed)
         assertThat(repository.created).isEmpty()
+    }
+
+    @Test
+    fun problemInTheFoldedDescription_unfoldsIt() = runTest {
+        val tooLong = "a".repeat(100_000)
+        for ((name, place) in listOf("" to ProblemPlace.Name, "Bableves" to ProblemPlace.Description)) {
+            repository.recipe = Result.Success(recipe(name = name, description = tooLong))
+            val viewModel = editing()
+            val events = eventsOf(viewModel)
+            assertThat(viewModel.state.value.isDescriptionOpen).isFalse()
+
+            viewModel.onAction(RecipeFormAction.OnSaveClick)
+
+            assertThat(viewModel.state.value.isDescriptionOpen).isTrue()
+            assertThat(events).containsExactly(RecipeFormEvent.ProblemFound(place))
+        }
+    }
+
+    @Test
+    fun problemElsewhere_leavesTheDescriptionFolded() {
+        val viewModel = newRecipe()
+
+        viewModel.onAction(RecipeFormAction.OnSaveClick)
+        assertThat(viewModel.state.value.isDescriptionOpen).isFalse()
+
+        viewModel.onAction(RecipeFormAction.OnDescriptionClick)
+        assertThat(viewModel.state.value.isDescriptionOpen).isTrue()
+    }
+
+    @Test
+    fun cancelledDelete_keepsTheChanges_andDeletesNothing() = runTest {
+        val viewModel = editing()
+        val events = eventsOf(viewModel)
+        viewModel.fields.name.type("Lencse")
+        viewModel.onAction(RecipeFormAction.OnDeleteClick)
+        assertThat(viewModel.state.value.isDeleteDialogOpen).isTrue()
+        assertThat(viewModel.state.value.savedName).isEqualTo("Lencsefőzelék")
+
+        viewModel.onAction(RecipeFormAction.OnDeleteCancel)
+
+        assertThat(viewModel.state.value.isDeleteDialogOpen).isFalse()
+        assertThat(viewModel.fields.name.text.toString()).isEqualTo("Lencse")
+        assertThat(repository.deletedIds).isEmpty()
+        assertThat(events).isEmpty()
+    }
+
+    @Test
+    fun confirmedDelete_runsOnce_andNothingIsSavedMeanwhile() = runTest {
+        val viewModel = editing()
+        val events = eventsOf(viewModel)
+        viewModel.fields.name.type("Lencse")
+        val hold = CompletableDeferred<Unit>()
+        repository.hold = hold
+        viewModel.onAction(RecipeFormAction.OnDeleteClick)
+
+        viewModel.onAction(RecipeFormAction.OnDeleteConfirm)
+        viewModel.onAction(RecipeFormAction.OnDeleteConfirm)
+        viewModel.onAction(RecipeFormAction.OnSaveClick)
+        viewModel.onAction(RecipeFormAction.OnDeleteClick)
+        assertThat(viewModel.state.value.isDeleting).isTrue()
+        assertThat(viewModel.state.value.isDeleteDialogOpen).isFalse()
+        assertThat(events).isEmpty()
+        hold.complete(Unit)
+
+        assertThat(repository.deletedIds).containsExactly(saved.id)
+        assertThat(repository.updated).isEmpty()
+        assertThat(events).containsExactly(RecipeFormEvent.Deleted)
+    }
+
+    @Test
+    fun failedDelete_keepsTheForm_andTheNextTryClearsTheMessage() = runTest {
+        repository.deletion = Result.Error(DataError.NoConnection)
+        val viewModel = editing()
+        val events = eventsOf(viewModel)
+        viewModel.fields.name.type("Lencse")
+
+        viewModel.onAction(RecipeFormAction.OnDeleteConfirm)
+
+        assertThat(viewModel.state.value.hasDeleteFailed).isTrue()
+        assertThat(viewModel.state.value.isDeleting).isFalse()
+        assertThat(viewModel.fields.name.text.toString()).isEqualTo("Lencse")
+        assertThat(events).containsExactly(RecipeFormEvent.Failed)
+
+        viewModel.onAction(RecipeFormAction.OnSaveClick)
+        assertThat(viewModel.state.value.hasDeleteFailed).isFalse()
+    }
+
+    @Test
+    fun recipeAlreadyGone_countsAsDeleted() = runTest {
+        repository.deletion = Result.Error(DataError.NotFound)
+        val viewModel = editing()
+        val events = eventsOf(viewModel)
+
+        viewModel.onAction(RecipeFormAction.OnDeleteConfirm)
+
+        assertThat(events).containsExactly(RecipeFormEvent.Deleted)
+        assertThat(viewModel.state.value.hasDeleteFailed).isFalse()
     }
 }

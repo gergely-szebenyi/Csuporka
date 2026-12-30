@@ -1,12 +1,14 @@
 package com.prekogdevs.csuporka.mobile.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,15 +24,17 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The top bar of a sub-page (Figma "Top Bar", Type=Back): the back arrow, announced as "Vissza",
- * goes one level up and loses nothing. An optional [action] sits on the right.
+ * goes one level up and loses nothing. An optional [action] sits on the right, and an optional
+ * [middle], such as a search field, fills the room between them.
  */
 @Composable
 internal fun AppBackTopBar(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
+    middle: (@Composable () -> Unit)? = null,
     action: (@Composable () -> Unit)? = null,
 ) {
-    TopBarLayout(startPadding = CsuporkaTheme.spacing.space8, action = action, modifier = modifier) {
+    TopBarLayout(CsuporkaTheme.spacing.space8, action = action, modifier = modifier, middle = middle) {
         AppIconButton(
             icon = CsuporkaIcons.back,
             contentDescription = stringResource(Res.string.designsystem_back),
@@ -41,7 +45,7 @@ internal fun AppBackTopBar(
 
 /**
  * The top bar of a task such as editing (Figma "Top Bar", Type=Close): the X, announced as
- * "Bezárás", cancels the task. The save action usually sits on the right as [action].
+ * "Bezárás", cancels the task. The actions, such as saving, sit on the right as [action].
  */
 @Composable
 internal fun AppCloseTopBar(
@@ -64,6 +68,7 @@ private fun TopBarLayout(
     startPadding: Dp,
     action: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
+    middle: (@Composable () -> Unit)? = null,
     leading: @Composable () -> Unit,
 ) {
     val spacing = CsuporkaTheme.spacing
@@ -76,6 +81,7 @@ private fun TopBarLayout(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading()
+        if (middle != null) Box(Modifier.weight(1f)) { middle() }
         action?.invoke()
     }
 }
@@ -88,9 +94,14 @@ private fun TopBarSamples() {
             onBackClick = {},
             action = { AppIconButton(icon = CsuporkaIcons.pen, contentDescription = "Szerkesztés", onClick = {}) },
         )
+        AppBackTopBar(
+            onBackClick = {},
+            middle = { AppSearchField(state = rememberTextFieldState(), placeholder = "Keresés a receptek között") },
+            action = { AppIconButton(icon = CsuporkaIcons.close, contentDescription = "Keresés bezárása", onClick = {}) },
+        )
         AppCloseTopBar(
             onCloseClick = {},
-            action = { AppButton(text = "Mentés", onClick = {}, size = ButtonSize.Small) },
+            action = { AppIconButton(icon = CsuporkaIcons.check, contentDescription = "Mentés", onClick = {}) },
         )
     }
 }

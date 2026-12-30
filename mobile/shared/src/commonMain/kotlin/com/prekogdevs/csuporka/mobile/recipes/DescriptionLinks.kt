@@ -12,59 +12,46 @@ internal data class DescriptionLink(val label: String, val url: String)
 internal data class LinkRange(val start: Int, val end: Int, val link: DescriptionLink)
 
 /**
- * A description, ready to be shown.
+ * Finds the web links of a [description] with their places, as
+ * `specs/mobile/app-recipe-collection/spec.md`, requirement "The app recognizes web links only",
+ * defines.
+ */
+internal fun findLinks(description: String): List<LinkRange> =
+    Word.findAll(description).mapNotNull { word -> findLink(word.value)?.shiftedBy(word.range.first) }.toList()
+
+/**
+ * A description that is shown apart from its links.
  *
  * @property text the description without the lines that hold only a link; `""` when nothing else
  *   is left.
- * @property ranges the links inside [text].
  * @property links every different link of the whole description, in the order they appear.
  */
-internal data class ParsedDescription(
-    val text: String,
-    val ranges: List<LinkRange>,
-    val links: List<DescriptionLink>,
-)
+internal data class DescriptionApart(val text: String, val links: List<DescriptionLink>)
 
-/**
- * Finds the web links of a [description], as `specs/mobile/app-recipe-collection/spec.md`,
- * requirements "The app recognizes web links only" and "Links in the description open in the
- * browser", define.
- */
-internal fun parseDescription(description: String): ParsedDescription {
-    val links = LinkedHashSet<DescriptionLink>()
-    val kept = mutableListOf<Line>()
+internal fun takeLinksApart(description: String): DescriptionApart {
+    val kept = mutableListOf<String>()
     var afterRemovedLine = false
-    for (text in description.lines()) {
-        val words = Word.findAll(text).toList()
-        val ranges = words.mapNotNull { word -> findLink(word.value)?.shiftedBy(word.range.first) }
-        ranges.mapTo(links) { it.link }
-
-        val holdsOnlyALink = words.size == 1 && ranges.size == 1 &&
-            text.removeRange(ranges.single().start, ranges.single().end).none { it.isLetterOrDigit() }
+    for (line in description.lines()) {
         // The blank lines around a removed line would leave a gap in the text.
-        val doublesABlankLine = afterRemovedLine && text.isBlank() && kept.lastOrNull()?.text?.isBlank() != false
+        val doublesABlankLine = afterRemovedLine && line.isBlank() && kept.lastOrNull()?.isBlank() != false
         when {
-            holdsOnlyALink -> afterRemovedLine = true
+            holdsOnlyALink(line) -> afterRemovedLine = true
             !doublesABlankLine -> {
-                kept += Line(text, ranges)
+                kept += line
                 afterRemovedLine = false
             }
         }
     }
-
-    val lines = kept.dropWhile { it.text.isBlank() }.dropLastWhile { it.text.isBlank() }
-    val shownRanges = mutableListOf<LinkRange>()
-    val shownText = buildString {
-        lines.forEachIndexed { index, line ->
-            if (index > 0) append('\n')
-            line.ranges.mapTo(shownRanges) { it.shiftedBy(length) }
-            append(line.text)
-        }
-    }
-    return ParsedDescription(shownText, shownRanges, links.toList())
+    return DescriptionApart(
+        text = kept.dropWhile { it.isBlank() }.dropLastWhile { it.isBlank() }.joinToString("\n"),
+        links = findLinks(description).map { it.link }.distinct(),
+    )
 }
 
-private class Line(val text: String, val ranges: List<LinkRange>)
+private fun holdsOnlyALink(line: String): Boolean {
+    val (start, end) = findLinks(line).singleOrNull() ?: return false
+    return Word.findAll(line).count() == 1 && line.removeRange(start, end).none { it.isLetterOrDigit() }
+}
 
 private fun LinkRange.shiftedBy(offset: Int) = copy(start = start + offset, end = end + offset)
 

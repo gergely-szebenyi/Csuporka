@@ -8,43 +8,45 @@ import kotlin.test.Test
 
 class DescriptionLinksTest {
 
-    private fun urls(description: String) = parseDescription(description).links.map { it.url }
+    private fun urls(description: String) = findLinks(description).map { it.link.url }
 
     @Test
     fun linkOnItsOwnLine_isLeftOutOfTheText() {
-        val parsed = parseDescription("Anya receptje\nstreetkitchen.hu/rantott-hal")
+        val parsed = takeLinksApart("Anya receptje\nstreetkitchen.hu/rantott-hal")
 
         assertThat(parsed.text).isEqualTo("Anya receptje")
-        assertThat(parsed.ranges).isEmpty()
         assertThat(parsed.links).containsExactly(
             DescriptionLink(label = "streetkitchen.hu/rantott-hal", url = "https://streetkitchen.hu/rantott-hal"),
         )
     }
 
     @Test
-    fun linkInsideASentence_staysInTheTextWithItsPlace() {
-        val parsed = parseDescription("Első sor\nInnen: https://example.com/lecso, és kész")
+    fun linkInsideASentence_staysInTheText() {
+        val parsed = takeLinksApart("Első sor\nInnen: https://example.com/lecso, és kész")
 
         assertThat(parsed.text).isEqualTo("Első sor\nInnen: https://example.com/lecso, és kész")
-        val (start, end, link) = parsed.ranges.single()
-        assertThat(parsed.text.substring(start, end)).isEqualTo("https://example.com/lecso")
-        assertThat(link).isEqualTo(DescriptionLink("example.com/lecso", "https://example.com/lecso"))
-        assertThat(parsed.links).containsExactly(link)
+        assertThat(parsed.links)
+            .containsExactly(DescriptionLink("example.com/lecso", "https://example.com/lecso"))
     }
 
     @Test
-    fun placesFollowTheText_whenAnEarlierLineIsLeftOut() {
-        val parsed = parseDescription("www.example.com\nInnen: example.com/a")
+    fun everyLinkHasItsPlace_onAnyLine() {
+        val description = "Első sor\nInnen: https://example.com/lecso, és kész\n(www.example.com)"
 
-        assertThat(parsed.text).isEqualTo("Innen: example.com/a")
-        val (start, end) = parsed.ranges.single()
-        assertThat(parsed.text.substring(start, end)).isEqualTo("example.com/a")
+        val places = findLinks(description).map { description.substring(it.start, it.end) to it.link.url }
+
+        assertThat(places).containsExactly(
+            "https://example.com/lecso" to "https://example.com/lecso",
+            "www.example.com" to "https://www.example.com",
+        )
     }
 
     @Test
-    fun sameLinkTwice_isOneLink() {
-        assertThat(urls("https://example.com/a\nInnen: https://example.com/a"))
-            .containsExactly("https://example.com/a")
+    fun sameLinkTwice_hasTwoPlaces_butIsOneLink() {
+        val description = "https://example.com/a\nInnen: https://example.com/a"
+
+        assertThat(urls(description)).containsExactly("https://example.com/a", "https://example.com/a")
+        assertThat(takeLinksApart(description).links.map { it.url }).containsExactly("https://example.com/a")
     }
 
     @Test
@@ -75,7 +77,7 @@ class DescriptionLinksTest {
 
     @Test
     fun linkInBracketsOnItsOwnLine_isLeftOutWithItsBrackets() {
-        assertThat(parseDescription("Finom\n(example.com/a)").text).isEqualTo("Finom")
+        assertThat(takeLinksApart("Finom\n(example.com/a)").text).isEqualTo("Finom")
     }
 
     @Test
@@ -98,13 +100,13 @@ class DescriptionLinksTest {
     fun textWithoutLinks_isUnchanged() {
         val text = "Első sor\n\nMásodik sor"
 
-        assertThat(parseDescription(text)).isEqualTo(ParsedDescription(text, emptyList(), emptyList()))
+        assertThat(takeLinksApart(text)).isEqualTo(DescriptionApart(text, emptyList()))
     }
 
     @Test
     fun blankLinesAroundALeftOutLine_doNotLeaveAGap() {
-        assertThat(parseDescription("Elöl\n\nexample.com/a\n\nHátul").text).isEqualTo("Elöl\n\nHátul")
-        assertThat(parseDescription("Elöl\n\nexample.com/a").text).isEqualTo("Elöl")
-        assertThat(parseDescription("example.com/a").text).isEqualTo("")
+        assertThat(takeLinksApart("Elöl\n\nexample.com/a\n\nHátul").text).isEqualTo("Elöl\n\nHátul")
+        assertThat(takeLinksApart("Elöl\n\nexample.com/a").text).isEqualTo("Elöl")
+        assertThat(takeLinksApart("example.com/a").text).isEqualTo("")
     }
 }

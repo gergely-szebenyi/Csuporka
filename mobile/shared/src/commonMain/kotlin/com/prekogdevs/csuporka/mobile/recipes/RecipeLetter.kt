@@ -8,7 +8,7 @@ private const val NO_LETTER = "#"
 
 /**
  * The Hungarian letter that a recipe called [name] stands under. A long vowel belongs to its short
- * pair, as in the backend's order, so a letter never comes back later in the list.
+ * pair, as in the backend's order. The sample repository sorts by it.
  */
 internal fun recipeLetter(name: String): String {
     val start = name.trimStart()

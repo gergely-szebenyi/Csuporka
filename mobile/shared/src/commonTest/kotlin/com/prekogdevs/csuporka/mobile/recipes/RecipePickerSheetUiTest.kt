@@ -30,6 +30,7 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import com.prekogdevs.csuporka.mobile.app.string
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
+import com.prekogdevs.csuporka.mobile.domain.recipe.Category
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeSummary
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
@@ -65,6 +66,14 @@ class RecipePickerSheetUiTest {
         onNodeWithText("Rakott krumpli").performClick()
 
         assertThat(chosen).containsExactly(recipes[1])
+    }
+
+    @Test
+    fun row_showsEveryCategory() = runComposeUiTest {
+        val fish = RecipeSummary(recipeId(1), "Rántott hal", setOf(Category.POTATO, Category.FISH))
+        show(RecipeListState(listOf(fish)))
+
+        onNode(hasText("Rántott hal") and hasText("Hal") and hasText("Krumpli")).assertIsDisplayed()
     }
 
     @Test

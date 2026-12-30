@@ -9,7 +9,6 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.prekogdevs.csuporka.mobile.app.NARROW_WIDTH_DP
@@ -46,7 +45,7 @@ class PlannerNavigationUiTest {
         setShell()
 
         openDay("Rakott krumpli")
-        onNodeWithText("Recept törlése").performScrollTo().assertIsDisplayed()
+        onNodeWithContentDescription(EDIT).assertIsDisplayed()
         tab(TopLevelTab.PLANNER).assertIsSelected()
 
         back()
@@ -58,8 +57,7 @@ class PlannerNavigationUiTest {
         setShell()
         openDay("Rakott krumpli")
 
-        onNodeWithText("Recept törlése").performScrollTo().performClick()
-        onNodeWithText("Törlés").performClick()
+        deleteRecipe()
 
         onNode(hasScrollToNodeAction()).assertExists()
         tab(TopLevelTab.PLANNER).assertIsSelected()
@@ -75,9 +73,8 @@ class PlannerNavigationUiTest {
         tab(TopLevelTab.PROFILE).performClick()
         onNodeWithText("Receptek").performClick()
         onNodeWithText("Bableves").performClick()
-        onNodeWithText("Recept törlése").performScrollTo().performClick()
-        onNodeWithText("Törlés").performClick()
-        onNodeWithText("13 recept a háztartásban").assertIsDisplayed()
+        deleteRecipe()
+        onNodeWithContentDescription("Keresés").assertIsDisplayed()
 
         tab(TopLevelTab.PLANNER).performClick()
         onNodeWithText("Rakott krumpli").assertIsDisplayed()
@@ -94,9 +91,19 @@ class PlannerNavigationUiTest {
         onNode(isDay(recipe)).performClick()
     }
 
+    private fun ComposeUiTest.deleteRecipe() {
+        onNodeWithContentDescription(EDIT).performClick()
+        onNodeWithContentDescription("Recept törlése").performClick()
+        onNodeWithText("Törlés").performClick()
+    }
+
     private fun isDay(recipe: String) = hasContentDescription(recipe, substring = true)
 
     private fun ComposeUiTest.back() {
         onNodeWithContentDescription(string(Res.string.designsystem_back)).performClick()
+    }
+
+    private companion object {
+        const val EDIT = "Recept szerkesztése"
     }
 }

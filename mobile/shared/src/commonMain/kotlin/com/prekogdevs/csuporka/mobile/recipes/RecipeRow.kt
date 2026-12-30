@@ -2,16 +2,14 @@ package com.prekogdevs.csuporka.mobile.recipes
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -20,10 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.prekogdevs.csuporka.mobile.designsystem.component.CsuporkaPreview
 import com.prekogdevs.csuporka.mobile.designsystem.component.drawBottomLine
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
@@ -32,104 +29,82 @@ import com.prekogdevs.csuporka.mobile.domain.recipe.Recipe
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeId
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeSummary
 import com.prekogdevs.csuporka.mobile.domain.recipe.icon
+import com.prekogdevs.csuporka.mobile.domain.recipe.label
 import kotlin.uuid.Uuid
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
-/** Figma "Recipe Row": 50 high, the letter 11 before the margin line, the icon 24 (no tokens). */
-private val RowMinHeight = 50.dp
-private val LetterEndPadding = 11.dp
-private val LetterMinFontSize = 11.sp
-private val CategoryIconSize = 24.dp
-private val IconGap = 11.dp
+/** Figma "Recipe Row": 62 high, 9 above and below, the category's icon 19 and its gaps (no tokens). */
+private val RowMinHeight = 62.dp
+private val RowVerticalPadding = 9.dp
+private val NameGap = 3.dp
+private val CategoryIconSize = 19.dp
+private val CategoryIconGap = 5.dp
 
 /**
- * A recipe in the collection (Figma "Recipe Row"): the [letter] in the margin when a new one
- * starts here, the icon of the recipe's first category, and the name. A recipe without a category
- * keeps the icon's place empty, so the names stay in line.
- *
- * The [letter] is not part of the button, so screen readers announce the button with the name
- * alone.
+ * A recipe in a list (Figma "Recipe Row"): its name, and below it all its categories. The row is one
+ * button, and [inset] is its distance from both edges.
  */
 @Composable
-internal fun RecipeRow(
-    recipe: RecipeSummary,
-    letter: String?,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = CsuporkaTheme.colors
-    val line = colors.outlineVariant
+internal fun RecipeRow(recipe: RecipeSummary, inset: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val spacing = CsuporkaTheme.spacing
+    val line = CsuporkaTheme.colors.outlineVariant
     val lineWidth = CsuporkaTheme.strokes.line
-    Box(
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(end = CsuporkaTheme.spacing.space16)
-            .drawBehind { drawBottomLine(line, lineWidth) },
-        contentAlignment = Alignment.CenterStart,
+            .clickable(interactionSource = null, indication = ripple(), role = Role.Button, onClick = onClick)
+            .padding(horizontal = inset)
+            .drawBehind { drawBottomLine(line, lineWidth) }
+            .heightIn(min = RowMinHeight)
+            .padding(vertical = RowVerticalPadding),
+        verticalArrangement = Arrangement.spacedBy(NameGap, Alignment.CenterVertically),
     ) {
-        if (letter != null) MarginLetter(letter)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(interactionSource = null, indication = ripple(), role = Role.Button, onClick = onClick)
-                .heightIn(min = RowMinHeight)
-                .padding(start = CsuporkaTheme.layout.contentInset),
-            horizontalArrangement = Arrangement.spacedBy(IconGap),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CategoryIcon(recipe.categories.minOrNull())
-            Text(
-                text = recipe.name,
-                modifier = Modifier.weight(1f),
-                style = CsuporkaTheme.typography.bodyStrongSmall,
-                color = colors.onSurface,
-            )
+        Text(
+            text = recipe.name,
+            style = CsuporkaTheme.typography.bodyStrongSmall,
+            color = CsuporkaTheme.colors.onSurface,
+        )
+        if (recipe.categories.isNotEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.space14),
+                verticalArrangement = Arrangement.spacedBy(NameGap),
+            ) {
+                recipe.categories.sorted().forEach { CategoryName(it) }
+            }
         }
     }
 }
 
-/** It shrinks to fit the margin when the system text is large, because the margin does not grow. */
 @Composable
-private fun MarginLetter(letter: String) {
-    val style = CsuporkaTheme.typography.displayDialog
-    Text(
-        text = letter,
-        modifier = Modifier.width(CsuporkaTheme.layout.marginColumn).padding(end = LetterEndPadding),
-        style = style,
-        color = CsuporkaTheme.colors.brand,
-        textAlign = TextAlign.End,
-        maxLines = 1,
-        autoSize = TextAutoSize.StepBased(minFontSize = LetterMinFontSize, maxFontSize = style.fontSize),
-    )
-}
-
-@Composable
-private fun CategoryIcon(category: Category?) {
-    if (category == null) {
-        Spacer(Modifier.size(CategoryIconSize))
-        return
+private fun CategoryName(category: Category) {
+    val color = CsuporkaTheme.colors.onSurfaceVariant
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(CategoryIconGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(category.icon),
+            contentDescription = null,
+            modifier = Modifier.size(CategoryIconSize),
+            tint = color,
+        )
+        Text(text = stringResource(category.label), style = CsuporkaTheme.typography.labelSmall, color = color)
     }
-    Icon(
-        painter = painterResource(category.icon),
-        contentDescription = null,
-        tint = CsuporkaTheme.colors.onSurface,
-        modifier = Modifier.size(CategoryIconSize),
-    )
 }
 
 @Composable
 private fun RecipeRowSamples() {
     fun recipe(name: String, vararg categories: Category) =
         RecipeSummary(RecipeId(Uuid.NIL), name, categories.toSet())
+    val recipes = listOf(
+        recipe("Bableves", Category.VEGETABLE_STEW, Category.MEAT),
+        recipe("Gyümölcsleves"),
+        recipe("Rakott krumpli kolbásszal és tejföllel, ahogy nagymama csinálta", Category.POTATO),
+        recipe("Minden, ami a hűtőben maradt", *Category.entries.toTypedArray()),
+    )
     Column(Modifier.width(393.dp)) {
-        RecipeRow(recipe("Bableves", Category.VEGETABLE_STEW), letter = "B", onClick = {})
-        RecipeRow(recipe("Brassói aprópecsenye", Category.POTATO, Category.MEAT), letter = null, onClick = {})
-        RecipeRow(recipe("Gyümölcsleves"), letter = "Gy", onClick = {})
-        RecipeRow(
-            recipe("Rakott krumpli kolbásszal és tejföllel, ahogy nagymama csinálta", Category.POTATO),
-            letter = "R",
-            onClick = {},
-        )
+        recipes.forEach { RecipeRow(it, inset = CsuporkaTheme.layout.pageEdge, onClick = {}) }
     }
 }
 

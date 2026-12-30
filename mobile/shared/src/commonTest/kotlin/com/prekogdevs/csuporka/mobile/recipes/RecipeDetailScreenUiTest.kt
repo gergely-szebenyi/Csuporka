@@ -4,24 +4,29 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsEnabled
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import assertk.assertions.isLessThanOrEqualTo
+import assertk.assertions.isTrue
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 import com.prekogdevs.csuporka.mobile.domain.recipe.Category
 import com.prekogdevs.csuporka.mobile.domain.recipe.IngredientLine
@@ -54,12 +59,17 @@ class RecipeDetailScreenUiTest {
         )
 
         val texts = listOf(
-            "Lencsefőzelék fasírttal", "Főzelék", "Hús", "Első sor\nMásodik sor", "Hozzávalók", "Lencse", "500 g",
-            "Tojás", "2 db", DELETE,
+            "Lencsefőzelék fasírttal", "Főzelék", "Hús", "500 g", "Lencse",
+            "2 db", "Tojás", "Első sor\nMásodik sor",
         )
         texts.forEach { onNodeWithText(it).performScrollTo().assertIsDisplayed() }
-        onNodeWithText(OPEN).assertDoesNotExist()
-        onNodeWithText(NOTE).assertDoesNotExist()
+        val tops = listOf("Főzelék", "Lencse", "Tojás", "Első sor\nMásodik sor")
+            .map { onNodeWithText(it).getUnclippedBoundsInRoot().top }
+        assertThat(tops).isEqualTo(tops.sorted())
+        onNodeWithText("Hozzávalók").assertDoesNotExist()
+        onNode(hasText("500 g") and hasText("Lencse")).assertExists()
+        onNodeWithText("Recept törlése").assertDoesNotExist()
+        onNodeWithContentDescription("Recept törlése").assertDoesNotExist()
     }
 
     @Test
@@ -73,92 +83,58 @@ class RecipeDetailScreenUiTest {
     }
 
     @Test
-    fun recipeWithOnlyAName_leavesOutEveryOtherPart() = runComposeUiTest {
+    fun recipeWithOnlyAName_showsNothingElse() = runComposeUiTest {
         show(RecipeDetailState(recipe(name = "Bableves")))
 
+        onAllNodes(hasText("", substring = true)).assertCountEquals(1)
         onNodeWithText("Bableves").assertIsDisplayed()
-        onNodeWithText(DELETE).assertIsDisplayed()
-        onNodeWithText("Hozzávalók").assertDoesNotExist()
-        onNodeWithText("Link a leírásból").assertDoesNotExist()
-        onNodeWithText(NOTE).assertDoesNotExist()
     }
 
     @Test
-    fun linkOnItsOwnLine_isOnlyOnItsCard_withTheNoteAboutTheShoppingList() = runComposeUiTest {
+    fun longQuantity_canBeReadWithTheLargestText() = runComposeUiTest {
+        val quantity = "2 és fél, de inkább "
+        val lines = listOf(lentils, IngredientLine(quantity + "3", MeasurementUnit.TABLESPOON, "Paradicsomsűrítmény"))
+        show(RecipeDetailState(recipe(ingredients = lines)), fontScale = 2f)
+
+        val texts = onAllNodes(hasText("", substring = true), useUnmergedTree = true).fetchSemanticsNodes()
+        texts.forEach { node ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            checkNotNull(node.config[SemanticsActions.GetTextLayoutResult].action).invoke(layouts).let { assertThat(it).isTrue() }
+            val layout = layouts.single()
+            // Every line is within the text's own bounds.
+            assertThat(layout.multiParagraph.height).isLessThanOrEqualTo(layout.size.height + 1f)
+            repeat(layout.lineCount) { assertThat(layout.getLineRight(it)).isLessThanOrEqualTo(layout.size.width + 1f) }
+        }
+        val names = listOf("Lencse", "Paradicsomsűrítmény")
+            .map { onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot().left }
+        assertThat(names[0]).isEqualTo(names[1])
+    }
+
+    @Test
+    fun linkOnItsOwnLine_isInTheText_andOpens() = runComposeUiTest {
         show(RecipeDetailState(recipe(description = "Anya receptje\nstreetkitchen.hu/rantott-hal")))
 
-        onNodeWithText("Anya receptje").assertIsDisplayed()
-        onNodeWithText("streetkitchen.hu/rantott-hal").assertIsDisplayed()
-        onNodeWithText(NOTE).performScrollTo().assertIsDisplayed()
+        onNodeWithText("Anya receptje\nstreetkitchen.hu/rantott-hal").assertIsDisplayed().performFirstLinkClick()
 
-        onNodeWithText(OPEN).performScrollTo().performClick()
         assertThat(openedUrls).containsExactly("https://streetkitchen.hu/rantott-hal")
     }
 
     @Test
-    fun linkInASentence_opensFromTheTextAndFromItsCard() = runComposeUiTest {
+    fun linkInASentence_opensFromTheText() = runComposeUiTest {
         show(RecipeDetailState(recipe(description = "Innen: https://example.com/lecso", ingredients = listOf(lentils))))
 
         onNodeWithText("Innen: https://example.com/lecso").performFirstLinkClick()
-        onNodeWithText(OPEN).performScrollTo().performClick()
 
-        assertThat(openedUrls).containsExactly("https://example.com/lecso", "https://example.com/lecso")
-        onNodeWithText(NOTE).assertDoesNotExist()
-    }
-
-    @Test
-    fun severalLinks_haveACardEach_andTheSameLinkOnlyOne() = runComposeUiTest {
-        show(RecipeDetailState(recipe(description = "a.hu/1\nb.hu/2\na.hu/1")))
-
-        onAllNodesWithText(OPEN).assertCountEquals(2)
+        assertThat(openedUrls).containsExactly("https://example.com/lecso")
     }
 
     @Test
     fun phoneWithoutABrowser_ignoresTheTap() = runComposeUiTest {
         show(RecipeDetailState(recipe(description = "a.hu/1"))) { throw IllegalArgumentException("Can't open $it.") }
 
-        onNodeWithText(OPEN).performClick()
+        onNodeWithText("a.hu/1").performFirstLinkClick()
 
-        onNodeWithText(OPEN).assertIsDisplayed()
-    }
-
-    @Test
-    fun deleting_asksFirst() = runComposeUiTest {
-        val recipe = recipe(name = "Lencsefőzelék fasírttal")
-        show(RecipeDetailState(recipe))
-        onNodeWithText(DELETE).performClick()
-
-        state = RecipeDetailState(recipe, isDeleteDialogOpen = true)
-        onNodeWithText("Törlöd a receptet?").assertIsDisplayed()
-        onNodeWithText("A Lencsefőzelék fasírttal végleg kikerül a háztartás receptjei közül.").assertIsDisplayed()
-        onNodeWithText("Mégse").performClick()
-        onNodeWithText("Törlés").performClick()
-
-        assertThat(actions).containsExactly(
-            RecipeDetailAction.OnDeleteClick,
-            RecipeDetailAction.OnDeleteCancel,
-            RecipeDetailAction.OnDeleteConfirm,
-        )
-    }
-
-    @Test
-    fun dialogOfANameWithAVowel_startsWithAz() = runComposeUiTest {
-        show(RecipeDetailState(recipe(name = "Almás pite"), isDeleteDialogOpen = true))
-        onNodeWithText("Az Almás pite végleg kikerül a háztartás receptjei közül.").assertIsDisplayed()
-
-        state = RecipeDetailState(recipe(name = "Őszibarackos süti"), isDeleteDialogOpen = true)
-        onNodeWithText("Az Őszibarackos süti", substring = true).assertIsDisplayed()
-    }
-
-    @Test
-    fun whileDeleting_theButtonIsDisabled_andAFailureSaysSo() = runComposeUiTest {
-        show(RecipeDetailState(recipe(), isDeleting = true))
-        onNodeWithText(DELETE).assertIsNotEnabled()
-
-        state = RecipeDetailState(recipe(), hasDeleteFailed = true)
-
-        onNodeWithText("Nem sikerült törölni a receptet. Próbáld újra.").assertIsDisplayed()
-        onNodeWithText(DELETE).assertIsEnabled()
+        onNodeWithText("a.hu/1").assertIsDisplayed()
     }
 
     @Test
@@ -184,13 +160,18 @@ class RecipeDetailScreenUiTest {
         assertThat(listOf(backToListClicks)).containsExactly(1)
     }
 
-    private fun ComposeUiTest.show(initial: RecipeDetailState, onOpenUri: (String) -> Unit = { openedUrls += it }) {
+    private fun ComposeUiTest.show(
+        initial: RecipeDetailState,
+        fontScale: Float = 1f,
+        onOpenUri: (String) -> Unit = { openedUrls += it },
+    ) {
         state = initial
         val uriHandler = object : UriHandler {
             override fun openUri(uri: String) = onOpenUri(uri)
         }
         setContent {
-            CompositionLocalProvider(LocalUriHandler provides uriHandler) {
+            val density = Density(LocalDensity.current.density, fontScale)
+            CompositionLocalProvider(LocalUriHandler provides uriHandler, LocalDensity provides density) {
                 CsuporkaTheme(darkTheme = false) {
                     RecipeDetailScreen(
                         state = state,
@@ -202,11 +183,5 @@ class RecipeDetailScreenUiTest {
                 }
             }
         }
-    }
-
-    private companion object {
-        const val DELETE = "Recept törlése"
-        const val OPEN = "Megnyitás böngészőben"
-        const val NOTE = "Ehhez a recepthez nincs hozzávalólista, a bevásárlólistán a link jelenik meg."
     }
 }

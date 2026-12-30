@@ -32,11 +32,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
@@ -55,7 +50,7 @@ private val ErrorIconSize = 15.dp
  * shows [placeholder] while it is empty. Focus gives it the ink border.
  * When [isError] is set, the border turns rust and [errorMessage], if given, appears below with
  * the warn icon. An optional [hint] sits below everything. [multiline] gives the 92-point tall
- * input that wraps. A [labelNote], such as "(nem kötelező)", follows the label in a lighter look.
+ * input that wraps.
  *
  * Screen readers reach the label and the error message through the input itself, so the texts
  * drawn above and below it are hidden from them.
@@ -70,7 +65,6 @@ internal fun AppTextField(
     isError: Boolean = false,
     errorMessage: String? = null,
     multiline: Boolean = false,
-    labelNote: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     val colors = CsuporkaTheme.colors
@@ -98,7 +92,7 @@ internal fun AppTextField(
         verticalArrangement = Arrangement.spacedBy(spacing.space6),
     ) {
         Text(
-            text = fieldLabel(label, labelNote),
+            text = label,
             style = typography.labelDefault,
             color = colors.onSurfaceVariant,
             modifier = Modifier.fillMaxWidth().semantics { hideFromAccessibility() },
@@ -162,16 +156,6 @@ internal fun AppTextField(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-    }
-}
-
-/** A field's [label] with an optional lighter [note] after it, for a text in the `labelDefault` style. */
-@Composable
-internal fun fieldLabel(label: String, note: String? = null): AnnotatedString {
-    val noteStyle = SpanStyle(color = CsuporkaTheme.colors.onSurfaceFaint, fontWeight = FontWeight.SemiBold)
-    return buildAnnotatedString {
-        append(label)
-        if (note != null) withStyle(noteStyle) { append(" $note") }
     }
 }
 

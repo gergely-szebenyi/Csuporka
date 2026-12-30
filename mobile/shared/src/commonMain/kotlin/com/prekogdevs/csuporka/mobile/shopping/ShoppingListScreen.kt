@@ -59,7 +59,7 @@ import com.prekogdevs.csuporka.mobile.domain.shopping.ShoppingList
 import com.prekogdevs.csuporka.mobile.domain.shopping.ShoppingRecipe
 import com.prekogdevs.csuporka.mobile.planner.dateRange
 import com.prekogdevs.csuporka.mobile.recipes.openInBrowser
-import com.prekogdevs.csuporka.mobile.recipes.parseDescription
+import com.prekogdevs.csuporka.mobile.recipes.takeLinksApart
 import com.prekogdevs.csuporka.mobile.recipes.sampleRecipes
 import com.prekogdevs.csuporka.mobile.resources.Res
 import com.prekogdevs.csuporka.mobile.resources.shopping_check_failed
@@ -348,7 +348,7 @@ private val ShoppingItemId.key: String get() = value.toString()
 @Composable
 private fun RecipeWithoutIngredients(recipe: ShoppingRecipe) {
     val uriHandler = LocalUriHandler.current
-    val description = remember(recipe.description) { parseDescription(recipe.description) }
+    val description = remember(recipe.description) { takeLinksApart(recipe.description) }
     val text = listOf(stringResource(Res.string.shopping_no_ingredients), description.text)
         .filter { it.isNotEmpty() }
         .joinToString(" ")

@@ -33,9 +33,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
 
-/** Figma "Shopping Item": 40 high, 48 when it can be checked (D38); the box is 20. */
-private val ItemMinHeight = 40.dp
-private val CheckableItemMinHeight = 48.dp
+/** Figma "Shopping Item": 48 high (D38); the box is 20. */
+private val ItemMinHeight = 48.dp
 private val ItemBoxSize = 20.dp
 
 /** The hand-drawn strike: 2 thick, 3 past the name at both ends, tilted 1.5°, 0.69 above the middle. */
@@ -49,49 +48,40 @@ private val StrikeLift = 0.69.dp
  * line, ending 16 points before the screen's edge (D35). A checked item is faint, with a rust
  * strike through the name.
  *
- * With [onCheckedChange], the whole row is one checkbox that checks and unchecks the item (D28)
- * and is at least 48 high (D38). Without it, as in a recipe's ingredient list, the row has no box,
- * cannot be tapped and keeps Figma's 40.
+ * The whole row is one checkbox that checks and unchecks the item (D28).
  */
 @Composable
 internal fun AppShoppingItem(
     name: String,
     checked: Boolean,
-    onCheckedChange: ((Boolean) -> Unit)?,
+    onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     quantity: String? = null,
 ) {
     val colors = CsuporkaTheme.colors
     val line = colors.outlineVariant
     val lineWidth = CsuporkaTheme.strokes.line
-    val toggle = if (onCheckedChange == null) {
-        Modifier
-    } else {
-        Modifier.toggleable(
-            value = checked,
-            role = Role.Checkbox,
-            interactionSource = null,
-            indication = ripple(),
-            onValueChange = onCheckedChange,
-        )
-    }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(end = CsuporkaTheme.spacing.space16)
-            .then(toggle)
+            .toggleable(
+                value = checked,
+                role = Role.Checkbox,
+                interactionSource = null,
+                indication = ripple(),
+                onValueChange = onCheckedChange,
+            )
             .drawBehind { drawBottomLine(line, lineWidth) }
-            .heightIn(min = if (onCheckedChange == null) ItemMinHeight else CheckableItemMinHeight)
+            .heightIn(min = ItemMinHeight)
             .padding(start = CsuporkaTheme.layout.contentInset),
         horizontalArrangement = Arrangement.spacedBy(CsuporkaTheme.spacing.space10),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onCheckedChange != null) {
-            AppBoxMark(
-                state = if (checked) BoxMarkState.Checked else BoxMarkState.Empty,
-                modifier = Modifier.size(ItemBoxSize),
-            )
-        }
+        AppBoxMark(
+            state = if (checked) BoxMarkState.Checked else BoxMarkState.Empty,
+            modifier = Modifier.size(ItemBoxSize),
+        )
         StruckName(name, checked, Modifier.weight(1f))
         if (quantity != null) {
             Text(
@@ -152,7 +142,6 @@ private fun ShoppingItemSamples() {
     Column(Modifier.width(393.dp)) {
         AppShoppingItem(name = "Lencse", quantity = "500 g", checked = false, onCheckedChange = {})
         AppShoppingItem(name = "Lencse", quantity = "500 g", checked = true, onCheckedChange = {})
-        AppShoppingItem(name = "Lencse", quantity = "500 g", checked = false, onCheckedChange = null)
         AppShoppingItem(
             name = "Füstölt főtt tarja, vékonyra szeletelve, a hentes pultjáról",
             quantity = "30 dkg",

@@ -35,7 +35,7 @@ class InMemoryRecipeRepositoryTest {
     @Test
     fun oneSampleRecipeHasALinkAndNoIngredients() {
         val linkOnly = sampleRecipes.filter {
-            it.ingredients.isEmpty() && parseDescription(it.description).links.isNotEmpty()
+            it.ingredients.isEmpty() && findLinks(it.description).isNotEmpty()
         }
 
         assertThat(linkOnly.map { it.name }).containsExactly("Rántott hal krumplipürével")

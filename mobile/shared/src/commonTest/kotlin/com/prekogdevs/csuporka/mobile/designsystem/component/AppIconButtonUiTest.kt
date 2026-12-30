@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTouchHeightIsEqualTo
 import androidx.compose.ui.test.assertTouchWidthIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
@@ -60,6 +61,16 @@ class AppIconButtonUiTest {
     }
 
     @Test
+    fun disabledButton_ignoresTaps_andSaysSo() = runComposeUiTest {
+        var taps = 0
+        setContent { EditButton(onClick = { taps++ }, enabled = false) }
+
+        onNodeWithContentDescription(EDIT).assertIsNotEnabled().performTouchInput { click() }
+
+        assertThat(taps).isEqualTo(0)
+    }
+
+    @Test
     fun backTopBar_backButtonIsLabelledVissza() = runComposeUiTest {
         var backs = 0
         setContent { CsuporkaTheme(darkTheme = false) { AppBackTopBar(onBackClick = { backs++ }) } }
@@ -82,10 +93,10 @@ class AppIconButtonUiTest {
 
 /** An icon button with room around it, so a tap just outside its drawn edge lands on nothing else. */
 @Composable
-private fun EditButton(onClick: () -> Unit) {
+private fun EditButton(onClick: () -> Unit, enabled: Boolean = true) {
     CsuporkaTheme(darkTheme = false) {
         Box(Modifier.padding(24.dp)) {
-            AppIconButton(icon = CsuporkaIcons.pen, contentDescription = EDIT, onClick = onClick)
+            AppIconButton(icon = CsuporkaIcons.pen, contentDescription = EDIT, onClick = onClick, enabled = enabled)
         }
     }
 }

@@ -220,6 +220,19 @@ crash reporting, testing libraries, …) is a decision. Propose it and ask befor
   - `VarietyBlock` is hidden while no shown day has a recipe, and takes two rows when a name does
     not fit in a sixth of the width.
   - `ScrollToAddedDays` brings added past days on the screen; coming back to it does not scroll.
+- **Decided in `app-recipe-form-simple`** (decisions of that OpenSpec change):
+  - The form saves with a check icon and deletes with the red trash icon beside it; the details have
+    no delete. Two `AppIconButton`s stand beside each other without a gap, because their slots have it.
+  - What is needed less often is a `FoldedRow`: the description unfolds in place, the categories are
+    chosen on `CategorySheet`, which stays open. A refused save unfolds a description with an error.
+  - A screen that covers two panes and removes what is open in them calls `closePane` on the entry
+    below it (`leaveDeletedRecipe`).
+- **Decided in `app-recipes-simple`** (decisions of that OpenSpec change):
+  - `RecipeRow` shows the name and every category; the collection and the picker pass their own inset.
+  - The collection's search opens in the `middle` of `AppBackTopBar`. It gets the cursor only after
+    the tap that opens it.
+  - The details show links only in the text (`findLinks`). The shopping list shows the text and the
+    links apart (`takeLinksApart`).
 - **Decided in `app-recipes-tablet`** (decisions of that OpenSpec change):
   - Two screens stand side by side when the room beside the rail, divided by the text scale, is at
     least 680dp (`hasRoomForPanes`). `AppNavigation` measures it once and provides `LocalHasPanes`.

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -55,7 +54,6 @@ import com.prekogdevs.csuporka.mobile.resources.recipe_form_line_incomplete
 import com.prekogdevs.csuporka.mobile.resources.recipe_form_line_name_too_long
 import com.prekogdevs.csuporka.mobile.resources.recipe_form_line_quantity_too_long
 import com.prekogdevs.csuporka.mobile.resources.recipe_form_quantity
-import com.prekogdevs.csuporka.mobile.resources.recipe_form_quantity_short
 import com.prekogdevs.csuporka.mobile.resources.recipe_form_remove_line
 import com.prekogdevs.csuporka.mobile.resources.recipe_form_unit
 import org.jetbrains.compose.resources.painterResource
@@ -72,33 +70,6 @@ private val NarrowMinFontSize = 8.sp
 
 /** Shown in an empty quantity or unit cell. */
 private const val EMPTY_CELL = "–"
-
-/** The captions above the ingredient rows (Figma "Ingredient Header"). The cells carry their own names. */
-@Composable
-internal fun IngredientHeader(modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth().semantics { hideFromAccessibility() },
-        horizontalArrangement = Arrangement.spacedBy(CsuporkaTheme.spacing.space6),
-    ) {
-        Caption(stringResource(Res.string.recipe_form_quantity_short), Modifier.width(NarrowCellWidth))
-        Caption(stringResource(Res.string.recipe_form_unit), Modifier.width(NarrowCellWidth))
-        Caption(stringResource(Res.string.recipe_form_ingredient), Modifier.weight(1f))
-        Spacer(Modifier.width(RemoveWidth))
-    }
-}
-
-@Composable
-private fun Caption(text: String, modifier: Modifier) {
-    val style = CsuporkaTheme.typography.labelMicro
-    Text(
-        text = text,
-        modifier = modifier,
-        style = style,
-        color = CsuporkaTheme.colors.onSurfaceFaint,
-        maxLines = 1,
-        autoSize = TextAutoSize.StepBased(minFontSize = NarrowMinFontSize, maxFontSize = style.fontSize),
-    )
-}
 
 /**
  * An ingredient line of the form (Figma "Ingredient Row"): the quantity, the unit, which
@@ -294,8 +265,7 @@ private fun RemoveButton(onClick: () -> Unit) {
 @Composable
 private fun RowSamples() {
     val incomplete = IngredientFields(1, IngredientLine("1", MeasurementUnit.PINCH, "")).apply { unit = null }
-    Column(Modifier.width(295.dp), verticalArrangement = Arrangement.spacedBy(CsuporkaTheme.spacing.space6)) {
-        IngredientHeader()
+    Column(Modifier.width(345.dp), verticalArrangement = Arrangement.spacedBy(CsuporkaTheme.spacing.space8)) {
         IngredientRow(IngredientFields(0, IngredientLine("500", MeasurementUnit.PINCH, "Vöröshagyma")), null, {}, {})
         IngredientRow(IngredientFields(2), null, {}, {})
         IngredientRow(incomplete, LineProblem.Incomplete(setOf(LineCell.UNIT, LineCell.NAME)), {}, {})

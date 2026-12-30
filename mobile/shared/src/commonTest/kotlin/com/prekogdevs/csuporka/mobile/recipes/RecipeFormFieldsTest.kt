@@ -181,6 +181,18 @@ class RecipeFormFieldsTest {
         form.lines[0].unit = MeasurementUnit.DECAGRAM
         assertThat(form.hasChanged).isTrue()
     }
+
+    @Test
+    fun firstProblem_isTheTopmostOne() {
+        val form = RecipeFormFields(recipe(name = "", description = "a".repeat(100_000)))
+        val line = form.lines.single().apply { name.type("Tej") }
+
+        assertThat(form.problems().first).isEqualTo(ProblemPlace.Name)
+        form.name.type("Tejbegríz")
+        assertThat(form.problems().first).isEqualTo(ProblemPlace.Line(line.key))
+        form.removeLine(line)
+        assertThat(form.problems().first).isEqualTo(ProblemPlace.Description)
+    }
 }
 
 internal fun TextFieldState.type(text: String) = setTextAndPlaceCursorAtEnd(text)

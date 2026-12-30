@@ -111,19 +111,22 @@ internal fun RecipePickerContent(
 
 @Composable
 private fun PickerWithoutRecipes(state: RecipeListState, onRetryClick: () -> Unit) {
+    val inset = CsuporkaTheme.spacing.space22
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
         when {
             state.recipes != null -> AppEmptyState(
                 illustration = CsuporkaIcons.Illustration.pot,
                 title = stringResource(Res.string.recipes_empty_title),
                 body = stringResource(Res.string.recipes_empty_body),
+                startInset = inset,
             )
             state.error != null -> AppLoadFailed(
                 title = stringResource(Res.string.recipes_load_failed),
                 error = state.error,
                 onRetryClick = onRetryClick,
+                startInset = inset,
             )
-            else -> AppLoading(caption = stringResource(Res.string.recipes_loading))
+            else -> AppLoading(caption = stringResource(Res.string.recipes_loading), startInset = inset)
         }
     }
 }
@@ -142,16 +145,14 @@ private fun PickerRecipes(
             item(key = "refresh failed") {
                 AppNote(
                     text = stringResource(Res.string.recipes_refresh_failed),
-                    modifier = Modifier.fillMaxWidth().padding(
-                        start = CsuporkaTheme.layout.contentInset,
-                        top = spacing.space8,
-                        end = spacing.space16,
-                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = spacing.space22, top = spacing.space8, end = spacing.space22),
                     tone = NoteTone.Rust,
                 )
             }
         }
-        recipeRows(found, onRecipeClick = onChoose)
+        recipeRows(found, inset = spacing.space22, onRecipeClick = onChoose)
     }
 }
 

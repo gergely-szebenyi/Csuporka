@@ -21,6 +21,7 @@ import com.prekogdevs.csuporka.mobile.resources.icon_category_hus
 import com.prekogdevs.csuporka.mobile.resources.icon_category_krumpli
 import com.prekogdevs.csuporka.mobile.resources.icon_category_rizs
 import com.prekogdevs.csuporka.mobile.resources.icon_category_teszta
+import com.prekogdevs.csuporka.mobile.resources.icon_check
 import com.prekogdevs.csuporka.mobile.resources.icon_chev
 import com.prekogdevs.csuporka.mobile.resources.icon_clip
 import com.prekogdevs.csuporka.mobile.resources.icon_clock
@@ -75,6 +76,7 @@ internal object CsuporkaIcons {
     val back: DrawableResource = Res.drawable.icon_back
     val chev: DrawableResource = Res.drawable.icon_chev
     val close: DrawableResource = Res.drawable.icon_close
+    val check: DrawableResource = Res.drawable.icon_check
     val pen: DrawableResource = Res.drawable.icon_pen
     val trash: DrawableResource = Res.drawable.icon_trash
     val search: DrawableResource = Res.drawable.icon_search

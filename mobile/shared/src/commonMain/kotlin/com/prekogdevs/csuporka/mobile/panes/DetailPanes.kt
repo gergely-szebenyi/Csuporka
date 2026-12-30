@@ -48,7 +48,7 @@ internal fun DetailPanes(
     val opened = savedOpen
     val viewModels = viewModel { PaneViewModels() }
     remember(viewModels, opened) { viewModels.show(opened) }
-    val close = { entry.savedStateHandle[OPEN_PANE] = null }
+    val close = { entry.closePane() }
 
     LaunchedEffect(hasPanes, opened) {
         if (!hasPanes && opened != null && navController.currentBackStackEntry == entry) {
@@ -90,6 +90,11 @@ internal fun MoveToPaneWhenWide(navController: NavHostController, entry: NavBack
             navController.popBackStack()
         }
     }
+}
+
+/** Closes what is open beside the screen of this entry, for a screen that covers both. */
+internal fun NavBackStackEntry.closePane() {
+    savedStateHandle[OPEN_PANE] = null
 }
 
 /** Holds the ViewModels of what is open, until it closes or something else opens. */

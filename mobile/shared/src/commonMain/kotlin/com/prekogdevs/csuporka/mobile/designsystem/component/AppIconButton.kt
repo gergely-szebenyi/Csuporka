@@ -21,10 +21,10 @@ import androidx.compose.material3.IconButton
 private val IconSize = 24.dp
 
 /**
- * A round 44-point button holding one 24-point [icon] in ink (Figma "Icon Button"), or in
- * [tint] over a picture. It takes a
- * 48-point slot, so its touch area is 48 by 48 around the drawn button. Screen readers announce
- * [contentDescription] as a button; the calling feature gives it (D18).
+ * A round 44-point button holding one 24-point [icon] in ink (Figma "Icon Button"), or in [tint].
+ * It takes a 48-point slot, so its touch area is 48 by 48 around the drawn button, and two of them
+ * beside each other have Figma's gap of 4. Screen readers announce [contentDescription] as a
+ * button; the calling feature gives it (D18). A disabled button is pale.
  */
 @Composable
 internal fun AppIconButton(
@@ -33,13 +33,18 @@ internal fun AppIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = CsuporkaTheme.colors.onSurface,
+    enabled: Boolean = true,
 ) {
     IconButton(
         onClick = onClick,
         modifier = modifier
             .minimumInteractiveComponentSize()
             .size(CsuporkaTheme.layout.iconButton),
-        colors = IconButtonDefaults.iconButtonColors(contentColor = tint),
+        enabled = enabled,
+        colors = IconButtonDefaults.iconButtonColors(
+            contentColor = tint,
+            disabledContentColor = tint.copy(alpha = DisabledAlpha),
+        ),
         shape = CircleShape,
     ) {
         Icon(painter = painterResource(icon), contentDescription = contentDescription, modifier = Modifier.size(IconSize))
@@ -50,7 +55,8 @@ internal fun AppIconButton(
 private fun IconButtonSamples() {
     Row {
         AppIconButton(icon = CsuporkaIcons.pen, contentDescription = "Szerkesztés", onClick = {})
-        AppIconButton(icon = CsuporkaIcons.trash, contentDescription = "Törlés", onClick = {})
+        AppIconButton(icon = CsuporkaIcons.trash, contentDescription = "Törlés", onClick = {}, tint = CsuporkaTheme.colors.rust)
+        AppIconButton(icon = CsuporkaIcons.check, contentDescription = "Mentés", onClick = {}, enabled = false)
     }
 }
 

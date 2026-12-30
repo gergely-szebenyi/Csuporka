@@ -47,8 +47,9 @@
 
     <!-- Recipe collection. -->
     <string name="recipes_title">Receptek</string>
-    <string name="recipes_count">%1$d recept a háztartásban</string>
     <string name="recipes_search">Keresés a receptek között</string>
+    <string name="recipes_search_open">Keresés</string>
+    <string name="recipes_search_close">Keresés bezárása</string>
     <string name="recipes_loading">Betöltjük a recepteket…</string>
     <string name="recipes_empty_title">Még nincsenek receptek</string>
     <string name="recipes_empty_body">Írd be a család kedvenceit, vagy ments el egy linket egy receptoldalról.</string>
@@ -64,24 +65,12 @@
     <string name="recipe_gone_body">Lehet, hogy valaki közben törölte.</string>
     <string name="recipe_gone_back">Vissza a receptekhez</string>
     <string name="recipe_ingredients">Hozzávalók</string>
-    <string name="recipe_link">Link a leírásból</string>
-    <string name="recipe_link_open">Megnyitás böngészőben</string>
-    <string name="recipe_link_only_note">Ehhez a recepthez nincs hozzávalólista, a bevásárlólistán a link jelenik meg.</string>
-    <string name="recipe_delete">Recept törlése</string>
-    <string name="recipe_delete_title">Törlöd a receptet?</string>
-    <!-- "A" before a name that starts with a consonant, "Az" before a vowel. -->
-    <string name="recipe_delete_body_consonant">A %1$s végleg kikerül a háztartás receptjei közül.</string>
-    <string name="recipe_delete_body_vowel">Az %1$s végleg kikerül a háztartás receptjei közül.</string>
-    <string name="recipe_delete_cancel">Mégse</string>
-    <string name="recipe_delete_confirm">Törlés</string>
-    <string name="recipe_delete_failed">Nem sikerült törölni a receptet. Próbáld újra.</string>
 
     <!-- The form of a new or an existing recipe. -->
     <string name="recipes_empty_add">Első recept hozzáadása</string>
     <string name="recipe_form_new_title">Új recept</string>
     <string name="recipe_form_edit_title">Recept szerkesztése</string>
     <string name="recipe_form_save">Mentés</string>
-    <string name="recipe_form_optional">(nem kötelező)</string>
     <string name="recipe_form_name">Név</string>
     <string name="recipe_form_name_missing">Add meg a recept nevét.</string>
     <string name="recipe_form_too_long">Legfeljebb %1$d karakter lehet.</string>
@@ -89,7 +78,6 @@
     <string name="recipe_form_description_placeholder">Pár szó a receptről. Ha a recept egy weboldalon van, másold be ide a linkjét.</string>
     <string name="recipe_form_description_hint">Ha a recept egy weboldalon van, ide másold be a linkjét.</string>
     <string name="recipe_form_quantity">Mennyiség</string>
-    <string name="recipe_form_quantity_short">Menny.</string>
     <string name="recipe_form_unit">Egység</string>
     <string name="recipe_form_ingredient">Hozzávaló</string>
     <string name="recipe_form_ingredient_placeholder">pl. liszt</string>
@@ -105,6 +93,14 @@
     <string name="recipe_form_discard_body">Amit most beírtál, nem mentjük el.</string>
     <string name="recipe_form_discard_cancel">Folytatom</string>
     <string name="recipe_form_discard_confirm">Elvetem</string>
+    <string name="recipe_delete">Recept törlése</string>
+    <string name="recipe_delete_title">Törlöd a receptet?</string>
+    <!-- "A" before a name that starts with a consonant, "Az" before a vowel. -->
+    <string name="recipe_delete_body_consonant">A %1$s végleg kikerül a háztartás receptjei közül.</string>
+    <string name="recipe_delete_body_vowel">Az %1$s végleg kikerül a háztartás receptjei közül.</string>
+    <string name="recipe_delete_cancel">Mégse</string>
+    <string name="recipe_delete_confirm">Törlés</string>
+    <string name="recipe_delete_failed">Nem sikerült törölni a receptet. Próbáld újra.</string>
 
     <!-- Planner. -->
     <string name="planner_title">Ez a hét</string>

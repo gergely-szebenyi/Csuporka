@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -13,6 +14,7 @@ import androidx.navigation.toRoute
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeId
 import com.prekogdevs.csuporka.mobile.panes.DetailPanes
 import com.prekogdevs.csuporka.mobile.panes.MoveToPaneWhenWide
+import com.prekogdevs.csuporka.mobile.panes.closePane
 import kotlin.uuid.Uuid
 import kotlinx.serialization.Serializable
 
@@ -65,6 +67,7 @@ internal fun NavGraphBuilder.recipesScreens(navController: NavHostController) {
         RecipeFormRoot(
             recipeId = entry.toRoute<RecipeFormRoute>().recipeId?.let { RecipeId(Uuid.parse(it)) },
             onClose = { navController.popBackStack<RecipeFormRoute>(inclusive = true) },
+            onDeleted = navController::leaveDeletedRecipe,
         )
     }
 }
@@ -73,10 +76,21 @@ private fun NavHostController.editRecipe(recipeId: String) {
     navigate(RecipeFormRoute(recipeId)) { launchSingleTop = true }
 }
 
+/** From the form of a deleted recipe to the screen the recipe was opened from. */
+private fun NavHostController.leaveDeletedRecipe() {
+    val below = previousBackStackEntry
+    if (below?.destination?.hasRoute<RecipeDetailRoute>() == true) {
+        popBackStack<RecipeDetailRoute>(inclusive = true)
+    } else {
+        below?.closePane()
+        popBackStack<RecipeFormRoute>(inclusive = true)
+    }
+}
+
 /**
  * The screen of [entry], from which recipes are opened, with the open one: beside it in a wide
- * window, over it in a narrow one. [first] gets the function that opens a recipe, and how many were
- * deleted beside it, after which it has to load again.
+ * window, over it in a narrow one. [first] gets the function that opens a recipe, and how many
+ * turned out to be gone beside it, after which it has to load again.
  */
 @Composable
 internal fun RecipePanes(
