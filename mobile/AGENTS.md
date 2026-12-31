@@ -338,6 +338,12 @@ Run from `mobile/`:
 - `./gradlew :shared:iosSimulatorArm64Test` – iOS simulator tests, including the UI and resource tests
 - `./gradlew :shared:connectedAndroidDeviceTest` – tests on a running Android emulator or device,
   including the UI and resource tests (`*UiTest` and `*ResourceTest`, which the host tests skip)
+- `./gradlew coverageReport` – run the Android host tests and write a coverage report to
+  `shared/build/reports/kover/html/index.html`. It leaves out the UI, which the host tests skip. Use
+  the full task name. Nothing enforces a minimum, and CI doesn't run it.
+- `./gradlew coverageDiff` – the same tests, but list only the untested lines among those that differ
+  from `origin/main`, committed or not. Run it before suggesting a commit that adds logic. Needs
+  `uv` (`brew install uv`), which runs diff-cover.
 - `-Pcsuporka.environment=staging` on any of these – build for another environment (`local`,
   `staging` or `production`; default `local`). Xcode builds read `CSUPORKA_ENVIRONMENT` from
   `iosApp/Configuration/Config.xcconfig`; `xcodebuild … CSUPORKA_ENVIRONMENT=staging` overrides it.

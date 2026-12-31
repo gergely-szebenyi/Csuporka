@@ -121,8 +121,10 @@ These rules come before everything else in this file and in every skill.
   module, and the test setup: JUnit Platform, the Spring Boot test starter, AssertK and `:common`'s
   test fixtures; a module with `java-test-fixtures` also gets the BOM and the test starter for its
   fixtures), `csuporka.backend.spring.jpa` (JPA, Flyway, PostgreSQL driver) and
-  `csuporka.backend.spring.application` (Spring Boot plugin, `:app` only). A module build file lists
-  only its own extra dependencies; build files refer to modules as `projects.<name>`.
+  `csuporka.backend.spring.application` (Spring Boot plugin, `:app` only).
+  `csuporka.backend.coverage` is applied to the root and covers every module, also new ones. A
+  module build file lists only its own extra dependencies; build files refer to modules as
+  `projects.<name>`.
 - Kotlin compiler warnings fail the build in every module.
 - The backend is one of three sibling builds (`contract/`, `backend/`, `mobile/`). It includes
   `../contract` as a composite build. The library versions live in the shared catalog
@@ -252,6 +254,12 @@ Run from `backend/`:
   stops it and keeps the data, `docker compose down -v` deletes the data too
 - `./gradlew build` – compile and run all tests (needs a running container runtime, see §7)
 - `./gradlew test` – tests only
+- `./gradlew coverageReport` – run all tests (container runtime needed) and write one coverage
+  report for every module to `build/reports/kover/html/index.html`. Use the full task name. Nothing
+  enforces a minimum, and CI doesn't run it.
+- `./gradlew coverageDiff` – the same tests, but list only the untested lines among those that differ
+  from `origin/main`, committed or not. Run it before suggesting a commit that adds logic. Needs
+  `uv` (`brew install uv`), which runs diff-cover.
 - `./gradlew :app:bootRun --args='--spring.profiles.active=local'` – start the server locally
   against the compose database
 

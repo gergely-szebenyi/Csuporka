@@ -5,6 +5,10 @@
 kotlin = "2.5.0"
 kotlinxDatetime = "0.9.0"
 kotlinxSerialization = "1.13.0"
+kover = "0.9.11"
+# Python tool that `coverageDiff` runs through uvx; its own dependencies are not newer than the date.
+diffCover = "11.0.4"
+diffCoverExcludeNewer = "2026-11-20"
 # Backend
 backendJava = "25"
 springBoot = "4.2.1"
@@ -41,6 +45,7 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 
 # Backend: Gradle plugin artifacts for backend/build-logic
+kover-gradle-plugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlin-allopen = { module = "org.jetbrains.kotlin:kotlin-allopen", version.ref = "kotlin" }
 kotlin-noarg = { module = "org.jetbrains.kotlin:kotlin-noarg", version.ref = "kotlin" }
@@ -109,6 +114,7 @@ androidx-compose-uiTestJunit4 = { module = "androidx.compose.ui:ui-test-junit4-a
 androidx-compose-uiTestManifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidx-compose" }
 
 [plugins]
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

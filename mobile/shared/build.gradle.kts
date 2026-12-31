@@ -1,3 +1,4 @@
+import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -182,6 +183,48 @@ tasks.withType<Test>().configureEach {
         excludeTestsMatching("*UiTest")
         excludeTestsMatching("*ResourceTest")
         isFailOnNoMatchingTests = false
+    }
+}
+
+// `./gradlew coverageReport`: how much of the logic the Android host tests run.
+// `./gradlew coverageDiff`: the same for only the lines that differ from `origin/main`, committed or not.
+// Kover slows the tests down, so a build has it only when one of the tasks is asked for by its full name.
+if (gradle.startParameter.taskNames.any { it.substringAfterLast(':') in setOf("coverageReport", "coverageDiff") }) {
+    apply(plugin = "org.jetbrains.kotlinx.kover")
+
+    configure<KoverProjectExtension> {
+        reports.filters.excludes {
+            // The host tests skip the UI tests, so the UI would only show as untested.
+            annotatedBy("androidx.compose.runtime.Composable")
+            classes("*ComposableSingletons*")
+            classes("*ScreenKt", "*ScreenKt$*", "*SheetKt", "*SheetKt$*", "*NavigationKt", "*NavigationKt$*")
+            packages("com.prekogdevs.csuporka.mobile.designsystem")
+            // Android's own code, dependency injection and generated code.
+            classes("*_androidKt", "*_androidKt$*", "*.Android*", "*ModuleKt", "*ModuleKt$*", "*.BuildEnvironmentKt")
+            packages("com.prekogdevs.csuporka.mobile.resources")
+        }
+    }
+
+    tasks.register("coverageReport") {
+        group = "verification"
+        description = "Runs the Android host tests and writes a coverage report."
+        dependsOn("koverHtmlReport", "koverLog")
+    }
+
+    // Git names the changed files from the repository root, so diff-cover runs there.
+    val repository = rootDir.parentFile
+    tasks.register<Exec>("coverageDiff") {
+        group = "verification"
+        description = "Shows which lines changed since origin/main no host test runs. Needs uv."
+        dependsOn("koverXmlReport")
+        workingDir = repository
+        commandLine(
+            "uvx", "--exclude-newer", libs.versions.diffCoverExcludeNewer.get(),
+            "diff-cover==${libs.versions.diffCover.get()}",
+            layout.buildDirectory.file("reports/kover/report.xml").get().asFile.path,
+            "--compare-branch=origin/main", "--include-untracked", "--src-roots",
+        )
+        args(listOf("commonMain", "androidMain").map { file("src/$it/kotlin").relativeTo(repository).path })
     }
 }
 

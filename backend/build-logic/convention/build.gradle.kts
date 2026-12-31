@@ -7,6 +7,7 @@ dependencies {
     compileOnly(libs.kotlin.allopen)
     compileOnly(libs.kotlin.noarg)
     compileOnly(libs.spring.boot.gradle.plugin)
+    compileOnly(libs.kover.gradle.plugin)
 }
 
 kotlin {
@@ -30,6 +31,10 @@ gradlePlugin {
         register("springApplication") {
             id = "csuporka.backend.spring.application"
             implementationClass = "SpringApplicationConventionPlugin"
+        }
+        register("coverage") {
+            id = "csuporka.backend.coverage"
+            implementationClass = "CoverageConventionPlugin"
         }
     }
 }
