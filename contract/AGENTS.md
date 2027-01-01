@@ -89,6 +89,11 @@ Run from `contract/`:
 
 - `./gradlew build` – compile every target and run the tests (needs a Mac with Xcode for iOS)
 - `./gradlew jvmJar jvmTest` – the JVM side only, as CI runs it
+- `./gradlew mutationReport` – PIT changes the code in small ways, runs the JVM tests on each change
+  and writes the ones no test notices to `build/reports/pitest/index.html`. Use the full task name.
+  `-Pmutation.threads` and `-Pmutation.minScore` work as in `mobile/`. Nothing enforces a minimum, and
+  CI doesn't run it. The plugin is in `../mutation-testing`; its own tests run with
+  `./gradlew -p ../mutation-testing test`.
 
 ## 7. CI
 

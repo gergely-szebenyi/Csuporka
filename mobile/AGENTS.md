@@ -344,6 +344,13 @@ Run from `mobile/`:
 - `./gradlew coverageDiff` – the same tests, but list only the untested lines among those that differ
   from `origin/main`, committed or not. Run it before suggesting a commit that adds logic. Needs
   `uv` (`brew install uv`), which runs diff-cover.
+- `./gradlew mutationReport` – PIT changes the logic in small ways, runs the Android host tests on each
+  change and writes the ones no test notices to `shared/build/reports/pitest/index.html`. It takes
+  about two minutes and leaves out the same UI code as the coverage. Use the full task name.
+  `-Pmutation.threads=4` limits the threads (default: all processors) and `-Pmutation.minScore=60`
+  fails below a score; nothing sets a minimum, and CI doesn't run it. Many survivors in `suspend` code
+  and inlined lambdas come from the Kotlin compiler: read the line before writing a test for it. The
+  plugin is in `../mutation-testing`.
 - `-Pcsuporka.environment=staging` on any of these – build for another environment (`local`,
   `staging` or `production`; default `local`). Xcode builds read `CSUPORKA_ENVIRONMENT` from
   `iosApp/Configuration/Config.xcconfig`; `xcodebuild … CSUPORKA_ENVIRONMENT=staging` overrides it.

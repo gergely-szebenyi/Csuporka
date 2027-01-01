@@ -1,6 +1,14 @@
 import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
+buildscript {
+    if (gradle.startParameter.taskNames.any { it.substringAfterLast(':') == "mutationReport" }) {
+        dependencies {
+            classpath("com.prekogdevs.csuporka.mutation:plugin")
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
@@ -198,6 +206,7 @@ if (gradle.startParameter.taskNames.any { it.substringAfterLast(':') in setOf("c
             annotatedBy("androidx.compose.runtime.Composable")
             classes("*ComposableSingletons*")
             classes("*ScreenKt", "*ScreenKt$*", "*SheetKt", "*SheetKt$*", "*NavigationKt", "*NavigationKt$*")
+            classes("*PreviewsKt", "*PreviewsKt$*")
             packages("com.prekogdevs.csuporka.mobile.designsystem")
             // Android's own code, dependency injection and generated code.
             classes("*_androidKt", "*_androidKt$*", "*.Android*", "*ModuleKt", "*ModuleKt$*", "*.BuildEnvironmentKt")
@@ -226,6 +235,12 @@ if (gradle.startParameter.taskNames.any { it.substringAfterLast(':') in setOf("c
         )
         args(listOf("commonMain", "androidMain").map { file("src/$it/kotlin").relativeTo(repository).path })
     }
+}
+
+// `./gradlew mutationReport`: changes the code in small ways and reports which changes no test notices.
+// The plugin is in `../mutation-testing`, which is part of the build only when the task is asked for.
+if (gradle.startParameter.taskNames.any { it.substringAfterLast(':') == "mutationReport" }) {
+    apply(plugin = "csuporka.mutation.mobile")
 }
 
 compose.resources {
