@@ -19,23 +19,29 @@ import io.ktor.client.engine.mock.MockEngineConfig
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
+import io.ktor.client.plugins.HttpTimeoutCapability
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
+import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.util.network.UnresolvedAddressException
+import io.ktor.utils.io.ByteChannel
+import io.ktor.utils.io.writeStringUtf8
+import kotlin.test.Test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
-import kotlin.test.Test
 
 class ApiClientTest {
 
@@ -203,6 +209,48 @@ class ApiClientTest {
     }
 
     @Test
+    fun withoutAProblemOnlyA5xxStatusIsAServerError() = runTest {
+        for ((status, error) in listOf(
+            499 to DataError.Unexpected,
+            500 to DataError.Server,
+            599 to DataError.Server,
+            600 to DataError.Unexpected,
+        )) {
+            assertThat(answering(status).load(), name = "$status").isEqualTo(Result.Error(error))
+        }
+    }
+
+    @Test
+    fun aProblemThatArrivesInPartsIsRead() = runTest {
+        val text = problem(404, "NOT_FOUND")
+        val client = apiClient {
+            val body = ByteChannel(autoFlush = true)
+            launch {
+                text.chunked(text.length / 2).forEach { part ->
+                    delay(1_000)
+                    body.writeStringUtf8(part)
+                }
+                body.close()
+            }
+            respond(body, HttpStatusCode.NotFound)
+        }
+
+        val error = client.httpClient.prepareGet("http://backend.test").execute { it.toDataError() }
+
+        assertThat(error).isEqualTo(DataError.NotFound)
+    }
+
+    @Test
+    fun theBodyIsReadBeforeTheCallSucceeds() = runTest {
+        val result = answering(200, "text").call(HttpMethod.Get, "/", configureRequest = {}) {
+            delay(1_000)
+            it.bodyAsText()
+        }
+
+        assertThat(result).isEqualTo(Result.Success("text"))
+    }
+
+    @Test
     fun unauthorizedWithoutAProblemIsUnexpected() = runTest {
         assertThat(answering(401).load()).isEqualTo(Result.Error(DataError.Unexpected))
     }
@@ -242,6 +290,15 @@ class ApiClientTest {
         assertThat(result).isEqualTo(Result.Error(DataError.Timeout))
         assertThat(currentTime).isEqualTo(30_000L)
         assertThat(requests).hasSize(1)
+    }
+
+    @Test
+    fun everyRequestHasTheTimeoutsForConnectingAndForSilence() = runTest {
+        answering(204).delete<Unit>("/api/things/1")
+
+        val timeouts = requests.single().getCapabilityOrNull(HttpTimeoutCapability)
+        assertThat(timeouts?.connectTimeoutMillis).isEqualTo(10_000L)
+        assertThat(timeouts?.socketTimeoutMillis).isEqualTo(30_000L)
     }
 
     @Test

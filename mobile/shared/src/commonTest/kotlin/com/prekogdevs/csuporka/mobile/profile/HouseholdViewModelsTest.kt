@@ -4,12 +4,14 @@ import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNull
 import com.prekogdevs.csuporka.mobile.domain.household.InviteCode
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -52,6 +54,17 @@ class HouseholdViewModelsTest {
     }
 
     @Test
+    fun create_isCreatingUntilTheAnswer() {
+        val hold = CompletableDeferred<Unit>().also { account.hold = it }
+        account.change = Result.Error(DataError.NoConnection)
+        val viewModel = CreateHouseholdViewModel(account)
+        viewModel.onAction(CreateHouseholdAction.OnCreateClick("A"))
+        assertThat(viewModel.state.value).isEqualTo(CreateHouseholdState(isCreating = true))
+        hold.complete(Unit)
+        assertThat(viewModel.state.value.error).isEqualTo(DataError.NoConnection)
+    }
+
+    @Test
     fun create_doesNotSendAWrongName() {
         val viewModel = CreateHouseholdViewModel(account)
         listOf(" ", "a".repeat(51)).forEach { viewModel.onAction(CreateHouseholdAction.OnCreateClick(it)) }
@@ -74,6 +87,23 @@ class HouseholdViewModelsTest {
     fun invite_showsTheCodeOfASharedHousehold() {
         account.household = Result.Success(sharedHousehold)
         assertThat(InviteViewModel(account).state.value).isEqualTo(InviteState(Invite(code, "Teszt család")))
+    }
+
+    @Test
+    fun invite_isEmptyUntilItIsLoaded() {
+        val hold = CompletableDeferred<Unit>().also { account.hold = it }
+        account.household = Result.Success(sharedHousehold)
+        val viewModel = InviteViewModel(account)
+        assertThat(viewModel.state.value).isEqualTo(InviteState())
+        hold.complete(Unit)
+        assertThat(viewModel.state.value.invite?.code).isEqualTo(code)
+        assertThat(viewModel.state.value.invite?.householdName).isEqualTo("Teszt család")
+    }
+
+    @Test
+    fun invite_needsTheHousehold() {
+        account.household = Result.Error(DataError.Server)
+        assertThat(InviteViewModel(account).state.value.error).isEqualTo(DataError.Server)
     }
 
     @Test
@@ -106,6 +136,30 @@ class HouseholdViewModelsTest {
         repeat(3) { viewModel.read("csuporka://invite/abc123") }
         assertThat(found).containsExactly(ScannerEvent.InviteFound(code))
         assertThat(account.looked).containsExactly(code)
+    }
+
+    @Test
+    fun scanner_ignoresCodesWhileItChecksOne() {
+        val hold = CompletableDeferred<Unit>().also { account.hold = it }
+        val viewModel = scanner()
+        viewModel.read("csuporka://invite/abc123")
+        viewModel.read("https://example.com")
+        assertThat(viewModel.state.value.problem).isNull()
+        assertThat(found).isEmpty()
+        hold.complete(Unit)
+        assertThat((found.single() as ScannerEvent.InviteFound).code.value).isEqualTo("abc123")
+    }
+
+    @Test
+    fun scanner_saysAgainThatAnInviteIsUnknown() {
+        val viewModel = scanner()
+        account.invited = Result.Error(DataError.NotFound)
+        viewModel.read("csuporka://invite/old")
+        assertThat(viewModel.state.value.problem).isEqualTo(ScanProblem.UNKNOWN_INVITE)
+        viewModel.read("https://example.com")
+        assertThat(viewModel.state.value.problem).isEqualTo(ScanProblem.NOT_AN_INVITE)
+        viewModel.read("csuporka://invite/old")
+        assertThat(viewModel.state.value.problem).isEqualTo(ScanProblem.UNKNOWN_INVITE)
     }
 
     @Test

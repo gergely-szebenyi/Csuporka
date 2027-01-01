@@ -86,6 +86,14 @@ class PlannerWeekTest {
     }
 
     @Test
+    fun anEntryOfToday_isNoPastEntry() {
+        val past = plan(SATURDAY, SATURDAY to fish).entries
+
+        assertThat(plan(SATURDAY).plannerDays(from = LocalDate(2026, 12, 4), past = past).mapNotNull { it.recipe })
+            .isEqualTo(emptyList())
+    }
+
+    @Test
     fun weekBreaks_nameTheWeeksSeenFromToday() {
         val days = plan(SATURDAY).plannerDays(from = LocalDate(2026, 11, 14))
 

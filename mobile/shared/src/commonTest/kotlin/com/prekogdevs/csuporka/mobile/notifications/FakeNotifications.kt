@@ -9,7 +9,7 @@ import com.prekogdevs.csuporka.mobile.domain.result.Result
 import kotlinx.coroutines.CompletableDeferred
 import org.koin.dsl.module
 
-/** Keeps what it is given, unless [saveAnswer] is a failure. While [hold] is set, each save waits for it. */
+/** Keeps what it is given, unless [saveAnswer] is a failure. While [hold] is set, each call waits for it. */
 internal class FakeNotificationRepository : NotificationRepository {
 
     var settings: Result<NotificationSettings, DataError> = Result.Success(NotificationSettings())
@@ -18,7 +18,11 @@ internal class FakeNotificationRepository : NotificationRepository {
     val saves = mutableListOf<NotificationSettings>()
     val devices = mutableListOf<String>()
 
-    override suspend fun getSettings(): Result<NotificationSettings, DataError> = settings
+    override suspend fun getSettings(): Result<NotificationSettings, DataError> {
+        val answer = settings
+        hold?.await()
+        return answer
+    }
 
     override suspend fun saveSettings(settings: NotificationSettings): EmptyResult<DataError> {
         saves += settings

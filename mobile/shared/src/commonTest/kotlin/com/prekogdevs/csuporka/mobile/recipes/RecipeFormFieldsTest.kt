@@ -4,6 +4,7 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.containsOnly
 import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -99,6 +100,29 @@ class RecipeFormFieldsTest {
     }
 
     @Test
+    fun aLineWithoutItsQuantityOrName_isNotComplete() {
+        val form = RecipeFormFields()
+        val line = form.lines.single()
+        for ((quantity, name, missing) in listOf(
+            Triple(" ", "Só", LineCell.QUANTITY),
+            Triple("1", " ", LineCell.NAME),
+        )) {
+            line.fill(quantity, MeasurementUnit.GRAM, name)
+
+            assertThat(line.toIngredientLine()).isNull()
+            assertThat(form.problems().lines.getValue(line.key).cells).containsOnly(missing)
+        }
+    }
+
+    @Test
+    fun everyLine_hasItsOwnKey() {
+        val form = RecipeFormFields(recipe(ingredients = listOf(lentils, onion)))
+        repeat(2) { form.addLine() }
+
+        assertThat(form.lines.map { it.key }.toSet()).hasSize(4)
+    }
+
+    @Test
     fun textsAtTheirLimit_areFine_andOneMoreCharacterIsNot() {
         val form = RecipeFormFields()
         form.name.type("a".repeat(100))
@@ -118,6 +142,8 @@ class RecipeFormFieldsTest {
                 firstLine = line.key,
             ),
         )
+
+        assertThat(form.problems().lines.getValue(line.key).cells).containsOnly(LineCell.QUANTITY)
 
         line.quantity.type("1")
         line.name.type("a".repeat(101))

@@ -57,6 +57,11 @@ class InstantSerializerTest {
     }
 
     @Test
+    fun timestampWithAnotherLastLetterFails() {
+        assertFailsWith<SerializationException> { read("2026-12-18T09:15:30.123A") }
+    }
+
+    @Test
     fun timestampThatDoesNotExistFails() {
         assertFailsWith<SerializationException> { read("2026-02-30T09:15:30.123Z") }
     }

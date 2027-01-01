@@ -115,7 +115,13 @@ class RecipeDtoTest {
 
     @Test
     fun recipeIsReadBack() {
-        assertEquals(recipe, ContractJson.decodeFromString(RecipeDto.serializer(), recipeJson))
+        val read = ContractJson.decodeFromString(RecipeDto.serializer(), recipeJson)
+        assertEquals(recipe, read)
+        assertEquals(firstId, read.id)
+        assertEquals("Gulyásleves", read.name)
+        assertEquals("Lassan főzve.", read.description)
+        assertEquals(ingredients, read.ingredients)
+        assertEquals(listOf(Category.MEAT, Category.POTATO), read.categories)
     }
 
     @Test
@@ -125,7 +131,11 @@ class RecipeDtoTest {
 
     @Test
     fun listIsReadBack() {
-        assertEquals(list, ContractJson.decodeFromString(RecipeListDto.serializer(), listJson))
+        val read = ContractJson.decodeFromString(RecipeListDto.serializer(), listJson)
+        assertEquals(list, read)
+        assertEquals(listOf(firstId, secondId), read.recipes.map { it.id })
+        assertEquals(listOf("Almás pite", "Bableves"), read.recipes.map { it.name })
+        assertEquals(listOf(emptyList(), listOf(Category.VEGETABLE_STEW)), read.recipes.map { it.categories })
     }
 
     @Test

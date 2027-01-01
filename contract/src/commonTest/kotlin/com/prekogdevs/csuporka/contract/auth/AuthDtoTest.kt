@@ -39,7 +39,12 @@ class AuthDtoTest {
 
     @Test
     fun appleSignInIsReadBack() {
-        assertEquals(appleSignIn, readSignIn(appleSignInJson))
+        val read = readSignIn(appleSignInJson)
+        assertEquals(appleSignIn, read)
+        assertEquals(AuthProvider.APPLE, read.provider)
+        assertEquals("apple-id-token", read.idToken)
+        assertEquals("n-1", read.nonce)
+        assertEquals("Teszt Elek", read.name)
     }
 
     @Test
@@ -59,7 +64,10 @@ class AuthDtoTest {
 
     @Test
     fun tokenPairIsReadBack() {
-        assertEquals(tokens, ContractJson.decodeFromString(TokenPairDto.serializer(), tokensJson))
+        val read = ContractJson.decodeFromString(TokenPairDto.serializer(), tokensJson)
+        assertEquals(tokens, read)
+        assertEquals("access-2", read.accessToken)
+        assertEquals("refresh-2", read.refreshToken)
     }
 
     @Test

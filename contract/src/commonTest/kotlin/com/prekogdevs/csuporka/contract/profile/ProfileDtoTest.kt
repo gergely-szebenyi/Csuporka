@@ -24,7 +24,11 @@ class ProfileDtoTest {
 
     @Test
     fun profileIsReadBack() {
-        assertEquals(full, read(fullJson))
+        val read = read(fullJson)
+        assertEquals(full, read)
+        assertEquals("Teszt Elek", read.name)
+        assertEquals("teszt.elek@example.com", read.email)
+        assertEquals(AuthProvider.GOOGLE, read.provider)
         assertEquals(unknown, read(unknownJson))
     }
 

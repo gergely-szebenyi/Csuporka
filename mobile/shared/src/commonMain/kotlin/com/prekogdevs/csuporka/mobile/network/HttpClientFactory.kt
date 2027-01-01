@@ -21,7 +21,6 @@ private val requestTimeout = 30.seconds
  */
 internal fun createHttpClient(engine: HttpClientEngine): HttpClient =
     HttpClient(engine) {
-        expectSuccess = false
         followRedirects = false
         install(ContentNegotiation) { json(ContractJson) }
         install(HttpTimeout) {

@@ -21,23 +21,34 @@ class InMemoryAccountRepositoryTest {
     fun creating_keepsTheHouseholdAndNamesIt() = runTest {
         val id = info().household.id
         assertThat(repository.getInviteCode()).isEqualTo(Result.Error(DataError.NotFound))
-        repository.createHousehold("Teszt család")
+        assertThat(repository.createHousehold("Teszt család")).isEqualTo(Result.Success(Unit))
         assertThat(info().household).isEqualTo(Household.Shared(id, "Teszt család"))
         assertThat(repository.getInviteCode()).isInstanceOf<Result.Success<InviteCode>>()
+        assertThat(repository.createHousehold("Másik")).isEqualTo(Result.Error(DataError.Conflict))
+        assertThat(info().household).isEqualTo(Household.Shared(id, "Teszt család"))
     }
 
     @Test
     fun joining_addsTheUserToTheMembers_andOnlyOnce() = runTest {
-        repository.join(InviteCode("abc123"))
+        val invited = (repository.getInvitedHousehold(InviteCode("abc123")) as Result.Success).data
+        assertThat(repository.join(InviteCode("abc123"))).isEqualTo(Result.Success(Unit))
+        assertThat((info().household as Household.Shared).name).isEqualTo(invited.name)
         assertThat(info().members.map { it.name to it.isCurrentUser })
             .isEqualTo(listOf("Teszt Elek" to true, "Teszt Anna" to false, "Teszt Márk" to false))
         assertThat(repository.join(InviteCode("abc123"))).isEqualTo(Result.Error(DataError.Conflict))
     }
 
     @Test
+    fun profile_hasTheNameOfTheMember() = runTest {
+        val profile = (repository.getProfile() as Result.Success).data
+        assertThat(profile.name).isEqualTo(info().members.single().name)
+        assertThat(profile.email).isEqualTo("teszt.elek@example.com")
+    }
+
+    @Test
     fun deletingTheAccount_startsAgain() = runTest {
         repository.createHousehold("Teszt család")
-        repository.deleteAccount()
+        assertThat(repository.deleteAccount()).isEqualTo(Result.Success(Unit))
         assertThat(info().household).isInstanceOf<Household.Personal>()
     }
 }

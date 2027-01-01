@@ -27,6 +27,7 @@ class DescriptionLinksTest {
         assertThat(parsed.text).isEqualTo("Első sor\nInnen: https://example.com/lecso, és kész")
         assertThat(parsed.links)
             .containsExactly(DescriptionLink("example.com/lecso", "https://example.com/lecso"))
+        assertThat(parsed.links.single().label).isEqualTo("example.com/lecso")
     }
 
     @Test
@@ -101,6 +102,18 @@ class DescriptionLinksTest {
         val text = "Első sor\n\nMásodik sor"
 
         assertThat(takeLinksApart(text)).isEqualTo(DescriptionApart(text, emptyList()))
+    }
+
+    @Test
+    fun wordsWithoutALetterOrDigit_areNotLinks() {
+        assertThat(urls("Só – bors & ... !?")).isEmpty()
+    }
+
+    @Test
+    fun severalBlankLinesOfTheUser_stay() {
+        assertThat(takeLinksApart("Elöl\n\n\nHátul").text).isEqualTo("Elöl\n\n\nHátul")
+        assertThat(takeLinksApart("Elöl\nexample.com/a\n\nHátul").text).isEqualTo("Elöl\n\nHátul")
+        assertThat(takeLinksApart("example.com/a\n\nHátul").text).isEqualTo("Hátul")
     }
 
     @Test

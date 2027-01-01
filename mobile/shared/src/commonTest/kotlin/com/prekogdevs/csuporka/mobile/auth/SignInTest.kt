@@ -5,8 +5,11 @@ import assertk.assertions.containsExactly
 import assertk.assertions.hasLength
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotEqualTo
+import assertk.assertions.isNull
+import assertk.assertions.isTrue
 import com.prekogdevs.csuporka.mobile.config.Environment
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
@@ -17,6 +20,7 @@ import kotlin.test.Test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -81,10 +85,33 @@ class SignInTest {
     }
 
     @Test
+    fun aProviderWithoutAnEntry_isNotSetUp() = runTest {
+        val empty = ConfiguredProviderSignIn(Environment.PRODUCTION, clientIds = emptyMap(), native = lazy { provider })
+        assertThat(empty.signIn(SignInProvider.APPLE, "hash", testWindow)).isEqualTo(ProviderResult.Failed)
+        empty.forgetAccount()
+        assertThat(provider.forgotten).isEqualTo(0)
+    }
+
+    @Test
+    fun signOut_endsTheSessionAtOnce_andForgetsTheAccountEvenWhenTheScreenIsGone() = runTest(UnconfinedTestDispatcher()) {
+        val hold = CompletableDeferred<Unit>().also { provider.hold = it }
+        val auth = InMemoryAuthRepository(configured(Environment.LOCAL, googleId = "id"))
+        auth.signIn(ProviderToken(SignInProvider.GOOGLE, "id-token", "nonce", name = null))
+        val signOut = launch { auth.signOut() }
+        assertThat(auth.session.value).isEqualTo(SessionState.SIGNED_OUT)
+        signOut.cancel()
+        assertThat(signOut.isCompleted).isFalse()
+        hold.complete(Unit)
+        assertThat(signOut.isCompleted).isTrue()
+        assertThat(provider.forgotten).isEqualTo(1)
+    }
+
+    @Test
     fun session_startsAndEnds() = runTest {
         val auth = InMemoryAuthRepository(provider)
         assertThat(auth.session.value).isEqualTo(SessionState.SIGNED_OUT)
-        auth.signIn(ProviderToken(SignInProvider.GOOGLE, "id-token", "nonce", name = null))
+        val answer = auth.signIn(ProviderToken(SignInProvider.GOOGLE, "id-token", "nonce", name = null))
+        assertThat(answer).isEqualTo(Result.Success(Unit))
         assertThat(auth.session.value).isEqualTo(SessionState.SIGNED_IN)
         auth.signOut()
         assertThat(auth.session.value).isEqualTo(SessionState.SIGNED_OUT)
@@ -103,6 +130,25 @@ class SignInTest {
         assertThat(token.idToken).isEqualTo("id-token")
         assertThat(token.name).isEqualTo("Teszt Elek")
         assertThat(provider.nonces).containsExactly(hashNonce(token.nonce))
+    }
+
+    @Test
+    fun viewModel_opensTheProviderOverTheWindowOfTheTap() {
+        SignInViewModel(provider, auth).onAction(SignInAction.OnProviderClick(SignInProvider.GOOGLE, SignInWindow("activity")))
+        assertThat(provider.windows.single().host).isEqualTo("activity")
+    }
+
+    @Test
+    fun viewModel_isRunningUntilTheBackendAnswers() {
+        val hold = CompletableDeferred<Unit>().also { auth.hold = it }
+        auth.answer = Result.Error(DataError.NoConnection)
+        val viewModel = SignInViewModel(provider, auth)
+        viewModel.tap(SignInProvider.GOOGLE)
+        assertThat(viewModel.state.value.running).isEqualTo(SignInProvider.GOOGLE)
+        assertThat(viewModel.state.value.hasFailed).isFalse()
+        hold.complete(Unit)
+        assertThat(viewModel.state.value.running).isNull()
+        assertThat(viewModel.state.value.hasFailed).isTrue()
     }
 
     @Test

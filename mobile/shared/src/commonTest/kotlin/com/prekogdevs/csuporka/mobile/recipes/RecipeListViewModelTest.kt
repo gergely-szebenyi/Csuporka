@@ -2,17 +2,19 @@ package com.prekogdevs.csuporka.mobile.recipes
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
+import assertk.assertions.isTrue
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
-import kotlin.test.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeListViewModelTest {
@@ -102,9 +104,11 @@ class RecipeListViewModelTest {
 
         viewModel.onAction(RecipeListAction.OnRefresh)
         assertThat(state).isEqualTo(RecipeListState(recipes = recipes, isRefreshing = true))
+        assertThat(state.isRefreshing).isTrue()
 
         hold.complete(Unit)
         assertThat(state).isEqualTo(RecipeListState(recipes = recipes))
+        assertThat(state.isRefreshing).isFalse()
     }
 
     @Test

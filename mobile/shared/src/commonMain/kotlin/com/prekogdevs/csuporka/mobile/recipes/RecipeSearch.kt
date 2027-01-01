@@ -8,7 +8,6 @@ import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeSummary
  */
 internal fun searchRecipes(recipes: List<RecipeSummary>, query: String): List<RecipeSummary> {
     val wanted = query.trim().withoutCaseAndAccents()
-    if (wanted.isEmpty()) return recipes
     return recipes.filter { wanted in it.name.withoutCaseAndAccents() }
 }
 

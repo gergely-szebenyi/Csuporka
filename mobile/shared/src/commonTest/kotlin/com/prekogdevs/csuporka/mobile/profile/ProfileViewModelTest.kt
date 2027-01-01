@@ -34,6 +34,7 @@ class ProfileViewModelTest {
 
     private val account = FakeAccountRepository()
     private val recipes = FakeRecipeRepository()
+    private val notifications = FakeNotificationRepository()
     private val auth = FakeAuthRepository()
     private val code = InviteCode("abc123")
     private val content = ProfileContent(testProfile, personalHousehold, recipeCount = 2, reminder = NotificationSettings())
@@ -49,7 +50,7 @@ class ProfileViewModelTest {
         Dispatchers.setMain(dispatcher)
         scope = CoroutineScope(dispatcher)
         recipes.recipes = Result.Success(summaries("Lecsó", "Rántott hal"))
-        viewModel = ProfileViewModel(account, account, recipes, FakeNotificationRepository(), auth)
+        viewModel = ProfileViewModel(account, account, recipes, notifications, auth)
         scope.launch { viewModel.events.collect { events += it } }
     }
 
@@ -83,6 +84,71 @@ class ProfileViewModelTest {
         account.household = Result.Success(personalHousehold)
         act(ProfileAction.OnRetryClick)
         assertThat(state).isEqualTo(ProfileState(content = content))
+    }
+
+    @Test
+    fun theLoadWaitsForEveryPart() {
+        val holds = List(3) { CompletableDeferred<Unit>() }
+        account.hold = holds[0]
+        recipes.hold = holds[1]
+        notifications.hold = holds[2]
+        act(ProfileAction.OnShow)
+        holds.forEach { hold ->
+            assertThat(state.content).isNull()
+            hold.complete(Unit)
+        }
+        assertThat(state.content?.recipeCount).isEqualTo(2)
+    }
+
+    @Test
+    fun aFailedReminder_failsTheLoad() {
+        notifications.settings = Result.Error(DataError.Server)
+        act(ProfileAction.OnShow)
+        assertThat(state).isEqualTo(ProfileState(error = DataError.Server))
+    }
+
+    @Test
+    fun aNewLoad_stopsTheRunningOne() {
+        val first = CompletableDeferred<Unit>().also { account.hold = it }
+        account.profile = Result.Error(DataError.Timeout)
+        act(ProfileAction.OnShow)
+        val second = CompletableDeferred<Unit>().also { account.hold = it }
+        account.profile = Result.Success(testProfile)
+        act(ProfileAction.OnShow)
+        second.complete(Unit)
+        first.complete(Unit)
+        assertThat(state).isEqualTo(ProfileState(content = content))
+    }
+
+    @Test
+    fun theFailureOfARefresh_staysUntilOneSucceeds() {
+        act(ProfileAction.OnShow)
+        account.profile = Result.Error(DataError.Timeout)
+        act(ProfileAction.OnRefresh)
+        val hold = CompletableDeferred<Unit>().also { account.hold = it }
+        account.profile = Result.Success(testProfile)
+        act(ProfileAction.OnRefresh)
+        assertThat(state.error).isEqualTo(DataError.Timeout)
+        assertThat(state.isRefreshing).isTrue()
+        hold.complete(Unit)
+        assertThat(state.error).isNull()
+        assertThat(state.isRefreshing).isFalse()
+    }
+
+    @Test
+    fun theFailureOfTheFirstLoad_goesAwayWithTheNextTry() {
+        account.profile = Result.Error(DataError.Timeout)
+        act(ProfileAction.OnShow)
+        account.hold = CompletableDeferred()
+        act(ProfileAction.OnRetryClick)
+        assertThat(state).isEqualTo(ProfileState())
+    }
+
+    @Test
+    fun withoutAnInvitation_joiningDoesNothing() {
+        act(ProfileAction.OnJoinConfirm)
+        assertThat(state).isEqualTo(ProfileState())
+        assertThat(account.joined).isEmpty()
     }
 
     @Test
@@ -129,6 +195,7 @@ class ProfileViewModelTest {
         account.change = Result.Error(DataError.NoConnection)
         act(ProfileAction.OnJoinConfirm)
         assertThat(state.invitation).isEqualTo(Invitation(code, invitedHousehold, error = DataError.NoConnection))
+        assertThat(state.invitation?.error).isEqualTo(DataError.NoConnection)
     }
 
     @Test
@@ -149,6 +216,38 @@ class ProfileViewModelTest {
         act(ProfileAction.OnDeleteClick, ProfileAction.OnDeleteConfirm)
         assertThat(account.deletions).isEqualTo(1)
         assertThat(auth.session.value).isEqualTo(SessionState.SIGNED_OUT)
+    }
+
+    @Test
+    fun aSecondTap_doesNotDeleteTheAccountAgain() {
+        val hold = CompletableDeferred<Unit>().also { account.hold = it }
+        act(ProfileAction.OnDeleteClick, ProfileAction.OnDeleteConfirm, ProfileAction.OnDeleteConfirm)
+        assertThat(state.isDeleting).isTrue()
+        act(ProfileAction.OnDeleteClick)
+        assertThat(state.isDeleteDialogOpen).isFalse()
+        assertThat(auth.session.value).isEqualTo(SessionState.SIGNED_IN)
+        hold.complete(Unit)
+        assertThat(account.deletions).isEqualTo(1)
+        assertThat(state.isDeleting).isFalse()
+        assertThat(auth.session.value).isEqualTo(SessionState.SIGNED_OUT)
+    }
+
+    @Test
+    fun theDeletion_runsUntilTheSignOutEnds() {
+        val hold = CompletableDeferred<Unit>().also { auth.hold = it }
+        act(ProfileAction.OnDeleteClick, ProfileAction.OnDeleteConfirm)
+        assertThat(state.isDeleting).isTrue()
+        hold.complete(Unit)
+        assertThat(state.isDeleting).isFalse()
+    }
+
+    @Test
+    fun aScannedInvite_waitsForItsHousehold() {
+        val hold = CompletableDeferred<Unit>().also { account.hold = it }
+        act(ProfileAction.OnInviteScanned(code))
+        assertThat(state.invitation).isNull()
+        hold.complete(Unit)
+        assertThat(state.invitation?.household?.name).isEqualTo("Teszt család")
     }
 
     @Test

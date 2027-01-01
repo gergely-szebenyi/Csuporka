@@ -51,6 +51,7 @@ class RecipeDetailViewModelTest {
         repository.recipe = Result.Error(DataError.Timeout)
         val viewModel = viewModel()
         assertThat(viewModel.state.value).isEqualTo(RecipeDetailState(loadError = DataError.Timeout))
+        assertThat(viewModel.state.value.loadError).isEqualTo(DataError.Timeout)
 
         repository.recipe = Result.Success(recipe)
         viewModel.onAction(RecipeDetailAction.OnRetryClick)
@@ -71,6 +72,20 @@ class RecipeDetailViewModelTest {
         hold.complete(Unit)
 
         assertThat(viewModel.state.value).isEqualTo(RecipeDetailState(recipe = edited))
+    }
+
+    @Test
+    fun aNewLoad_stopsTheRunningOne() {
+        val first = CompletableDeferred<Unit>().also { repository.hold = it }
+        repository.recipe = Result.Success(recipe(name = "Régi"))
+        val viewModel = viewModel()
+        repository.hold = null
+        repository.recipe = Result.Success(recipe)
+        viewModel.onAction(RecipeDetailAction.OnShow)
+
+        first.complete(Unit)
+
+        assertThat(viewModel.state.value).isEqualTo(RecipeDetailState(recipe = recipe))
     }
 
     @Test

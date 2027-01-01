@@ -10,6 +10,8 @@ import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeDraft
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
+import com.prekogdevs.csuporka.mobile.domain.result.FieldError
+import com.prekogdevs.csuporka.mobile.domain.result.FieldErrorCode
 import com.prekogdevs.csuporka.mobile.domain.result.Result
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -88,12 +90,41 @@ class RecipeFormViewModelTest {
         repository.recipe = Result.Error(DataError.Timeout)
         val viewModel = editing()
         assertThat(viewModel.state.value).isEqualTo(RecipeFormState(loadError = DataError.Timeout))
+        assertThat(viewModel.state.value.loadError).isEqualTo(DataError.Timeout)
 
         repository.recipe = Result.Success(saved)
         viewModel.onAction(RecipeFormAction.OnRetryClick)
 
         assertThat(viewModel.state.value.loadError).isNull()
         assertThat(viewModel.state.value.fields).isNotNull()
+    }
+
+    @Test
+    fun beforeTheRecipeIsLoaded_savingDoesNothing() = runTest {
+        repository.hold = CompletableDeferred()
+        val viewModel = editing()
+        val events = eventsOf(viewModel)
+
+        viewModel.onAction(RecipeFormAction.OnSaveClick)
+
+        assertThat(viewModel.state.value).isEqualTo(RecipeFormState())
+        assertThat(repository.updated).isEmpty()
+        assertThat(events).isEmpty()
+    }
+
+    @Test
+    fun existingRecipe_isSavingUntilTheAnswer() = runTest {
+        val viewModel = editing()
+        val events = eventsOf(viewModel)
+        val hold = CompletableDeferred<Unit>().also { repository.hold = it }
+        repository.saving = Result.Error(DataError.Timeout)
+
+        viewModel.onAction(RecipeFormAction.OnSaveClick)
+        assertThat(viewModel.state.value.isSaving).isTrue()
+        assertThat(events).isEmpty()
+
+        hold.complete(Unit)
+        assertThat(viewModel.state.value.saveError).isEqualTo(DataError.Timeout)
     }
 
     @Test
@@ -130,7 +161,8 @@ class RecipeFormViewModelTest {
 
     @Test
     fun failedSave_keepsTheForm_andTheNextTryClearsTheMessage() = runTest {
-        for (error in listOf(DataError.NoConnection, DataError.NotFound)) {
+        val unknownField = DataError.Validation(listOf(FieldError("unknown", FieldErrorCode.REQUIRED, min = null, max = null)))
+        for (error in listOf(DataError.NoConnection, DataError.NotFound, unknownField)) {
             val viewModel = editing()
             val events = eventsOf(viewModel)
             viewModel.fields.name.type("Lencse")

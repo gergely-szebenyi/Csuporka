@@ -3,6 +3,8 @@ package com.prekogdevs.csuporka.mobile.planner
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
+import assertk.assertions.isTrue
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
 import com.prekogdevs.csuporka.mobile.domain.result.Result
 import com.prekogdevs.csuporka.mobile.recipes.summaries
@@ -197,6 +199,35 @@ class PlannerViewModelTest {
     }
 
     @Test
+    fun earlier_isLoadingUntilTheAnswer() {
+        showWeek()
+        repository.past = Result.Error(DataError.Timeout)
+        val hold = CompletableDeferred<Unit>().also { repository.hold = it }
+        viewModel.onAction(PlannerAction.OnEarlierClick)
+        assertThat(state.hasPastFailed).isFalse()
+
+        hold.complete(Unit)
+
+        assertThat(state.hasPastFailed).isTrue()
+        assertThat(state.isLoadingPast).isFalse()
+    }
+
+    @Test
+    fun reload_waitsForThePastDaysToo() {
+        showPast()
+        repository.plan = Result.Success(changedWeek)
+        val hold = CompletableDeferred<Unit>().also { repository.holdPast = it }
+        viewModel.onAction(PlannerAction.OnRefresh)
+        assertThat(state.isRefreshing).isTrue()
+        assertThat(state.plan).isEqualTo(week)
+
+        hold.complete(Unit)
+
+        assertThat(state).isEqualTo(withPast.copy(plan = changedWeek))
+        assertThat(state.isRefreshing).isFalse()
+    }
+
+    @Test
     fun reloadThatFailsForThePast_changesNothing() {
         showPast()
         repository.plan = Result.Success(changedWeek)
@@ -212,6 +243,7 @@ class PlannerViewModelTest {
         viewModel.onAction(PlannerAction.OnShow)
         viewModel.onAction(PlannerAction.OnEarlierClick)
         assertThat(state).isEqualTo(withPast.copy(isLoadingPast = true))
+        assertThat(repository.ranges.size).isEqualTo(1)
 
         hold.complete(Unit)
         assertThat(state.pastFrom).isEqualTo(LocalDate(2026, 11, 21))

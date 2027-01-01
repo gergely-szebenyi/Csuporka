@@ -3,6 +3,7 @@ package com.prekogdevs.csuporka.mobile.planner
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
 import com.prekogdevs.csuporka.mobile.domain.plan.Plan
 import com.prekogdevs.csuporka.mobile.domain.result.DataError
@@ -12,9 +13,14 @@ import com.prekogdevs.csuporka.mobile.recipes.InMemoryRecipeRepository
 import kotlin.test.Test
 import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class InMemoryPlanRepositoryTest {
 
     private val recipes = InMemoryRecipeRepository()
@@ -69,6 +75,16 @@ class InMemoryPlanRepositoryTest {
 
         assertThat(InMemoryPlanRepository(failing, Clock.System).getPlan())
             .isEqualTo(Result.Error(DataError.NoConnection))
+    }
+
+    @Test
+    fun thePlan_waitsForTheRecipes() = runTest(UnconfinedTestDispatcher()) {
+        val hold = CompletableDeferred<Unit>()
+        val slow = FakeRecipeRepository().also { it.hold = hold }
+        val loading = async { InMemoryPlanRepository(slow, Clock.System).getPlan() }
+        assertThat(loading.isCompleted).isFalse()
+        hold.complete(Unit)
+        assertThat(loading.await().plan().entries).isEqualTo(emptyList())
     }
 
     @Test

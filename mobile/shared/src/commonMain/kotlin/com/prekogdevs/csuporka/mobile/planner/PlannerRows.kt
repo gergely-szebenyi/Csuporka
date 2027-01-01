@@ -26,16 +26,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.prekogdevs.csuporka.mobile.designsystem.component.CsuporkaPreview
 import com.prekogdevs.csuporka.mobile.designsystem.component.drawBottomLine
 import com.prekogdevs.csuporka.mobile.designsystem.icon.CsuporkaIcons
 import com.prekogdevs.csuporka.mobile.designsystem.theme.CsuporkaTheme
-import com.prekogdevs.csuporka.mobile.domain.recipe.Category
-import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeId
 import com.prekogdevs.csuporka.mobile.domain.recipe.RecipeSummary
 import com.prekogdevs.csuporka.mobile.domain.recipe.icon
 import com.prekogdevs.csuporka.mobile.resources.Res
@@ -46,7 +42,6 @@ import com.prekogdevs.csuporka.mobile.resources.planner_no_recipe
 import com.prekogdevs.csuporka.mobile.resources.planner_past_empty
 import com.prekogdevs.csuporka.mobile.resources.planner_title
 import com.prekogdevs.csuporka.mobile.resources.planner_today
-import kotlin.uuid.Uuid
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -218,38 +213,4 @@ internal fun WeekBreak(monday: LocalDate, name: WeekName, modifier: Modifier = M
             style = CsuporkaTheme.typography.labelSmall,
         )
     }
-}
-
-private fun previewDay(day: Int, name: String?, category: Category? = null) = PlannerDay(
-    date = LocalDate(2026, 12, day),
-    recipe = name?.let { RecipeSummary(RecipeId(Uuid.NIL), it, setOfNotNull(category)) },
-)
-
-@Composable
-private fun PlannerRowsSamples() {
-    Column(Modifier.width(393.dp)) {
-        WeekBreak(LocalDate(2026, 11, 16), WeekName.OLDER)
-        DayRow(previewDay(3, "Tejfölös hal", Category.FISH).copy(isPast = true), isToday = false, onRecipeClick = {})
-        DayRow(previewDay(4, null).copy(isPast = true), isToday = false, onRecipeClick = {})
-        DayRow(previewDay(5, "Lencsefőzelék fasírttal", Category.VEGETABLE_STEW), isToday = true, onRecipeClick = {})
-        DayRow(previewDay(5, "Rakott krumpli kolbásszal és tejföllel, ahogy nagymama csinálta", Category.POTATO), isToday = true, onRecipeClick = {})
-        DayRow(previewDay(5, null), isToday = true, onRecipeClick = {})
-        DayRow(previewDay(6, "Rántott hal krumplipürével", Category.FISH), isToday = false, onRecipeClick = {})
-        WeekBreak(LocalDate(2026, 12, 7), WeekName.NEXT)
-        DayRow(previewDay(7, "Rántott hal krumplipürével", Category.FISH), isToday = false, onRecipeClick = {})
-        DayRow(previewDay(9, null), isToday = false, onRecipeClick = {})
-        DayRow(previewDay(11, "Rakott krumpli kolbásszal és tejföllel, ahogy nagymama csinálta"), isToday = false, onRecipeClick = {})
-    }
-}
-
-@Preview(name = "Planner rows, light")
-@Composable
-private fun PlannerRowsLightPreview() {
-    CsuporkaPreview(darkTheme = false) { PlannerRowsSamples() }
-}
-
-@Preview(name = "Planner rows, dark")
-@Composable
-private fun PlannerRowsDarkPreview() {
-    CsuporkaPreview(darkTheme = true) { PlannerRowsSamples() }
 }

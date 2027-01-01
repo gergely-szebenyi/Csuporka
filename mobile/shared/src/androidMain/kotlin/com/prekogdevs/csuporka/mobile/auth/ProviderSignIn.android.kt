@@ -30,11 +30,11 @@ internal actual fun rememberSignInWindow(): SignInWindow {
 internal actual val offeredProviders = listOf(SignInProvider.GOOGLE)
 
 internal actual val nativeSignInModule: Module = module {
-    single<NativeSignIn> { CredentialManagerSignIn(get()) }
+    single<NativeSignIn> { AndroidSignIn(get()) }
 }
 
 /** Google through the system's Credential Manager. The client ID is that of the web client. */
-private class CredentialManagerSignIn(context: Context) : NativeSignIn {
+private class AndroidSignIn(context: Context) : NativeSignIn {
 
     private val credentials = CredentialManager.create(context)
 

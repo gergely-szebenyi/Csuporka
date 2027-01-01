@@ -10,13 +10,14 @@ import kotlin.uuid.Uuid
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.datetime.LocalDate
 
-/** Answers with the plan it is given. While [hold] is set, a call waits for it to complete. */
+/** Answers with the plan it is given. While [hold] is set, a call waits for it; one with dates also for [holdPast]. */
 internal class FakePlanRepository : PlanRepository {
 
     var plan: Result<Plan, DataError> = Result.Success(plan(SATURDAY))
     /** The answer to a call with dates; without one it is [plan]. */
     var past: Result<Plan, DataError>? = null
     var hold: CompletableDeferred<Unit>? = null
+    var holdPast: CompletableDeferred<Unit>? = null
     val ranges = mutableListOf<Pair<LocalDate, LocalDate>>()
 
     var calls = 0
@@ -27,6 +28,7 @@ internal class FakePlanRepository : PlanRepository {
         if (from != null && to != null) ranges += from to to
         val answer = past?.takeIf { from != null } ?: plan
         hold?.await()
+        if (from != null) holdPast?.await()
         return answer
     }
 }

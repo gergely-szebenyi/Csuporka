@@ -32,4 +32,7 @@ class HungarianOrderTest {
     @Test
     fun caseDoesNotCount_andOtherCharactersComeFirst() =
         assertOrder("7 fűszer", "alma", "Alma szósz", "Almaecet", "banán")
+
+    @Test
+    fun evenTheLastCharacter_comesBeforeTheLetters() = assertOrder("\uFFFF", "alma")
 }

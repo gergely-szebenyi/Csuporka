@@ -64,7 +64,7 @@ private val ColumnWidth = 84.dp
 private val RowHeight = 46.dp
 
 /** Two rows are visible above and below the chosen one. */
-private const val ROWS_BESIDE = 2
+internal const val ROWS_BESIDE = 2
 private const val VISIBLE_ROWS = 2 * ROWS_BESIDE + 1
 private const val FAR_ALPHA = 0.45f
 
@@ -186,7 +186,7 @@ private fun WheelColumn(label: String, count: Int, step: Int, start: Int, onChan
 }
 
 /** The row in the middle, or the nearest one while the wheel turns. */
-private fun LazyListState.middleRow(rowHeightPx: Float): Int =
+internal fun LazyListState.middleRow(rowHeightPx: Float): Int =
     firstVisibleItemIndex + (firstVisibleItemScrollOffset / rowHeightPx).roundToInt() + ROWS_BESIDE
 
 /** One number. The farther it is from the chosen one, the smaller and paler it is. */

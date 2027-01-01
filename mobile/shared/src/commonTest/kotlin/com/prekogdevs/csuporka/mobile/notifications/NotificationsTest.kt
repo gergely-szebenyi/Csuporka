@@ -1,5 +1,6 @@
 package com.prekogdevs.csuporka.mobile.notifications
 
+import androidx.compose.foundation.lazy.LazyListState
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
@@ -62,7 +63,8 @@ class NotificationsTest {
     @Test
     fun inMemoryRepository_keepsTheSettings() = runTest {
         val inMemory = InMemoryNotificationRepository()
-        inMemory.saveSettings(off)
+        assertThat(inMemory.saveSettings(off)).isEqualTo(Result.Success(Unit))
+        assertThat(inMemory.registerDevice("id")).isEqualTo(Result.Success(Unit))
         assertThat(inMemory.getSettings()).isEqualTo(Result.Success(off))
     }
 
@@ -78,6 +80,15 @@ class NotificationsTest {
         repository.settings = Result.Success(NotificationSettings(time = time))
         ReminderViewModel(repository, push).onNotNow()
         assertThat(repository.saves).containsExactly(NotificationSettings(isEnabled = false, time = time))
+    }
+
+    @Test
+    fun notNow_waitsForTheSettingsAndForTheSave() {
+        val hold = CompletableDeferred<Unit>().also { repository.hold = it }
+        ReminderViewModel(repository, push).onNotNow()
+        assertThat(repository.saves).isEmpty()
+        hold.complete(Unit)
+        assertThat(repository.saves.single().isEnabled).isFalse()
     }
 
     @Test
@@ -110,9 +121,71 @@ class NotificationsTest {
         repository.settings = Result.Error(DataError.Timeout)
         val viewModel = shownSettings()
         assertThat(viewModel.state.value).isEqualTo(NotificationSettingsState(error = DataError.Timeout))
+        assertThat(viewModel.state.value.error).isEqualTo(DataError.Timeout)
         repository.settings = Result.Success(on)
         viewModel.onAction(NotificationSettingsAction.OnRetryClick)
         assertThat(viewModel.state.value).isEqualTo(NotificationSettingsState(on))
+    }
+
+    @Test
+    fun aNewLoad_stopsTheRunningOne() {
+        val first = CompletableDeferred<Unit>().also { repository.hold = it }
+        repository.settings = Result.Error(DataError.Timeout)
+        val viewModel = shownSettings()
+        assertThat(viewModel.state.value).isEqualTo(NotificationSettingsState())
+        val second = CompletableDeferred<Unit>().also { repository.hold = it }
+        repository.settings = Result.Success(on)
+        viewModel.onAction(NotificationSettingsAction.OnRetryClick)
+        second.complete(Unit)
+        first.complete(Unit)
+        assertThat(viewModel.state.value).isEqualTo(NotificationSettingsState(on))
+    }
+
+    @Test
+    fun settingsOnTheScreen_areNotLoadedAgain() {
+        val viewModel = shownSettings()
+        repository.settings = Result.Error(DataError.Timeout)
+        viewModel.onAction(NotificationSettingsAction.OnShow)
+        assertThat(viewModel.state.value).isEqualTo(NotificationSettingsState(on))
+    }
+
+    @Test
+    fun beforeTheSettingsAreLoaded_aChangeDoesNothing() {
+        repository.settings = Result.Error(DataError.Timeout)
+        val viewModel = shownSettings()
+        viewModel.onAction(NotificationSettingsAction.OnEnabledChange(false))
+        viewModel.onAction(NotificationSettingsAction.OnTimeSave(LocalTime(8, 35)))
+        assertThat(viewModel.state.value).isEqualTo(NotificationSettingsState(error = DataError.Timeout))
+        assertThat(repository.saves).isEmpty()
+    }
+
+    @Test
+    fun failedSave_goesBackToTheLastSavedSettings() {
+        val viewModel = shownSettings()
+        viewModel.onAction(NotificationSettingsAction.OnEnabledChange(false))
+        repository.saveAnswer = Result.Error(DataError.NoConnection)
+        viewModel.onAction(NotificationSettingsAction.OnTimeSave(LocalTime(8, 35)))
+        assertThat(viewModel.state.value.settings).isEqualTo(off)
+        assertThat(events).containsExactly(NotificationSettingsEvent.Saved, NotificationSettingsEvent.SaveFailed)
+    }
+
+    @Test
+    fun whenTwoChangesFail_onlyTheLaterOneSaysIt() {
+        val viewModel = shownSettings()
+        val hold = CompletableDeferred<Unit>().also { repository.hold = it }
+        repository.saveAnswer = Result.Error(DataError.NoConnection)
+        viewModel.onAction(NotificationSettingsAction.OnEnabledChange(false))
+        viewModel.onAction(NotificationSettingsAction.OnTimeSave(LocalTime(8, 35)))
+        hold.complete(Unit)
+        assertThat(viewModel.state.value.settings).isEqualTo(on)
+        assertThat(events).containsExactly(NotificationSettingsEvent.SaveFailed)
+    }
+
+    @Test
+    fun timeWheel_countsARowFromItsHalf() {
+        assertThat(LazyListState(5, 0).middleRow(rowHeightPx = 100f)).isEqualTo(5 + ROWS_BESIDE)
+        assertThat(LazyListState(5, 49).middleRow(rowHeightPx = 100f)).isEqualTo(5 + ROWS_BESIDE)
+        assertThat(LazyListState(5, 51).middleRow(rowHeightPx = 100f)).isEqualTo(6 + ROWS_BESIDE)
     }
 
     @Test

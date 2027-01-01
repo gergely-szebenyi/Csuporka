@@ -43,7 +43,14 @@ class ProblemDtoTest {
 
     @Test
     fun validationProblemIsReadBack() {
-        assertEquals(validation, read(validationJson))
+        val read = read(validationJson)
+        assertEquals(validation, read)
+        assertEquals(400, read.status)
+        assertEquals(ErrorCode.VALIDATION_FAILED, read.code)
+        assertEquals("Validation failed", read.title)
+        assertEquals("The request breaks a field rule.", read.detail)
+        assertEquals(listOf("name", "ingredients[2].name"), read.fieldErrors.map { it.field })
+        assertEquals(listOf(100, null), read.fieldErrors.map { it.max })
     }
 
     @Test
@@ -64,6 +71,15 @@ class ProblemDtoTest {
         val value = read(withStandardFields)
         assertEquals(notFound, value)
         assertEquals(notFoundJson, write(value))
+    }
+
+    @Test
+    fun lowerLimitIsReadBack() {
+        val json = """{"field":"name","code":"TOO_SHORT","min":3,"max":null}"""
+        val read = ContractJson.decodeFromString(FieldErrorDto.serializer(), json)
+        assertEquals(FieldErrorCode.TOO_SHORT, read.code)
+        assertEquals(3, read.min)
+        assertEquals(null, read.max)
     }
 
     @Test

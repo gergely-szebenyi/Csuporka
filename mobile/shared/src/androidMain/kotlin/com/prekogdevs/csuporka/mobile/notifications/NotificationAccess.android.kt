@@ -44,10 +44,10 @@ private class AndroidNotificationAccess(
     private val activity: Activity?,
 ) : NotificationAccess {
 
-    private val explained = Mark(context, "reminder-explained")
+    private val explained = AndroidMark(context, "reminder-explained")
 
     /** Android does not tell a question that was never asked from one that was refused. */
-    private val answered = Mark(context, "notifications-answered")
+    private val answered = AndroidMark(context, "notifications-answered")
 
     override var permission by mutableStateOf(readPermission())
         private set
@@ -104,7 +104,7 @@ private class AndroidNotificationAccess(
 }
 
 /** Something that happened once on this device. It is not backed up, so a new phone starts without it. */
-private class Mark(context: Context, name: String) {
+private class AndroidMark(context: Context, name: String) {
 
     private val file = File(context.noBackupFilesDir, name)
 

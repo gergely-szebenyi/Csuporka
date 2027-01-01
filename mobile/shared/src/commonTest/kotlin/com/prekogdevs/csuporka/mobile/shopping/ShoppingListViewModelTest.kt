@@ -85,6 +85,23 @@ class ShoppingListViewModelTest {
     }
 
     @Test
+    fun theFailureOfTheFirstLoad_goesAwayWithTheNextTry() {
+        repository.list = Result.Error(DataError.NoConnection)
+        viewModel.onAction(ShoppingListAction.OnShow)
+        repository.holdList = CompletableDeferred()
+        viewModel.onAction(ShoppingListAction.OnRetryClick)
+        assertThat(state).isEqualTo(ShoppingListState())
+    }
+
+    @Test
+    fun beforeTheFirstLoad_checkingAndRemovingShowNothing() {
+        check(lentils.id, true)
+        viewModel.onAction(ShoppingListAction.OnRemoveCheckedClick)
+        assertThat(state).isEqualTo(ShoppingListState())
+        assertThat(repository.removed).isEmpty()
+    }
+
+    @Test
     fun failedRefresh_keepsTheListWithTheError() {
         showList()
         repository.list = Result.Error(DataError.Timeout)
@@ -112,6 +129,24 @@ class ShoppingListViewModelTest {
         assertThat(isChecked(lentils.id)).isTrue()
         assertThat(repository.checks).containsExactly(lentils.id to true)
         assertThat(events).isEmpty()
+    }
+
+    @Test
+    fun manualItem_canBeCheckedToo() {
+        showList()
+        check(paper.id, false)
+        assertThat(isChecked(paper.id)).isFalse()
+        assertThat(isChecked(lentils.id)).isFalse()
+        check(paper.id, true)
+        assertThat(isChecked(paper.id)).isTrue()
+    }
+
+    @Test
+    fun aSavedCheckMark_givesWayToTheLoadedList() {
+        showList()
+        check(lentils.id, true)
+        showList()
+        assertThat(isChecked(lentils.id)).isFalse()
     }
 
     @Test
@@ -251,6 +286,7 @@ class ShoppingListViewModelTest {
         viewModel.onAction(ShoppingListAction.OnAddConfirm("Tej"))
         assertThat(state)
             .isEqualTo(ShoppingListState(list = list, isAddSheetOpen = true, addError = DataError.LimitReached))
+        assertThat(state.addError).isEqualTo(DataError.LimitReached)
 
         viewModel.onAction(ShoppingListAction.OnAddDismiss)
         viewModel.onAction(ShoppingListAction.OnAddClick)
@@ -280,6 +316,50 @@ class ShoppingListViewModelTest {
         assertThat(repository.removed).containsExactly(setOf(paper.id))
         assertThat(state.list!!.items).containsExactly(checkedOnion, milk)
         assertThat(state.isRemoving).isFalse()
+    }
+
+    @Test
+    fun withNothingChecked_removingDoesNothing() {
+        showList(shoppingList(list.recipes, lentils.copy(checked = true), manualItem(4, "Tej")))
+        viewModel.onAction(ShoppingListAction.OnRemoveCheckedClick)
+        assertThat(repository.removed).isEmpty()
+        assertThat(state.isRemoving).isFalse()
+    }
+
+    @Test
+    fun aSecondTapWhileRemoving_removesNothingMore() {
+        showList()
+        val hold = CompletableDeferred<Unit>().also { repository.holdSave = it }
+        repeat(2) { viewModel.onAction(ShoppingListAction.OnRemoveCheckedClick) }
+        assertThat(state).isEqualTo(ShoppingListState(list = list, isRemoving = true))
+        hold.complete(Unit)
+        assertThat(repository.removed).containsExactly(setOf(paper.id))
+        assertThat(state.list!!.items).containsExactly(lentils, onion)
+        assertThat(state.isRemoving).isFalse()
+    }
+
+    @Test
+    fun removing_waitsForTheCheckMarkThatIsBeingSaved() {
+        val milk = manualItem(4, "Tej")
+        showList(shoppingList(emptyList(), milk))
+        val hold = CompletableDeferred<Unit>().also { repository.holdSave = it }
+        check(milk.id, true)
+        viewModel.onAction(ShoppingListAction.OnRemoveCheckedClick)
+        assertThat(repository.removed).isEmpty()
+        hold.complete(Unit)
+        assertThat(repository.removed).containsExactly(setOf(milk.id))
+        assertThat(state.list!!.items).isEmpty()
+    }
+
+    @Test
+    fun adding_waitsForTheAnswer() {
+        showList()
+        repository.adding = Result.Success(manualItem(4, "Tej"))
+        val hold = CompletableDeferred<Unit>().also { repository.holdSave = it }
+        viewModel.onAction(ShoppingListAction.OnAddConfirm("Tej"))
+        assertThat(state).isEqualTo(ShoppingListState(list = list, isAdding = true))
+        hold.complete(Unit)
+        assertThat(state.list!!.items.last().id).isEqualTo(shoppingItemId(4))
     }
 
     @Test
