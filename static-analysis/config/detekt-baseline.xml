@@ -1,0 +1,12 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>CyclomaticComplexMethod:SchemaRules.kt:SchemaRules$private fun checkSchema</ID>
+    <ID>LongMethod:ErrorCatalog.kt:ErrorCatalog$fun entry: ErrorEntry</ID>
+    <ID>SwallowedException:ContractValueBridge.kt:ContractValueDeserializer$e: SerializationException</ID>
+    <ID>ThrowsCount:build.gradle.kts:GenerateBuildEnvironment$@TaskAction fun generate</ID>
+    <ID>TooGenericExceptionCaught:ApiClient.kt:ApiClient$e: Exception</ID>
+    <ID>VariableNaming:RecipePersistenceTest.kt:RecipePersistenceTest$val babér = IngredientLine("1", MeasurementUnit.PIECE, "Babérlevél")</ID>
+  </CurrentIssues>
+</SmellBaseline>

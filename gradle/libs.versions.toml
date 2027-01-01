@@ -11,6 +11,9 @@ diffCover = "11.0.4"
 diffCoverExcludeNewer = "2026-11-20"
 # Mutation testing, run by `mutationReport` in contract/ and mobile/.
 pitest = "1.30.2"
+# Static analysis, run by `static-analysis/`.
+detekt = "2.0.0-alpha.6"
+konsist = "1.0.0-beta.1"
 # Backend
 backendJava = "25"
 springBoot = "4.2.1"
@@ -55,6 +58,10 @@ kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", v
 kotlin-allopen = { module = "org.jetbrains.kotlin:kotlin-allopen", version.ref = "kotlin" }
 kotlin-noarg = { module = "org.jetbrains.kotlin:kotlin-noarg", version.ref = "kotlin" }
 spring-boot-gradle-plugin = { module = "org.springframework.boot:spring-boot-gradle-plugin", version.ref = "springBoot" }
+
+# Static analysis
+detekt-cli = { module = "dev.detekt:detekt-cli", version.ref = "detekt" }
+konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 
 # Backend: Spring Boot BOM, and libraries whose versions it manages
 spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "springBoot" }

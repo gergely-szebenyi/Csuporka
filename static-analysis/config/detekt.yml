@@ -1,0 +1,33 @@
+# Only what differs from detekt's default rules.
+
+complexity:
+  # A screen is one long composable that only lists its parts.
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  # Screens are split into many small composables in one file.
+  TooManyFunctions:
+    active: false
+
+naming:
+  # Composables are named like types, tests are sentences, and iOS calls some functions by Apple's names.
+  FunctionNaming:
+    active: false
+  # A file may be named after its topic, such as `Spacing.kt`.
+  MatchingDeclarationName:
+    active: false
+  # Compose names constants like types.
+  TopLevelPropertyNaming:
+    active: false
+
+style:
+  # Mostly previews, sample data and HTTP status ranges.
+  MagicNumber:
+    active: false
+  # The code has no line limit.
+  MaxLineLength:
+    active: false
+  # Guard clauses are fine.
+  ReturnCount:
+    active: false

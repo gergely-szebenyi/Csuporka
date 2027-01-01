@@ -55,6 +55,9 @@ No test writes expected-value files (snapshots or golden files), so no flag is n
 Narrow a test run with `--tests '<fully qualified class>'`. A change in `contract/` compiles into the
 other two builds: run the full check of all three.
 
+`./gradlew staticAnalysis` in `static-analysis/` checks the code of every build in seconds. Run it with
+the last full check.
+
 ## Areas
 
 - `contract/...` → `contract`
