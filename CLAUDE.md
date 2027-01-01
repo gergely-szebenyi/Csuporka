@@ -15,6 +15,14 @@ Planning lives in `docs/breakdown/` (start with `OVERVIEW.md`); design material 
 
 Module-specific instructions and skills go in each build's own `CLAUDE.md` and `.claude/skills/`.
 
+## Test-first changes
+
+New OpenSpec changes use the `decisions-first-tdd` schema: one agent plans the tests from the specs, one
+writes them before the code exists, and one implements without being allowed to change them. Apply such
+a change with the `openspec-apply-tdd` skill, from the main session. A change with nothing a test could
+observe (build, CI, docs, tooling) switches to `decisions-first`. Commands and conventions for the
+agents are in `.claude/tdd/project.md`.
+
 ## Git
 
 - Solo project: commit directly on `main`, no feature branches.
